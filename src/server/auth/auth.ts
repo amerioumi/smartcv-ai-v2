@@ -12,6 +12,17 @@ import { codeMail, existingAccountMail, noticeMail } from '@/server/email/messag
 import { sendMail } from '@/server/email/send';
 import { getEnv } from '@/server/env';
 import { TERMS_VERSION } from '@/server/legal';
+import { allow, forget } from './throttle';
+
+/* Par adresse e-mail : nombre d'essais ou d'envois permis, et durée de la fenêtre. */
+const PER_EMAIL: Record<string, [kind: string, max: number, windowMs: number]> = {
+  '/sign-in/email': ['signin', 10, 15 * 60_000],
+  '/sign-up/email': ['signup', 5, 60 * 60_000],
+  '/email-otp/send-verification-otp': ['code', 5, 60 * 60_000],
+  '/email-otp/request-password-reset': ['reset', 5, 60 * 60_000],
+};
+
+const emailOf = (body: unknown) => String((body as { email?: unknown } | undefined)?.email ?? '').trim().toLowerCase();
 
 function createAuth() {
   const env = getEnv();
@@ -70,6 +81,10 @@ function createAuth() {
       before: createAuthMiddleware(async (ctx) => {
         const body = (ctx.body ?? {}) as Record<string, unknown>;
         const refuse = (code: string) => new APIError('BAD_REQUEST', { code, message: code });
+        const limit = env.AUTH_RATE_LIMIT === 'on' ? PER_EMAIL[ctx.path] : undefined;
+        /* Comptée que l'adresse ait un compte ou non : la réponse ne le révèle pas. */
+        if (limit && !(await allow(limit[0], emailOf(body), limit[1], limit[2])))
+          throw new APIError('TOO_MANY_REQUESTS', { code: 'RATE_LIMITED', message: 'RATE_LIMITED' });
         if (ctx.path === '/sign-up/email') {
           if (body.acceptTerms !== true) throw refuse('TERMS_REQUIRED');
           const name = typeof body.name === 'string' ? body.name.trim() : '';
@@ -82,6 +97,10 @@ function createAuth() {
           if (found?.user.emailVerified) throw refuse('INVALID_OTP');
         }
         if (ctx.path === '/email-otp/send-verification-otp' && body.type !== 'email-verification') throw refuse('INVALID_OTP_TYPE');
+      }),
+      /* Une connexion réussie remet le compteur à zéro. */
+      after: createAuthMiddleware(async (ctx) => {
+        if (ctx.path === '/sign-in/email' && !(ctx.context.returned instanceof APIError)) await forget('signin', emailOf(ctx.body));
       }),
     },
     databaseHooks: {

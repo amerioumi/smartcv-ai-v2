@@ -1,5 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
+import { isPrivate } from '../../src/lib/routes';
+import { CAMILLE } from '../support/users';
 import { approvedChanges } from './approved-changes';
 import { screens, themes, viewports } from './screens';
 
@@ -8,6 +10,9 @@ const mockupUrl = (name: string) => new URL(`../../design-preview/d-horizon-liqu
 const photo = (name: string) => fileURLToPath(new URL(`../../design-preview/d-horizon-liquid/img/${name}.jpg`, import.meta.url));
 
 for (const screen of screens) {
+  /* Les pages privées sont capturées avec la session du compte d'exemple ; les autres, en visiteur. */
+  test.describe(screen.name, () => {
+  if (!fromMockups && isPrivate(screen.route)) test.use({ storageState: CAMILLE.state });
   for (const viewport of viewports) {
     for (const theme of themes) {
       test(`${screen.name} ${viewport.name} ${theme}`, async ({ page }) => {
@@ -20,6 +25,8 @@ for (const screen of screens) {
           await page.route('**/img/*.webp', (route) => route.fulfill({ path: photo(route.request().url().includes('jour') ? 'jour' : 'nuit'), contentType: 'image/jpeg' }));
         if (fromMockups) await approvedChanges(page, screen.mockup);
         await page.goto(`${fromMockups ? mockupUrl(screen.mockup) : screen.route}?theme=${theme}`);
+        /* Les pages privées lisent la base : on attend leur contenu, pas l'écran « Chargement… ». */
+        await expect(page.locator('.loading-screen')).toHaveCount(0);
         /* Sans la police, la capture serait fausse : on échoue plutôt que de comparer un autre texte. */
         await page.waitForFunction(async () => {
           await document.fonts.ready;
@@ -48,4 +55,5 @@ for (const screen of screens) {
       });
     }
   }
+  });
 }

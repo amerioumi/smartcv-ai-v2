@@ -256,3 +256,17 @@ test('après connexion, seule une page de l’application peut être demandée',
   await button('Se connecter').click();
   await expect(page).toHaveURL('/tableau-de-bord');
 });
+
+test('les confirmations par mot de passe sont bloquées après cinq erreurs', async ({ browser }) => {
+  const context = await browser.newContext({ storageState: '.local/auth/camille.json' });
+  const target = await context.newPage();
+  await open(target, '/profil#securite');
+  await target.getByRole('switch', { name: /Double authentification/ }).click();
+  const box = target.getByRole('dialog');
+  for (let i = 1; i <= 6; i++) {
+    await box.getByLabel('Mot de passe').fill(`erreur-numero-${i}`);
+    await box.getByRole('button', { name: 'Continuer' }).click();
+    await expect(box.locator('.error')).toHaveText(i <= 5 ? 'Mot de passe incorrect.' : 'Trop d’essais. Réessayez dans un quart d’heure.');
+  }
+  await context.close();
+});

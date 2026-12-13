@@ -184,6 +184,23 @@ describe('ce qu’un attaquant ne doit pas pouvoir faire', () => {
     expect(statuses.slice(5)).toEqual([429, 429]);
   });
 
+  it('contourner la limite en changeant d’adresse IP', async () => {
+    const { email } = await register('tournant');
+    const statuses: number[] = [];
+    /* Chaque essai vient d'une adresse différente : seule la limite par compte peut arrêter l'attaque. */
+    for (let i = 0; i < 12; i++) statuses.push((await client().post('/sign-in/email', { email, password: `essai-${i}-long` })).status);
+    expect(statuses.slice(0, 10).every((s) => s === 401)).toBe(true);
+    expect(statuses.slice(10)).toEqual([429, 429]);
+    expect((await client().post('/sign-in/email', { email, password: PASSWORD })).status).toBe(429);
+  });
+
+  it('inonder une boîte e-mail de codes', async () => {
+    const { email } = await register('inonde');
+    const statuses: number[] = [];
+    for (let i = 0; i < 7; i++) statuses.push((await client().post('/email-otp/request-password-reset', { email })).status);
+    expect(statuses).toEqual([200, 200, 200, 200, 200, 429, 429]);
+  });
+
   it('deviner un code : il est détruit après trois essais', async () => {
     const browser = client();
     const email = address('devine');

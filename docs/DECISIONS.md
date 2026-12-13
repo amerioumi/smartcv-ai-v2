@@ -35,3 +35,24 @@
 - `/ecrans` est une page de revue temporaire, à retirer avant la mise en production.
 - Captures : le lissage du texte varie d'un passage à l'autre sur cette machine, maquettes comparées à elles-mêmes comprises.
   Le seuil reste inchangé ; `scripts/visual.mjs` reprend uniquement les captures en échec (3 fois au plus).
+
+## Phase 2 — comptes
+- Better Auth 1.7 dans notre base. Seules les routes d'une liste blanche répondent ; les opérations sensibles sont des actions
+  serveur qui redemandent le mot de passe (5 erreurs par quart d'heure au plus).
+- Connexion par simple code e-mail désactivée : elle contournerait la double authentification. Un code de vérification ne
+  peut pas rouvrir une session sur un compte déjà vérifié.
+- Double authentification par application (TOTP) et dix codes de secours ; pas d'« appareil de confiance ».
+- Limitation des essais par adresse IP (Better Auth) et par adresse e-mail (`src/server/auth/throttle.ts`).
+- Isolement : filtrage par compte dans chaque requête, et sécurité par ligne sur `profile`, `consent`, `audit_log`.
+  Les tables d'authentification n'en ont pas : la bibliothèque les lit avant de connaître le compte.
+- E-mails : dossier local en développement (`/dev/boite-mail`), SMTP en production. En local le serveur n'écoute que sur la machine.
+- L'interface du profil n'affiche que ce qui fonctionne : import de photo et consommation mensuelle retirés pour l'instant.
+- Les CV, documents, analyses et candidatures affichés restent des exemples jusqu'aux phases 3 à 6.
+
+## Avant une mise en production
+- `APP_URL` en HTTPS, `AUTH_SECRET` propre à la production, `EMAIL_TRANSPORT=smtp`, `SMTP_URL`, `EMAIL_FROM`
+  (domaine avec SPF, DKIM, DMARC).
+- Reverse proxy qui **remplace** l'en-tête `X-Forwarded-For` ; sans lui la limite par adresse IP se contourne.
+- Base gérée ou sauvegardée, chiffrée, connexion TLS ; purge planifiée des sessions, codes et compteurs expirés.
+- Compléter les pages légales, les faire relire ; fixer les durées de conservation et le registre des traitements.
+- Retirer `/ecrans`.
