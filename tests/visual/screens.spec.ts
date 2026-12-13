@@ -34,6 +34,16 @@ for (const screen of screens) {
           image.src = url;
           await image.decode();
         });
+        /* Le texte réduit des miniatures de CV n’est pas toujours dessiné pareil d’un passage à l’autre :
+           on le redessine à son échelle finale, des deux côtés, avant de capturer. */
+        await page.evaluate(async () => {
+          const frames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+          const sheets = [...document.querySelectorAll<HTMLElement>('.cv-fit > .cv')];
+          sheets.forEach((el) => (el.style.display = 'none'));
+          await frames();
+          sheets.forEach((el) => (el.style.display = ''));
+          await frames();
+        });
         await expect(page).toHaveScreenshot(`${screen.name}-${viewport.name}-${theme}.png`, { fullPage: true, timeout: 20_000 });
       });
     }
