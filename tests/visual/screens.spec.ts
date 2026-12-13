@@ -18,8 +18,8 @@ for (const screen of screens) {
            la recompression étant contrôlée à part (tests/visual/photos.spec.ts). */
         if (!fromMockups)
           await page.route('**/img/*.webp', (route) => route.fulfill({ path: photo(route.request().url().includes('jour') ? 'jour' : 'nuit'), contentType: 'image/jpeg' }));
-        await page.goto(`${fromMockups ? mockupUrl(screen.mockup) : screen.route}?theme=${theme}`);
         if (fromMockups) await approvedChanges(page, screen.mockup);
+        await page.goto(`${fromMockups ? mockupUrl(screen.mockup) : screen.route}?theme=${theme}`);
         /* Sans la police, la capture serait fausse : on échoue plutôt que de comparer un autre texte. */
         await page.waitForFunction(async () => {
           await document.fonts.ready;

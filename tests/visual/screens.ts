@@ -1,9 +1,9 @@
 /* Les 15 écrans validés. `ready` passe à vrai quand l'écran réel est construit et doit être comparé. */
 export const screens = [
-  { name: 'accueil', mockup: 'index', route: '/', ready: false },
-  { name: 'connexion', mockup: 'connexion', route: '/connexion', ready: false },
-  { name: 'inscription', mockup: 'inscription', route: '/inscription', ready: false },
-  { name: 'mot-de-passe', mockup: 'mot-de-passe', route: '/mot-de-passe', ready: false },
+  { name: 'accueil', mockup: 'index', route: '/', ready: true },
+  { name: 'connexion', mockup: 'connexion', route: '/connexion', ready: true },
+  { name: 'inscription', mockup: 'inscription', route: '/inscription', ready: true },
+  { name: 'mot-de-passe', mockup: 'mot-de-passe', route: '/mot-de-passe', ready: true },
   { name: 'tableau-de-bord', mockup: 'dashboard', route: '/tableau-de-bord', ready: true },
   { name: 'createur', mockup: 'createur', route: '/createur', ready: true },
   { name: 'documents', mockup: 'documents', route: '/documents', ready: false },
