@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 
 import { CvFit } from '@/features/cv/CvPaper';
 import type { Template } from '@/features/cv/model';
 import { demoCv } from '@/features/demo/data';
+import { EmptyState } from '@/features/states/EmptyState';
 import { useApp } from '@/ui/AppProvider';
 import { Icon, IconSpan } from '@/ui/icons';
 import { Modal } from '@/ui/Modal';
@@ -146,8 +147,13 @@ export function DocumentsScreen() {
                 </div>
               </article>
             ))}
-            {!list.length && <p className="muted">Aucun document ne correspond.</p>}
+            {!list.length && docs.length > 0 && <p className="muted">Aucun document ne correspond.</p>}
           </div>
+          {!docs.length && (
+            <EmptyState icon="file" title="Aucun document" text="Créez un CV ou importez celui que vous avez déjà.">
+              <Link className="btn btn-primary btn-sm" href="/createur">Créer un CV</Link>
+            </EmptyState>
+          )}
         </section>
       </div>
       {removing && (

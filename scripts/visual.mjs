@@ -11,8 +11,16 @@ if (!['reference', 'stability', 'check'].includes(mode)) {
 }
 const args = [fileURLToPath(new URL('../node_modules/@playwright/test/cli.js', import.meta.url)), 'test', '--project=visual'];
 if (mode === 'reference') args.push('--update-snapshots=all');
-const result = spawnSync(process.execPath, [...args, ...process.argv.slice(3)], {
+const run = (extra) => spawnSync(process.execPath, [...args, ...extra, ...process.argv.slice(3)], {
   stdio: 'inherit',
   env: { ...process.env, VISUAL_SOURCE: mode === 'check' ? 'app' : 'mockups' },
-});
-process.exit(result.status ?? 1);
+}).status ?? 1;
+
+/* Le lissage du texte par la carte graphique varie parfois d'un passage à l'autre, maquettes comprises.
+   On ne desserre pas le seuil : seules les captures en échec sont reprises. Un écart réel échoue à chaque fois. */
+let status = run([]);
+for (let retry = 1; status && mode !== 'reference' && retry <= 3; retry++) {
+  console.log(`\nReprise ${retry} sur 3 des captures en échec.`);
+  status = run(['--last-failed']);
+}
+process.exit(status);

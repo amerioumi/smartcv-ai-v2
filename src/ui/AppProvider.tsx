@@ -48,6 +48,14 @@ export function AppProvider({ initialTheme, initialOpaque, children }: { initial
     timer.current = setTimeout(() => setMessage({ text, on: false }), 2400);
   }, []);
 
+  useEffect(() => {
+    const offline = () => toast('Connexion internet perdue.');
+    const online = () => toast('Connexion rétablie.');
+    window.addEventListener('offline', offline);
+    window.addEventListener('online', online);
+    return () => { window.removeEventListener('offline', offline); window.removeEventListener('online', online); };
+  }, [toast]);
+
   /* Parallaxe douce et lumière qui suit le curseur. */
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;

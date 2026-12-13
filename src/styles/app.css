@@ -3,3 +3,23 @@
 /* Dans les maquettes, la classe .app est posée sur <body> ; ici sur un conteneur.
    On rétablit la marge basse que « body.app » donnait sous la barre de navigation mobile. */
 @media(max-width:760px){div.app{padding-bottom:84px}}
+
+/* Écrans ajoutés (états, pages légales), dans la même matière que les maquettes. */
+.state{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.state .wrapline{justify-content:center;margin-top:8px}
+.loading-screen{min-height:100vh;display:grid;place-items:center;padding:16px}
+.loading-screen .state{padding:26px 40px;border-radius:26px}
+.spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .9s linear infinite}
+@keyframes spin{to{rotate:1turn}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+.legal{width:min(820px,100%);margin:0 auto;padding:clamp(22px,4vw,44px);line-height:1.7}
+.legal h1{font-size:30px;margin-bottom:8px}
+.legal h2{font-size:17px;margin:24px 0 6px}
+.legal ul{padding-left:20px}
+.legal .todo{background:var(--well);border-radius:6px;padding:0 6px;box-shadow:inset 0 0 0 1px var(--line)}
+.legal-nav{justify-content:center;margin-top:20px}
+.auth-main.solo:has(.legal){grid-template-columns:minmax(0,820px)}
+.state.empty{padding:22px 16px}
+.consent{list-style:none;display:flex;flex-direction:column;gap:6px}
+.consent li{display:flex;align-items:center;gap:10px;font-size:14px}
+.review-links{display:flex;flex-wrap:wrap;gap:8px}
