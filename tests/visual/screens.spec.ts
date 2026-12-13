@@ -1,8 +1,11 @@
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
+import { approvedChanges } from './approved-changes';
 import { screens, themes, viewports } from './screens';
 
 const fromMockups = process.env.VISUAL_SOURCE === 'mockups';
 const mockupUrl = (name: string) => new URL(`../../design-preview/d-horizon-liquid/${name}.html`, import.meta.url).href;
+const photo = (name: string) => fileURLToPath(new URL(`../../design-preview/d-horizon-liquid/img/${name}.jpg`, import.meta.url));
 
 for (const screen of screens) {
   for (const viewport of viewports) {
@@ -11,13 +14,26 @@ for (const screen of screens) {
         test.skip(!fromMockups && !screen.ready, 'écran pas encore construit');
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
         await page.emulateMedia({ reducedMotion: 'reduce' });
+        /* La comparaison porte sur la mise en page : l'application reçoit ici les photos d'origine,
+           la recompression étant contrôlée à part (tests/visual/photos.spec.ts). */
+        if (!fromMockups)
+          await page.route('**/img/*.webp', (route) => route.fulfill({ path: photo(route.request().url().includes('jour') ? 'jour' : 'nuit'), contentType: 'image/jpeg' }));
         await page.goto(`${fromMockups ? mockupUrl(screen.mockup) : screen.route}?theme=${theme}`);
+        if (fromMockups) await approvedChanges(page, screen.mockup);
         /* Sans la police, la capture serait fausse : on échoue plutôt que de comparer un autre texte. */
         await page.waitForFunction(async () => {
           await document.fonts.ready;
           return [...document.fonts].some((f) => f.family.includes('Figtree') && f.status === 'loaded');
         });
-        await page.waitForLoadState('networkidle');
+        /* La photo de fond doit être décodée. « networkidle » n’est pas fiable avec la navigation de Next.js. */
+        await page.evaluate(async () => {
+          const env = document.querySelector('.env');
+          const url = env && getComputedStyle(env).backgroundImage.match(/url\("(.+)"\)/)?.[1];
+          if (!url) return;
+          const image = new Image();
+          image.src = url;
+          await image.decode();
+        });
         await expect(page).toHaveScreenshot(`${screen.name}-${viewport.name}-${theme}.png`, { fullPage: true, timeout: 20_000 });
       });
     }
