@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartCV AI — Obsidienne</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="index" data-scene="obsidienne">
+<canvas id="scene" aria-hidden="true"></canvas>
+<header class="wrap" style="position:sticky;top:0;z-index:40">
+  <nav class="topnav glass">
+    <a class="brand" href="index.html" data-logo></a>
+    <div class="links"><a href="#fonctions">Fonctionnalités</a><a href="#parcours">Parcours</a><a href="#modeles">Modèles</a><a href="#tarifs">Tarifs</a></div>
+    <div class="tools" data-tools><a class="btn btn-primary btn-sm hide-m" href="createur.html">Créer mon CV</a></div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-copy glass rise">
+      <h1>La précision d’un instrument pour votre CV.</h1>
+      <p>Mesurez chaque rubrique, voyez ce qui manque, corrigez. Rien n’est modifié sans votre accord.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="createur.html">Créer mon CV <span data-icon="arrow"></span></a>
+        <a class="btn btn-ghost" href="dashboard.html">Explorer le tableau de bord</a>
+      </div>
+      <span class="demo-tag">Chiffres ci-contre : CV d’exemple fictif, score simulé.</span>
+    </div>
+    <div class="instrument">
+      <div class="glass card gauge shine rise" style="--d:.1s"><span class="label">Score ATS</span><div data-ring="72" data-label="sur 100" data-size="160" data-stroke="6"></div></div>
+      <div class="glass card shine rise" style="--d:.18s"><span class="label">Détail par critère</span><div data-list="breakdown"></div></div>
+      <div class="glass card wide shine rise" style="--d:.26s"><span class="label">Progression sur 8 semaines</span><div data-chart="progress" data-height="160"></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="fonctions">
+    <div class="title glass"><h2>Chaque détail est mesurable</h2><p class="muted">Des outils réunis autour d’un seul document.</p></div>
+    <div class="bento">
+      <article class="feature glass card shine c5"><h3>Adaptation à l’offre</h3><p>Chaque proposition est présentée comme une différence, à accepter ou refuser.</p>
+        <div class="diff"><div class="inner muted"><s>Refonte du parcours d’inscription.</s></div><div class="inner add">Refonte du parcours d’inscription mobile, validée par des tests utilisateurs.</div></div></article>
+      <article class="feature glass card shine c3"><h3>Mots-clés</h3><p>Présents ou absents, d’un coup d’œil.</p><div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start"><span class="chip good"><span data-icon="check"></span>Design system</span><span class="chip good"><span data-icon="check"></span>Prototypage</span><span class="chip warn"><span data-icon="alert"></span>Accessibilité</span></div></article>
+      <article class="feature glass card shine c4"><h3>Candidatures</h3><p>Du premier envoi à l’offre.</p><div data-list="pipeline"></div></article>
+      <article class="feature glass card shine c4"><h3>Import</h3><p>PDF ou Word : les rubriques sont reconnues, vous les vérifiez.</p><button class="btn btn-ghost" data-soon="Importer un CV"><span data-icon="upload"></span>Importer un CV</button></article>
+      <article class="feature glass card shine c4"><h3>Lettres de motivation</h3><p>Un brouillon fondé sur vos expériences, jamais sur des inventions.</p><button class="btn btn-ghost" data-soon="Lettres de motivation"><span data-icon="mail"></span>Voir un brouillon</button></article>
+      <article class="feature glass card shine c4"><h3>Versions</h3><p>Une version par offre, toutes retrouvables.</p><div class="keywords" style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">Studio Lumen</span><span class="chip">Anglais</span><span class="chip">Senior</span></div></article>
+    </div>
+  </section>
+
+  <section class="section" id="parcours">
+    <div class="title glass"><h2>Importer, mesurer, envoyer</h2></div>
+    <div data-list="steps"></div>
+  </section>
+
+  <section class="section" id="modeles">
+    <div class="showcase">
+      <div class="glass card"><div data-cv-thumb="lateral" data-accent="#243043"></div></div>
+      <div style="display:flex;flex-direction:column;gap:var(--gap)">
+        <div class="title glass" style="margin:0;max-width:none"><h2>Trois modèles, zéro fioriture</h2><p class="muted">Conçus pour l’impression et la lecture automatique.</p></div>
+        <div class="tpl-grid" style="grid-template-columns:repeat(2,1fr)">
+          <article class="tpl glass"><div data-cv-thumb="colonne" data-accent="#243043"></div><footer><span>Colonne</span><a class="btn btn-ghost btn-sm" href="createur.html">Utiliser</a></footer></article>
+          <article class="tpl glass"><div data-cv-thumb="classique" data-accent="#243043"></div><footer><span>Classique</span><a class="btn btn-ghost btn-sm" href="createur.html">Utiliser</a></footer></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tarifs">
+    <div class="title glass"><h2>Tarifs</h2><p class="muted">Montants provisoires, à confirmer avant lancement.</p></div>
+    <div data-list="plans"></div>
+  </section>
+
+  <section class="section">
+    <div class="title glass"><h2>Questions fréquentes</h2></div>
+    <div data-list="faq"></div>
+  </section>
+
+  <section class="section final glass shine"><h2>Mettez votre CV à l’épreuve.</h2><a class="btn btn-primary" href="createur.html">Créer mon CV <span data-icon="arrow"></span></a></section>
+  <footer class="foot glass"><a class="brand" href="index.html" data-logo></a><span class="demo-tag">Maquette de présentation · contenus fictifs</span></footer>
+</main>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/cv.js"></script>
+<script src="../shared/scenes.js"></script>
+<script>UI.init();CVKit.init();</script>
+</body>
+</html>

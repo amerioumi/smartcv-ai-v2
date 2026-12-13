@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Créateur de CV — Obsidienne</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="app" data-page="createur" data-scene="obsidienne">
+<canvas id="scene" aria-hidden="true"></canvas>
+<nav class="side glass" data-side></nav>
+<main>
+  <header class="bar glass">
+    <h1>CV — Designer produit senior <span class="muted small">· exemple fictif</span></h1>
+    <div class="tools" data-tools><button class="btn btn-primary btn-sm" data-export><span data-icon="down"></span>Exporter</button></div>
+  </header>
+  <div class="toolbar glass"><div data-templates></div><div data-swatches></div><div data-zoombar></div></div>
+  <div class="mtabs"><div class="seg"><button data-view-btn="edit" aria-pressed="true">Éditer</button><button data-view-btn="preview" aria-pressed="false">Aperçu</button></div></div>
+
+  <div class="creator" data-view="edit">
+    <section class="pane-edit glass"><div data-editor></div></section>
+    <section class="pane-preview glass"><div class="stage"><div class="cv-wrap"><div data-cv-live></div></div></div></section>
+  </div>
+
+  <footer class="status glass">
+    <div data-ats-ring data-ring="0" data-label="Score ATS" data-size="112" data-stroke="7"></div>
+    <div data-ats-bars></div>
+    <div data-suggestions></div>
+  </footer>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/cv.js"></script>
+<script src="../shared/scenes.js"></script>
+<script>UI.init();CVKit.init();</script>
+</body>
+</html>

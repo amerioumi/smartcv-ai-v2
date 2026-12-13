@@ -1,0 +1,67 @@
+/* B — Obsidienne : verre fumé, arêtes argent, précision d'instrument */
+:root{--font:'Instrument Sans',system-ui,sans-serif;--bg:#07080b;--accent:#2f6bff;--silver:#b9c0ca;--muted:#aeb6c4;--accent-text:#8fb0ff;
+  --glass:rgba(18,21,29,.62);--glass-2:rgba(255,255,255,.045);--solid:#12151d;--line:rgba(190,200,220,.13);--edge:rgba(235,240,250,.62);
+  --radius:18px;--radius-s:10px;--blur:22px;--gap:12px;--stroke:1.4}
+:root[data-theme=light]{--glass:rgba(255,255,255,.62);--solid:#fbfcfe;--bg:#e6e9ef;--line:rgba(30,40,70,.14)}
+.btn,.seg,.seg button,.chip,.tabs-sec button{border-radius:8px}
+.iconbtn{border-radius:10px}
+/* Reflet métallique qui traverse les cartes au survol */
+.shine{overflow:hidden}
+.shine::after{content:"";position:absolute;top:-60%;bottom:-60%;width:30%;left:-50%;rotate:18deg;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(220,230,255,.11),transparent);transition:left .9s cubic-bezier(.16,1,.3,1)}
+.shine:hover::after{left:130%}
+.label{font-size:12.5px;color:var(--muted);font-weight:500}
+.big{font-size:38px;font-weight:600;letter-spacing:-.04em;line-height:1.05;margin:8px 0 6px}
+
+/* Landing : hero partagé, texte à gauche, instrument à droite */
+.hero{display:grid;grid-template-columns:5fr 7fr;gap:var(--gap);margin-top:var(--gap);align-items:stretch}
+.hero-copy{padding:clamp(26px,3.5vw,48px);display:flex;flex-direction:column;justify-content:center;gap:22px}
+.hero-copy h1{font-size:clamp(34px,3.6vw,50px);letter-spacing:-.04em;line-height:1.06}
+.hero-copy p{font-size:17px;color:var(--muted);max-width:420px}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap}
+.instrument{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.instrument>.card{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.instrument .wide{grid-column:span 2}
+.instrument .gauge{align-items:center}
+@media(max-width:1000px){.hero{grid-template-columns:1fr}}
+@media(max-width:600px){.instrument{grid-template-columns:1fr}.instrument .wide{grid-column:auto}}
+.feature h3{font-size:18px;margin-bottom:6px}
+.feature p{color:var(--muted);margin-bottom:18px;font-size:14px}
+.diff{font-size:13.5px;display:flex;flex-direction:column;gap:8px}
+.diff div{padding:12px 14px}
+.diff .add{box-shadow:inset 3px 0 0 var(--accent)}
+.showcase{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:var(--gap)}
+@media(max-width:860px){.showcase{grid-template-columns:1fr}}
+.final{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:40px}
+.final h2{font-size:clamp(24px,3vw,36px)}
+
+/* Application : rail fin qui se déploie au survol */
+.app .side{position:fixed;left:0;top:0;bottom:0;width:70px;padding:14px 12px;border-radius:0;overflow:hidden;transition:width .35s cubic-bezier(.16,1,.3,1)}
+.app .side::before{display:none}
+.app .side:hover,.app .side:focus-within{width:230px}
+.app .side a,.app .side button{border-radius:10px;height:44px}
+.app .side .lbl{opacity:0;transition:opacity .2s}
+.app .side:hover .lbl,.app .side:focus-within .lbl{opacity:1}
+.app .side .brand{margin-left:-4px}
+.app main{margin-left:70px;padding:12px 16px 32px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px 10px 20px;margin-bottom:var(--gap)}
+.bar h1{font-size:17px;margin-right:auto}
+.search{display:flex;align-items:center;gap:8px;min-width:240px;padding:8px 12px;border-radius:10px;font-size:13px;color:var(--muted);background:var(--glass-2);box-shadow:inset 0 0 0 1px var(--line);text-align:left}
+.app .card{padding:18px}
+.kpi{grid-column:span 3}
+@media(max-width:1180px){.kpi{grid-column:span 6}}
+.breakdown-ring{display:flex;flex-direction:column;align-items:center;gap:22px}
+.breakdown-ring .hbars{width:100%;min-width:230px}
+@media(max-width:760px){.app main{margin-left:0;padding:10px}.search{display:none}}
+
+/* Créateur : deux colonnes, barre d'outils et bandeau d'état */
+.toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 14px;margin-bottom:var(--gap)}
+.creator{display:grid;grid-template-columns:minmax(320px,460px) minmax(0,1fr);gap:var(--gap)}
+.creator>section{padding:14px;height:calc(100vh - 330px);min-height:500px;overflow:auto;scrollbar-width:thin}
+.pane-preview .stage .cv-wrap{max-width:calc(var(--zoom,1)*680px)}
+.status{display:grid;grid-template-columns:auto 270px 1fr;gap:22px;align-items:center;padding:16px 20px;margin-top:var(--gap)}
+.status .sugg{flex-direction:row;overflow-x:auto;scrollbar-width:thin}
+.status .sugg article{min-width:230px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.status .sugg .btn{align-self:flex-start}
+@media(max-width:1180px){.status{grid-template-columns:auto 1fr}.status .sugg{grid-column:1/-1}}
+@media(max-width:900px){.creator{grid-template-columns:minmax(0,1fr)}.creator>section{height:auto;min-height:0}}
+@media(max-width:600px){.status{grid-template-columns:1fr;justify-items:center}.status>div{width:100%}.status>[data-ats-ring]{width:var(--size)}.status .sugg{flex-direction:column}}

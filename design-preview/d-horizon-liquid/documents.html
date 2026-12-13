@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes documents — SmartCV AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body class="app" data-page="documents">
+<div class="env" aria-hidden="true"></div>
+<nav class="rail glass lens" data-rail></nav>
+<main>
+  <header data-title="Mes documents" data-sub="CV et lettres d’exemple"><a class="btn btn-ghost btn-sm" href="modeles.html"><span data-icon="grid"></span>Modèles</a><a class="btn btn-primary btn-sm" href="createur.html"><span data-icon="plus"></span>Nouveau CV</a></header>
+  <div class="bento">
+    <section class="tile glass rise c4 self-start" id="import">
+      <div class="card-head"><h3>Importer un CV</h3><span class="chip">PDF ou Word</span></div>
+      <div data-import></div>
+      <input type="file" accept=".pdf,.doc,.docx" hidden>
+    </section>
+    <section class="tile glass rise c8" style="--d:.08s">
+      <div class="row-between" style="margin-bottom:14px">
+        <div class="seg" role="group" aria-label="Filtrer"><button data-f="all" aria-pressed="true">Tous</button><button data-f="cv" aria-pressed="false">CV</button><button data-f="lettre" aria-pressed="false">Lettres</button></div>
+        <label class="field" style="min-width:200px;flex:1;max-width:300px"><input data-q type="search" placeholder="Rechercher un document" aria-label="Rechercher un document"></label>
+      </div>
+      <div class="doc-grid" data-docs></div>
+    </section>
+  </div>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/cv.js"></script>
+<script src="liquid.js"></script>
+<script src="pages.js"></script>
+<script>
+(function () {
+const { $, $$, esc, icon, ring, toast } = UI;
+Pages.shell();
+let docs = [
+  { id: 1, type: 'cv', name: 'CV — Designer produit senior', meta: 'Modifié il y a 2 h', score: 72, tpl: 'colonne', color: '#1f5fd6' },
+  { id: 2, type: 'lettre', name: 'Lettre — Studio Lumen', meta: 'Modifié hier' },
+  { id: 3, type: 'cv', name: 'CV adapté — Product Designer', meta: 'Modifié lundi', score: 86, tpl: 'lateral', color: '#243043' },
+  { id: 4, type: 'cv', name: 'CV — version anglaise', meta: 'Modifié le 28 novembre', score: 68, tpl: 'classique', color: '#243043' }
+];
+let filter = 'all', query = '', next = 10;
+const holder = document.createElement('div');
+function thumbs() { $$('[data-thumb]').forEach(el => { const d = docs.find(x => x.id === +el.dataset.thumb); el.dataset.cvThumb = d.tpl; el.dataset.accent = d.color; }); }
+function show() {
+  const list = docs.filter(d => (filter === 'all' || d.type === filter) && d.name.toLowerCase().includes(query));
+  $('[data-docs]').innerHTML = list.length ? list.map(d => `<article class="doc">
+    ${d.type === 'cv' ? `<div class="paper" aria-hidden="true"><div data-thumb="${d.id}"></div></div>` : '<div class="paper letter" aria-hidden="true">Madame, Monsieur,<br><br>Votre annonce de designer produit a retenu mon attention : mon parcours m’a appris à partir de l’usage avant de dessiner.<br><br>Je serais heureux d’en discuter avec vous.<br><br>Camille Durand</div>'}
+    <div><b>${esc(d.name)}</b><div class="small muted">${d.meta}</div></div>
+    <div class="wrapline"><span class="chip">${d.score ? 'ATS ' + d.score : d.type === 'cv' ? 'CV' : 'Lettre'}</span></div>
+    <div class="wrapline"><a class="btn btn-ghost btn-sm" href="${d.type === 'cv' ? 'createur' : 'lettres'}.html">Ouvrir</a><button class="btn btn-ghost btn-sm" data-dup="${d.id}">Dupliquer</button><button class="btn btn-ghost btn-sm" data-del="${d.id}">Supprimer</button></div>
+  </article>`).join('') : '<p class="muted">Aucun document ne correspond.</p>';
+  thumbs();
+  if (window.mountThumbs) window.mountThumbs();
+}
+const FIELDS = [['Nom', 'Camille Durand'], ['Poste', 'Designer produit'], ['Adresse e-mail', 'camille.durand@example.com'], ['Expériences', '2 expériences reconnues'], ['Compétences', '4 compétences reconnues']];
+const zone = $('[data-import]');
+function idle() {
+  zone.innerHTML = `<button class="drop" style="width:100%">${icon('upload', 'big')}<b>Déposez votre CV ici</b><span class="small muted">ou cliquez pour choisir un fichier · 5 Mo maximum</span></button><p class="small muted mt">Maquette : le fichier reste sur votre appareil, seul son nom est affiché.</p><button class="btn btn-ghost btn-sm mt" data-demo>Essayer avec un exemple</button>`;
+}
+function analyse(name) {
+  zone.innerHTML = `<div class="well"><b>${esc(name)}</b><p class="small muted" data-stage>Lecture du fichier…</p><div class="progress mt"><i></i></div></div>`;
+  let p = 0;
+  const timer = setInterval(() => {
+    p += 5;
+    const bar = $('.progress i', zone);
+    if (!bar) return clearInterval(timer);
+    bar.style.width = p + '%';
+    $('[data-stage]', zone).textContent = p < 35 ? 'Lecture du fichier…' : p < 70 ? 'Reconnaissance des rubriques…' : 'Préparation de la vérification…';
+    if (p >= 100) {
+      clearInterval(timer);
+      zone.innerHTML = `<p class="chip good">${icon('check')}Analyse terminée (simulée)</p><p class="small muted mt">Vérifiez les champs avant d’importer.</p><form class="form mt">${FIELDS.map(f => Pages.field(f[0], '', f[1])).join('')}<div class="wrapline"><button class="btn btn-primary">Importer</button><button class="btn btn-ghost" type="button" data-cancel>Annuler</button></div></form>`;
+      $('form', zone).addEventListener('submit', e => {
+        e.preventDefault();
+        docs.unshift({ id: next++, type: 'cv', name: 'CV importé — ' + name.replace(/\.\w+$/, ''), meta: 'À l’instant', score: 64, tpl: 'colonne', color: '#243043' });
+        filter = 'all'; query = ''; show(); idle();
+        toast('CV ajouté à vos documents.');
+      });
+    }
+  }, 90);
+}
+const input = $('input[type=file]');
+const take = file => {
+  if (!file) return;
+  if (!/\.(pdf|docx?)$/i.test(file.name)) return toast('Format non pris en charge : choisissez un PDF ou un document Word.');
+  if (file.size > 5 * 1048576) return toast('Fichier trop lourd : 5 Mo maximum.');
+  analyse(file.name);
+};
+idle(); show(); UI.init(); Liquid.init();
+window.mountThumbs = () => CVKit.thumbs();
+CVKit.thumbs();
+input.addEventListener('change', () => take(input.files[0]));
+['dragover', 'dragleave', 'drop'].forEach(type => zone.addEventListener(type, e => {
+  e.preventDefault();
+  $('.drop', zone)?.classList.toggle('over', type === 'dragover');
+  if (type === 'drop') take(e.dataTransfer.files[0]);
+}));
+document.addEventListener('click', e => {
+  let b;
+  if (e.target.closest('.drop')) input.click();
+  if (e.target.closest('[data-demo]')) analyse('CV-Camille-Durand.pdf');
+  if (e.target.closest('[data-cancel]')) idle();
+  if ((b = e.target.closest('[data-f]'))) { filter = b.dataset.f; $$('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); show(); }
+  if ((b = e.target.closest('[data-dup]'))) { const d = docs.find(x => x.id === +b.dataset.dup); docs.splice(docs.indexOf(d) + 1, 0, { ...d, id: next++, name: d.name + ' (copie)', meta: 'À l’instant' }); show(); }
+  if ((b = e.target.closest('[data-del]'))) {
+    const d = docs.find(x => x.id === +b.dataset.del);
+    const m = Pages.modal('Supprimer ce document ?', `<p class="muted">« ${esc(d.name)} » sera retiré de la liste.</p><div class="wrapline mt"><button class="btn btn-primary" data-yes>Supprimer</button></div>`);
+    $('[data-yes]', m).addEventListener('click', () => { docs = docs.filter(x => x !== d); m.close(); show(); toast('Document supprimé.'); });
+  }
+});
+$('[data-q]').addEventListener('input', e => { query = e.target.value.toLowerCase(); show(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modèles de CV — SmartCV AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body class="app" data-page="modeles">
+<div class="env" aria-hidden="true"></div>
+<nav class="rail glass lens" data-rail></nav>
+<main>
+  <header data-title="Bibliothèque de modèles" data-sub="Sobres à l’impression, lisibles par les logiciels"><a class="btn btn-ghost btn-sm" href="documents.html#import"><span data-icon="upload"></span>Importer un CV</a></header>
+  <div class="glass wrapline rise" style="padding:10px 16px;border-radius:999px;justify-content:space-between;margin-bottom:var(--gap)">
+    <div class="seg" role="group" aria-label="Style"><button data-f="all" aria-pressed="true">Tous</button><button data-f="sobre" aria-pressed="false">Sobres</button><button data-f="moderne" aria-pressed="false">Modernes</button></div>
+    <div class="swatches" role="group" aria-label="Couleur des modèles"></div>
+  </div>
+  <div class="gallery" data-gallery></div>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/cv.js"></script>
+<script src="liquid.js"></script>
+<script src="pages.js"></script>
+<script>
+(function () {
+const { $, $$, esc, icon, ring, toast } = UI;
+Pages.shell();
+const MODELS = [['colonne', 'Colonne', 'sobre', 'Une colonne, lecture directe'], ['classique', 'Classique', 'sobre', 'Serif, ton institutionnel'], ['lateral', 'Latéral', 'moderne', 'Bandeau latéral coloré'],
+  ['bandeau', 'Bandeau', 'moderne', 'En-tête en couleur'], ['filet', 'Filet', 'moderne', 'Liseré vertical discret'], ['compact', 'Compact', 'sobre', 'Pour les parcours denses']];
+const COLORS = [['#1f5fd6', 'Bleu'], ['#243043', 'Ardoise'], ['#0f6b5c', 'Sapin'], ['#8a2f4a', 'Grenat']];
+let filter = 'all', color = COLORS[1][0];
+const base = m => ['bandeau', 'filet', 'compact'].includes(m) ? 'colonne' : m;
+const paper = m => `<div data-cv-thumb="${base(m)}" data-accent="${color}" data-variant="${base(m) === m ? '' : m}"></div>`;
+function mount() { CVKit.thumbs(); $$('[data-variant]').forEach(el => el.dataset.variant && el.firstElementChild.classList.add('v-' + el.dataset.variant)); }
+const use = m => `createur.html?modele=${m}&accent=${encodeURIComponent(color)}`;
+function show() {
+  $('.swatches').innerHTML = COLORS.map(c => `<button class="swatch" style="--c:${c[0]}" data-c="${c[0]}" aria-label="${c[1]}" title="${c[1]}" aria-pressed="${c[0] === color}"></button>`).join('');
+  $('[data-gallery]').innerHTML = MODELS.filter(m => filter === 'all' || m[2] === filter).map((m, i) => `<article class="tpl glass spot rise" style="--d:${i * .05}s">${paper(m[0])}<footer><span>${m[1]}<span class="muted small" style="display:block;font-weight:400">${m[3]}</span></span></footer><div class="wrapline mt"><button class="btn btn-ghost btn-sm" data-preview="${m[0]}">Aperçu</button><a class="btn btn-primary btn-sm" href="${use(m[0])}">Utiliser</a></div></article>`).join('');
+}
+show(); UI.init(); Liquid.init(); mount();
+document.addEventListener('click', e => {
+  let b;
+  if ((b = e.target.closest('[data-f]'))) { filter = b.dataset.f; $$('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); show(); mount(); }
+  if ((b = e.target.closest('[data-c]'))) { color = b.dataset.c; show(); mount(); }
+  if ((b = e.target.closest('[data-preview]'))) {
+    const m = MODELS.find(x => x[0] === b.dataset.preview);
+    Pages.modal('Modèle ' + m[1], `${paper(m[0])}<div class="wrapline mt"><a class="btn btn-primary" href="${use(m[0])}">Utiliser ce modèle</a></div>`);
+    mount();
+  }
+});
+})();
+</script>
+</body>
+</html>

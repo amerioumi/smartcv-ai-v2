@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adaptation à une offre — SmartCV AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body class="app" data-page="adaptation">
+<div class="env" aria-hidden="true"></div>
+<nav class="rail glass lens" data-rail></nav>
+<main>
+  <header data-title="Adapter le CV à une offre" data-sub="Vous validez chaque changement"><a class="btn btn-ghost btn-sm" href="lettres.html"><span data-icon="mail"></span>Écrire la lettre</a></header>
+  <div class="bento">
+    <section class="tile glass rise c5 self-start">
+      <div class="card-head"><h3>L’offre visée</h3><span class="chip">exemple fictif</span></div>
+      <form class="form">
+        <label class="field">CV de départ<select><option>CV — Designer produit senior</option><option>CV — version anglaise</option></select></label>
+        <label class="field">Texte de l’annonce<textarea name="offer" rows="12">Studio Lumen recherche un ou une Product Designer senior.
+Vous mènerez la recherche utilisateur et les tests utilisateurs, ferez évoluer notre design system et veillerez à l’accessibilité de nos interfaces. Maîtrise de Figma et du prototypage attendue.</textarea></label>
+        <p class="error" role="alert"></p>
+        <button class="btn btn-primary" type="submit"><span data-icon="target"></span>Analyser l’offre</button>
+      </form>
+    </section>
+    <div class="stack-v c7" data-result></div>
+  </div>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="liquid.js"></script>
+<script src="pages.js"></script>
+<script>
+(function () {
+const { $, $$, esc, icon, ring, toast } = UI;
+Pages.shell();
+const TERMS = [['recherche utilisateur', 'Recherche utilisateur', 1], ['design system', 'Design system', 1], ['figma', 'Figma', 1], ['prototyp', 'Prototypage', 1], ['tests utilisateurs', 'Tests utilisateurs', 0], ['accessibilit', 'Accessibilité', 0], ['agile', 'Méthodes agiles', 0], ['anglais', 'Anglais', 0]];
+const CHANGES = [
+  { section: 'Profil', from: 'J’aime transformer des parcours complexes en interfaces claires.', to: 'Je mène la recherche utilisateur et transforme des parcours complexes en interfaces claires et accessibles.', terms: ['Accessibilité'], gain: 8 },
+  { section: 'Expérience · Studio Méridienne', from: 'Refonte du parcours d’inscription de l’application mobile', to: 'Refonte du parcours d’inscription mobile, validée par des tests utilisateurs', terms: ['Tests utilisateurs'], gain: 9 },
+  { section: 'Compétences', from: 'Recherche utilisateur, Prototypage, Design system, Figma', to: 'Recherche utilisateur, Tests utilisateurs, Accessibilité, Design system, Prototypage, Figma', terms: ['Tests utilisateurs', 'Accessibilité'], gain: 6 }
+];
+let found = [], base = 0;
+function result() {
+  const gained = CHANGES.filter(c => c.state === 'accepted');
+  const score = Math.min(96, base + gained.reduce((a, c) => a + c.gain, 0));
+  const covered = new Set(gained.flatMap(c => c.terms));
+  const el = $('[data-match]');
+  el.dataset.ring = score; ring(el);
+  $('[data-terms]').innerHTML = found.map(t => { const ok = t[2] || covered.has(t[1]); return `<span class="chip ${ok ? 'good' : 'warn'}">${icon(ok ? 'check' : 'alert')}${t[1]}</span>`; }).join('');
+  $('[data-changes]').innerHTML = CHANGES.map((c, i) => `<article class="diff inner ${c.state || ''}"><div class="row-between"><b class="small">${c.section}</b>${c.state ? `<span class="chip ${c.state === 'accepted' ? 'good' : ''}">${c.state === 'accepted' ? icon('check') + 'Acceptée' : 'Refusée'}</span>` : ''}</div><del class="mt">${c.from}</del><ins>${c.to}</ins><div class="wrapline">${c.state ? `<button class="btn btn-ghost btn-sm" data-undo="${i}">Annuler</button>` : `<button class="btn btn-primary btn-sm" data-yes="${i}">${icon('check')}Accepter</button><button class="btn btn-ghost btn-sm" data-no="${i}">Refuser</button>`}</div></article>`).join('');
+  $('[data-count-ok]').textContent = `${gained.length} sur ${CHANGES.length} acceptée(s)`;
+}
+function empty() {
+  $('[data-result]').innerHTML = `<section class="tile glass rise" style="align-items:center;text-align:center;gap:10px;padding:56px 24px"><span class="tile-ico">${icon('target')}</span><h2>Collez une annonce pour commencer</h2><p class="muted" style="max-width:420px">SmartCV repère les attentes, les compare à votre CV et propose des reformulations.</p></section>`;
+}
+function analyse(text) {
+  const low = text.toLowerCase();
+  found = TERMS.filter(t => low.includes(t[0]));
+  base = found.length ? Math.round(45 + 30 * found.filter(t => t[2]).length / found.length) : 40;
+  CHANGES.forEach(c => delete c.state);
+  $('[data-result]').innerHTML = `<section class="tile glass spot rise"><div class="row-between" style="justify-content:flex-start;gap:24px"><div data-match data-ring="0" data-label="correspondance" data-size="140" data-stroke="11"></div><div style="flex:1;min-width:220px"><h3>Attentes repérées dans l’annonce</h3><div class="wrapline mt" data-terms></div><p class="muted small mt">Score simulé. N’ajoutez que des compétences que vous possédez.</p></div></div></section>
+    <section class="tile glass rise" style="--d:.08s"><div class="card-head"><h3>Reformulations proposées</h3><span class="muted small" data-count-ok></span></div><div class="stack-v" data-changes style="gap:10px"></div><div class="wrapline mt"><button class="btn btn-primary" data-save><span data-icon="check"></span>Enregistrer la version adaptée</button></div></section>`;
+  $('[data-save] [data-icon]').innerHTML = icon('check');
+  result();
+}
+empty(); UI.init(); Liquid.init(); analyse($('textarea').value);
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = e.target.offer.value.trim();
+  if (text.length < 80) return ($('.error').textContent = 'Collez une annonce plus complète (80 caractères minimum).');
+  $('.error').textContent = '';
+  $('[data-result]').innerHTML = `<section class="tile glass"><b>Lecture de l’annonce…</b><div class="progress mt"><i></i></div></section>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => $('.progress i').style.width = '100%'));
+  setTimeout(() => analyse(text), 800);
+});
+document.addEventListener('click', e => {
+  let b;
+  if ((b = e.target.closest('[data-yes]'))) { CHANGES[+b.dataset.yes].state = 'accepted'; result(); }
+  if ((b = e.target.closest('[data-no]'))) { CHANGES[+b.dataset.no].state = 'refused'; result(); }
+  if ((b = e.target.closest('[data-undo]'))) { delete CHANGES[+b.dataset.undo].state; result(); }
+  if (e.target.closest('[data-save]')) Pages.modal('Version enregistrée', '<p class="muted">« CV adapté — Studio Lumen » serait ajouté à vos documents (simulation).</p><div class="wrapline mt"><a class="btn btn-primary" href="documents.html">Voir mes documents</a><a class="btn btn-ghost" href="lettres.html">Écrire la lettre</a></div>');
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tableau de bord — Obsidienne</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="app" data-page="dashboard" data-scene="obsidienne">
+<canvas id="scene" aria-hidden="true"></canvas>
+<nav class="side glass" data-side></nav>
+<main>
+  <header class="bar glass">
+    <h1>Tableau de bord</h1>
+    <button class="search" data-soon="Recherche"><span data-icon="search"></span>Rechercher un document</button>
+    <div class="tools" data-tools><a class="btn btn-primary btn-sm" href="createur.html"><span data-icon="plus"></span>Nouveau CV</a></div>
+  </header>
+
+  <div class="bento">
+    <article class="glass card shine kpi rise"><span class="label">Score ATS actuel</span><div class="big num">72</div><span class="chip good"><span data-icon="check"></span>+3 cette semaine</span></article>
+    <article class="glass card shine kpi rise" style="--d:.05s"><span class="label">Candidatures envoyées</span><div class="big num">12</div><span class="chip">depuis septembre</span></article>
+    <article class="glass card shine kpi rise" style="--d:.1s"><span class="label">Entretiens obtenus</span><div class="big num">4</div><span class="chip">prochain : jeudi, 14 h</span></article>
+    <article class="glass card shine kpi rise" style="--d:.15s"><span class="label">Documents</span><div class="big num">4</div><span class="chip">3 CV · 1 lettre</span></article>
+
+    <section class="glass card c8 rise" style="--d:.2s"><div class="card-head"><h3>Progression du score ATS</h3><span class="chip">8 semaines</span></div><div data-chart="progress" data-height="250"></div></section>
+    <section class="glass card c4 rise" style="--d:.25s"><div class="card-head"><h3>Analyse du CV principal</h3></div>
+      <div class="breakdown-ring"><div data-ring="72" data-label="score simulé" data-size="150" data-stroke="7"></div><div data-list="breakdown" style="width:100%"></div></div></section>
+
+    <section class="glass card c7"><div class="card-head"><h3>Documents récents</h3><button class="chip" data-soon="Documents">Tout voir</button></div><div data-list="docs"></div></section>
+    <section class="glass card c5"><div class="card-head"><h3>Recommandations de l’IA</h3><a class="chip" href="createur.html">Corriger</a></div><div data-list="recos"></div></section>
+    <section class="glass card c6"><div class="card-head"><h3>Suivi des candidatures</h3></div><div data-list="pipeline"></div></section>
+    <section class="glass card c6"><div class="card-head"><h3>Actions rapides</h3></div><div data-list="actions"></div></section>
+  </div>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/scenes.js"></script>
+<script>UI.init();</script>
+</body>
+</html>

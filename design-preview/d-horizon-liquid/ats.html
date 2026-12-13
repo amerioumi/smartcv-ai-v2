@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analyse ATS — SmartCV AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body class="app" data-page="ats">
+<div class="env" aria-hidden="true"></div>
+<nav class="rail glass lens" data-rail></nav>
+<main>
+  <header data-title="Analyse ATS détaillée" data-sub="CV — Designer produit senior · analyse simulée"><button class="btn btn-ghost btn-sm" data-rerun><span data-icon="scan"></span>Relancer</button><a class="btn btn-primary btn-sm" href="createur.html"><span data-icon="edit"></span>Ouvrir le CV</a></header>
+  <div class="bento">
+    <section class="tile glass spot rise c4" style="align-items:center;text-align:center;justify-content:space-between;gap:14px">
+      <div class="card-head" style="align-self:stretch"><h3>Score global</h3><span class="chip" data-left></span></div>
+      <div data-ring="72" data-label="sur 100" data-size="190" data-stroke="13" data-score></div>
+      <div><h2 data-verdict></h2><p class="muted small">Estimation de lisibilité, pas une garantie d’entretien.</p></div>
+    </section>
+    <section class="tile glass rise c8" style="--d:.06s"><div class="card-head"><h3>Détail par critère</h3><span class="muted small">sur 100</span></div><div class="stack-v" data-crit style="flex:1;justify-content:center"></div></section>
+    <section class="tile glass rise c8" style="--d:.1s">
+      <div class="row-between" style="margin-bottom:12px"><h3 style="font-size:15px">Points à corriger</h3><div class="seg"><button data-f="all" aria-pressed="true">Tous</button><button data-f="major" aria-pressed="false">Prioritaires</button><button data-f="ok" aria-pressed="false">Acquis</button></div></div>
+      <div class="stack-v" data-issues style="gap:10px"></div>
+    </section>
+    <div class="stack-v c4">
+      <section class="tile glass rise" style="--d:.14s"><div class="card-head"><h3>Mots-clés du métier</h3></div><div class="kw" data-kw></div></section>
+      <section class="tile glass rise" style="--d:.18s">
+        <div class="card-head"><h3>Ce que lit le logiciel</h3></div>
+        <p class="muted small">Le texte extrait, sans mise en page.</p>
+        <button class="btn btn-ghost btn-sm mt self-start" data-raw><span data-icon="file"></span>Afficher le texte brut</button>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="liquid.js"></script>
+<script src="pages.js"></script>
+<script>
+(function () {
+const { $, $$, esc, icon, ring, toast } = UI;
+Pages.shell();
+const CRIT = [['Structure', 90, 'Rubriques reconnues et ordre logique.'], ['Contenu', 74, 'Expériences décrites, profil un peu court.'], ['Mots-clés', 58, 'Deux termes fréquents de votre métier sont absents.'], ['Impact', 61, 'Peu de résultats chiffrés.']];
+const ISSUES = [
+  { c: 3, gain: 34, major: true, title: 'Chiffrez au moins deux résultats', text: 'Une seule ligne d’expérience contient une donnée mesurable.' },
+  { c: 2, gain: 28, major: true, title: 'Ajoutez « Tests utilisateurs » et « Accessibilité »', text: 'Seulement si vous les pratiquez réellement.' },
+  { c: 1, gain: 12, title: 'Précisez votre objectif dans le profil', text: 'Une phrase sur le poste que vous visez.' },
+  { c: 1, gain: 4, title: 'Uniformisez les périodes', text: 'Écrivez toutes les dates au même format.' },
+  { ok: true, title: 'Coordonnées complètes', text: 'E-mail, téléphone et ville sont détectés.' },
+  { ok: true, title: 'Mise en page lisible', text: 'Aucun tableau ni texte placé dans une image.' }
+];
+const KW = [['Design system', 1], ['Prototypage', 1], ['Figma', 1], ['Recherche utilisateur', 1], ['Tests utilisateurs', 0, 1], ['Accessibilité', 0, 1]];
+let filter = 'all';
+function show() {
+  const scores = CRIT.map((c, i) => Math.min(96, c[1] + ISSUES.filter(x => x.done && x.c === i).reduce((a, x) => a + x.gain, 0)));
+  /* Part de 72, le score affiché sur le tableau de bord, puis ajoute les corrections appliquées */
+  const total = Math.min(96, 72 + Math.round(ISSUES.filter(x => x.done).reduce((a, x) => a + x.gain, 0) / 4));
+  const el = $('[data-score]');
+  el.dataset.ring = total;
+  if (el.classList.contains('ring')) ring(el);
+  $('[data-verdict]').textContent = total >= 85 ? 'Très lisible' : total >= 75 ? 'Solide' : 'À renforcer';
+  const left = ISSUES.filter(x => !x.ok && !x.done).length;
+  $('[data-left]').textContent = left ? left + ' point' + (left > 1 ? 's' : '') + ' à traiter' : 'Tout est traité';
+  const crit = $('[data-crit]');
+  if (!crit.firstElementChild) crit.innerHTML = CRIT.map(c => `<div><div class="hbar" style="grid-template-columns:96px 1fr 36px" tabindex="0"><span>${c[0]}</span><span class="t"><i></i></span><b class="num"></b></div><p class="muted small" style="margin:4px 0 0 106px">${c[2]}</p></div>`).join('');
+  $$('.hbar', crit).forEach((row, i) => { $('i', row).style.setProperty('--w', scores[i] + '%'); $('b', row).textContent = scores[i]; row.title = `${CRIT[i][0]} : ${scores[i]} sur 100`; });
+  $('[data-issues]').innerHTML = ISSUES.map((x, i) => ({ x, i })).filter(({ x }) => filter === 'all' || (filter === 'major' ? x.major && !x.done : x.ok || x.done)).map(({ x, i }) => {
+    const good = x.ok || x.done;
+    return `<article class="issue inner${x.done ? ' done' : ''}"><span class="chip ${good ? 'good' : 'warn'}">${icon(good ? 'check' : 'alert')}${good ? 'Acquis' : x.major ? 'Prioritaire' : 'Conseil'}</span><div><b>${x.title}</b><p>${x.text}</p></div>${good ? '' : `<button class="btn btn-ghost btn-sm" data-fix="${i}">${icon('wand')}Corriger</button>`}</article>`;
+  }).join('') || '<p class="muted">Aucun point dans cette catégorie.</p>';
+  $('[data-kw]').innerHTML = KW.map(k => { const ok = k[1] || (k[2] && ISSUES[1].done); return `<span class="chip ${ok ? 'good' : 'warn'}">${icon(ok ? 'check' : 'alert')}${k[0]}</span>`; }).join('');
+}
+show(); UI.init(); Liquid.init(); show();
+document.addEventListener('click', e => {
+  let b;
+  if ((b = e.target.closest('[data-f]'))) { filter = b.dataset.f; $$('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); show(); }
+  if ((b = e.target.closest('[data-fix]'))) { ISSUES[+b.dataset.fix].done = true; show(); toast('Correction appliquée (simulation).'); }
+  if (e.target.closest('[data-rerun]')) { const r = $('[data-score]'), v = r.dataset.ring; r.dataset.ring = 0; ring(r); setTimeout(() => { r.dataset.ring = v; ring(r); toast('Analyse terminée.'); }, 700); }
+  if (e.target.closest('[data-raw]')) {
+    const c = DATA.cv;
+    Pages.modal('Texte extrait du CV', `<div class="well raw">${esc([c.name, c.title, c.email + ' | ' + c.phone + ' | ' + c.city, '', 'PROFIL', c.summary, '', 'EXPÉRIENCES', ...c.experiences.flatMap(x => [x.role + ' — ' + x.company + ' (' + x.period + ')', ...x.bullets.split('\n').map(l => '- ' + l), '']), 'FORMATION', ...c.education.map(x => x.degree + ' — ' + x.school + ' (' + x.period + ')'), '', 'COMPÉTENCES', c.skills].join('\n'))}</div>`, true);
+  }
+});
+})();
+</script>
+</body>
+</html>

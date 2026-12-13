@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Préparation aux entretiens — SmartCV AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body class="app" data-page="entretiens">
+<div class="env" aria-hidden="true"></div>
+<nav class="rail glass lens" data-rail></nav>
+<main>
+  <header data-title="Préparation aux entretiens" data-sub="Entraînement simulé · Product Designer senior, Studio Lumen"><button class="btn btn-ghost btn-sm" data-restart><span data-icon="arrow"></span>Recommencer</button></header>
+  <div class="bento">
+    <div class="stack-v c3">
+      <section class="tile glass rise"><div class="card-head"><h3>Session</h3></div><div class="form"><label class="field">Type d’entretien<select data-kind><option value="rh">Recruteur</option><option value="metier">Métier</option></select></label></div><div class="mt" style="display:flex;justify-content:center"><div data-ring="0" data-label="répondues" data-size="130" data-stroke="11" data-done></div></div></section>
+      <section class="tile glass rise" style="--d:.06s;padding:10px"><ul class="list qlist" data-questions></ul></section>
+    </div>
+    <section class="tile glass rise c6 self-start" style="--d:.1s">
+      <div class="row-between"><span class="chip" data-num></span><span class="chip num" data-timer aria-label="Temps de réponse">00:00</span></div>
+      <p class="question" data-q></p>
+      <label class="field">Votre réponse<textarea rows="9" data-answer placeholder="Décrivez la situation, ce que vous avez fait, puis le résultat."></textarea></label>
+      <div class="wave mt" data-wave hidden aria-hidden="true">${''}</div>
+      <p class="error" role="alert"></p>
+      <div class="row-between"><div class="wrapline"><button class="btn btn-ghost" data-mic aria-pressed="false">Répondre à l’oral</button><button class="btn btn-ghost" data-next>Question suivante</button></div><button class="btn btn-primary" data-feedback><span data-icon="wand"></span>Obtenir un retour</button></div>
+    </section>
+    <section class="tile glass rise c3 self-start" style="--d:.14s"><div class="card-head"><h3>Retour du coach IA</h3></div><div data-out></div></section>
+  </div>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="liquid.js"></script>
+<script src="pages.js"></script>
+<script>
+(function () {
+const { $, $$, esc, icon, ring, toast } = UI;
+Pages.shell();
+const BANK = {
+  rh: ['Présentez-vous en deux minutes.', 'Pourquoi souhaitez-vous rejoindre Studio Lumen ?', 'Parlez-moi d’un désaccord avec un collègue et de sa résolution.', 'Quel est votre principal axe de progrès ?'],
+  metier: ['Racontez une refonte dont vous êtes fier.', 'Comment préparez-vous un test utilisateur ?', 'Comment faites-vous vivre un design system ?', 'Comment intégrez-vous l’accessibilité à vos projets ?']
+};
+let kind = 'rh', index = 0, seconds = 0, timer;
+const answers = {};
+const key = () => kind + index;
+const answer = $('[data-answer]');
+function feedback(text) {
+  const words = text.trim().split(/\s+/).length;
+  return [
+    [words >= 60, 'Longueur', words >= 60 ? 'Réponse assez développée.' : `${words} mots : visez 60 à 180 mots.`],
+    [/\d/.test(text), 'Résultat chiffré', /\d/.test(text) ? 'Vous donnez une mesure concrète.' : 'Ajoutez un chiffre ou un effet observable.'],
+    [/\bj(e|’|')/i.test(text), 'Votre rôle', /\bj(e|’|')/i.test(text) ? 'On comprend ce que vous avez fait.' : 'Dites « je » pour préciser votre part.'],
+    [/(résultat|finalement|depuis|ce qui a)/i.test(text), 'Conclusion', /(résultat|finalement|depuis|ce qui a)/i.test(text) ? 'La réponse aboutit à un effet.' : 'Terminez par le résultat obtenu.']
+  ];
+}
+function show() {
+  $('[data-num]').textContent = `Question ${index + 1} sur ${BANK[kind].length}`;
+  $('[data-q]').textContent = BANK[kind][index];
+  answer.value = answers[key()]?.text || '';
+  $('[data-questions]').innerHTML = BANK[kind].map((q, i) => `<li><button class="row" data-go="${i}" aria-current="${i === index}"><span class="num-dot">${answers[kind + i]?.done ? '✓' : i + 1}</span><span class="small">${q}</span></button></li>`).join('');
+  const done = $('[data-done]');
+  done.dataset.ring = Math.round(100 * BANK[kind].filter((q, i) => answers[kind + i]?.done).length / BANK[kind].length);
+  if (done.classList.contains('ring')) { ring(done); $('b', done).textContent += ' %'; }
+  const a = answers[key()];
+  $('[data-out]').innerHTML = a?.done ? `<p class="small muted">${a.done.filter(f => f[0]).length} critère(s) sur 4 · analyse simulée</p><div class="stack-v mt" style="gap:8px">${a.done.map(f => `<div class="well"><span class="chip ${f[0] ? 'good' : 'warn'}">${icon(f[0] ? 'check' : 'alert')}${f[1]}</span><p class="small muted mt">${f[2]}</p></div>`).join('')}</div>` : '<p class="muted small">Rédigez votre réponse, puis demandez un retour : longueur, résultat chiffré, rôle et conclusion sont examinés.</p>';
+}
+function go(i) {
+  index = i; seconds = 0; clearInterval(timer); timer = null; mic(false);
+  $('[data-timer]').textContent = '00:00'; $('.error').textContent = '';
+  show();
+}
+function mic(on) {
+  const b = $('[data-mic]');
+  b.setAttribute('aria-pressed', on);
+  b.textContent = on ? 'Arrêter le micro' : 'Répondre à l’oral';
+  $('[data-wave]').hidden = !on;
+}
+$('[data-wave]').innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="animation-delay:${-i % 7 / 7}s"></i>`).join('');
+UI.init(); Liquid.init(); show();
+answer.addEventListener('input', () => {
+  answers[key()] = { text: answer.value };
+  if (!timer) timer = setInterval(() => { seconds++; $('[data-timer]').textContent = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0'); }, 1000);
+});
+$('[data-kind]').addEventListener('change', e => { kind = e.target.value; go(0); });
+document.addEventListener('click', e => {
+  let b;
+  if ((b = e.target.closest('[data-go]'))) go(+b.dataset.go);
+  if (e.target.closest('[data-next]')) go((index + 1) % BANK[kind].length);
+  if (e.target.closest('[data-restart]')) { Object.keys(answers).forEach(k => delete answers[k]); go(0); }
+  if ((b = e.target.closest('[data-mic]'))) { const on = b.getAttribute('aria-pressed') !== 'true'; mic(on); if (on) toast('Maquette : le micro n’est pas activé.'); }
+  if (e.target.closest('[data-feedback]')) {
+    if (answer.value.trim().length < 20) return ($('.error').textContent = 'Écrivez au moins une phrase complète.');
+    $('.error').textContent = ''; clearInterval(timer); timer = null;
+    answers[key()] = { text: answer.value, done: feedback(answer.value) };
+    show();
+  }
+});
+})();
+</script>
+</body>
+</html>

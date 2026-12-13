@@ -1,0 +1,5 @@
+# Les maquettes validées sont conservées à l’octet près
+design-preview/** -text
+* text=auto eol=lf
+*.jpg binary
+*.png binary

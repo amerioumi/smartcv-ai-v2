@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tableau de bord — Horizon Liquid Glass</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body class="app" data-page="dashboard">
+<div class="env" aria-hidden="true"></div>
+<nav class="rail glass lens" data-rail></nav>
+<main>
+  <header class="apphead">
+    <div class="hello glass rise"><h1>Bonjour Camille</h1><span class="muted small">Votre CV a gagné 3 points cette semaine.</span></div>
+    <div class="tools glass lens rise" data-tools><button class="iconbtn" data-soon="Notifications" aria-label="Notifications"><span data-icon="bell"></span></button><a class="btn btn-primary btn-sm" href="createur.html"><span data-icon="plus"></span>Nouveau CV</a></div>
+  </header>
+
+  <div class="dash">
+    <section class="tile a-score glass spot rise">
+      <div class="card-head"><h3>Score ATS</h3><span class="chip good"><span data-icon="check"></span>+3</span></div>
+      <div data-ring="72" data-label="sur 100" data-size="160" data-stroke="12"></div>
+      <span class="muted small">CV Designer produit senior · score simulé</span>
+    </section>
+
+    <section class="tile a-prog glass spot rise" style="--d:.05s">
+      <div class="card-head"><h3>Progression</h3><span class="chip">8 dernières semaines</span></div>
+      <div data-chart="progress" data-height="180"></div>
+    </section>
+
+    <div class="kpis">
+      <article class="kpi glass spot rise" style="--d:.1s"><span class="tile-ico" data-icon="arrow"></span><b class="num" data-count>12</b><span>candidatures envoyées</span></article>
+      <article class="kpi glass spot rise" style="--d:.13s"><span class="tile-ico" data-icon="user"></span><b class="num" data-count>4</b><span>entretiens obtenus</span></article>
+      <article class="kpi glass spot rise" style="--d:.16s"><span class="tile-ico" data-icon="file"></span><b class="num" data-count>3</b><span>versions de CV</span></article>
+      <article class="kpi glass spot rise" style="--d:.19s"><span class="tile-ico" data-icon="mail"></span><b class="num" data-count>1</b><span>lettre de motivation</span></article>
+    </div>
+
+    <section class="tile a-crit glass spot rise" style="--d:.12s">
+      <div class="card-head"><h3>Critères</h3><span class="muted small">sur 100</span></div>
+      <div data-list="breakdown"></div>
+    </section>
+
+    <section class="tile a-reco glass spot rise" style="--d:.16s">
+      <div class="card-head"><h3>Recommandations de l’IA</h3><a class="btn btn-primary btn-sm" href="createur.html"><span data-icon="wand"></span>Corriger</a></div>
+      <div data-list="recos" style="display:contents"></div>
+    </section>
+
+    <section class="tile a-docs glass spot rise" style="--d:.2s">
+      <div class="card-head"><h3>Documents récents</h3><button class="chip" data-soon="Documents">Tout voir</button></div>
+      <div data-list="docs" style="display:contents"></div>
+    </section>
+
+    <section class="tile a-pipe glass spot rise" style="--d:.24s">
+      <div class="card-head"><h3>Candidatures</h3><span class="muted small">depuis septembre</span></div>
+      <div data-list="pipeline" style="display:contents"></div>
+    </section>
+
+    <section class="tile a-next glass spot rise" style="--d:.28s">
+      <div class="card-head"><h3>Prochain entretien</h3></div>
+      <div class="date"><div class="day"><small>déc.</small><b class="num">17</b></div><div><b>Studio Lumen</b><div class="muted small">Jeudi, 14 h · entreprise fictive</div></div></div>
+      <button class="btn btn-ghost btn-sm" data-soon="Préparation d’entretien">Préparer l’entretien</button>
+    </section>
+
+    <section class="tile a-quick glass spot rise" style="--d:.32s">
+      <div class="card-head"><h3>Actions rapides</h3></div>
+      <div data-list="actions" style="display:contents"></div>
+    </section>
+  </div>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="liquid.js"></script>
+<script>UI.init();Liquid.init();</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarifs et abonnements — SmartCV AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body class="app" data-page="tarifs">
+<div class="env" aria-hidden="true"></div>
+<nav class="rail glass lens" data-rail></nav>
+<main>
+  <header data-title="Tarifs et abonnements" data-sub="Montants provisoires, à confirmer avant lancement"></header>
+  <div class="glass wrapline rise" style="display:inline-flex;padding:8px;border-radius:999px;margin-bottom:var(--gap)"><div class="seg" role="group" aria-label="Facturation"><button data-cycle="month" aria-pressed="true">Mensuel</button><button data-cycle="year" aria-pressed="false">Annuel · 2 mois offerts</button></div></div>
+  <div class="plans" data-plans-d></div>
+  <div class="bento" style="margin-top:var(--gap)">
+    <section class="tile glass rise c8"><div class="card-head"><h3>Comparer les offres</h3></div><div class="scroll-x"><table class="compare-table"></table></div></section>
+    <section class="c4 rise" style="min-width:0"><div data-list="faq-pay" class="faq"></div></section>
+  </div>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="liquid.js"></script>
+<script src="pages.js"></script>
+<script>
+(function () {
+const { $, $$, esc, icon, ring, toast } = UI;
+Pages.shell();
+let cycle = 'month';
+const PRICES = { month: ['0 €', '12 €', '24 €'], year: ['0 €', '120 €', '240 €'] };
+const ROWS = [['CV', '1', 'Illimités', 'Illimités'], ['Modèles', '3', 'Tous', 'Tous'], ['Analyses ATS', '1 par mois', 'Illimitées', 'Illimitées'], ['Adaptation aux offres', 0, 1, 1], ['Lettres de motivation', 0, 1, 1], ['Suivi des candidatures', 0, 0, 1], ['Préparation aux entretiens', 0, 0, 1], ['CV en plusieurs langues', 0, 0, 1]];
+const FAQ = [['Puis-je annuler à tout moment ?', 'C’est le principe prévu : l’accès reste ouvert jusqu’à la fin de la période payée.'], ['Que deviennent mes CV si je reviens au gratuit ?', 'Ils seraient conservés et consultables ; seule la création serait limitée.'], ['Quels moyens de paiement ?', 'Non défini : aucun service de paiement n’est configuré à ce stade.']];
+const cell = v => v === 1 ? `<span role="img" aria-label="Inclus">${icon('check')}</span>` : v === 0 ? '<span class="muted" aria-label="Non inclus">—</span>' : v;
+function show() {
+  $('[data-plans-d]').innerHTML = DATA.plans.map((p, i) => `<article class="plan glass spot${p.featured ? ' featured' : ''}"><div class="row-between"><h3>${p.name}</h3>${p.featured ? '<span class="chip">Recommandé</span>' : ''}</div><div class="price">${PRICES[cycle][i]} <small>${i ? (cycle === 'month' ? 'par mois' : 'par an') : 'pour toujours'}</small></div><ul>${p.items.map(x => `<li>${icon('check')}${x}</li>`).join('')}</ul><button class="btn ${p.featured ? 'btn-primary' : 'btn-ghost'}" data-plan="${i}">${i ? 'Choisir ' + p.name : 'Plan actuel'}</button></article>`).join('');
+  $('.compare-table').innerHTML = `<thead><tr><th scope="col">Fonction</th>${DATA.plans.map(p => `<th scope="col">${p.name}</th>`).join('')}</tr></thead><tbody>${ROWS.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td>${cell(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+const faq = $('[data-list="faq-pay"]');
+faq.removeAttribute('data-list');
+faq.innerHTML = FAQ.map((f, i) => `<details class="glass"${i ? '' : ' open'}><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+show(); UI.init(); Liquid.init();
+document.addEventListener('click', e => {
+  let b;
+  if ((b = e.target.closest('[data-cycle]'))) { cycle = b.dataset.cycle; $$('[data-cycle]').forEach(x => x.setAttribute('aria-pressed', x === b)); show(); }
+  if ((b = e.target.closest('[data-plan]'))) {
+    const i = +b.dataset.plan;
+    if (!i) return toast('Vous utilisez déjà le plan Découverte.');
+    Pages.modal('Plan ' + DATA.plans[i].name, `<div class="well row-between"><span>${cycle === 'month' ? 'Abonnement mensuel' : 'Abonnement annuel'}</span><b>${PRICES[cycle][i]}</b></div><p class="muted small mt">Le paiement ne fait pas partie de la maquette : aucune carte n’est demandée.</p><div class="wrapline mt"><button class="btn btn-primary" data-close>J’ai compris</button></div>`);
+  }
+});
+})();
+</script>
+</body>
+</html>

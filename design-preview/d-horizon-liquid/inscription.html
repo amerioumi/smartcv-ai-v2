@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inscription — SmartCV AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="inscription">
+<div class="env" aria-hidden="true"></div>
+<div class="auth">
+  <header class="auth-bar glass lens"></header>
+  <main class="auth-main">
+    <section class="auth-card glass rise">
+      <h1>Créez votre compte</h1>
+      <p class="muted">Gratuit pour commencer, sans carte bancaire.</p>
+      <form class="form" novalidate>
+        <label class="field">Prénom et nom<input name="nom" autocomplete="off" placeholder="Camille Durand"></label>
+        <label class="field">Adresse e-mail<input name="email" type="email" autocomplete="off" placeholder="vous@example.com"></label>
+        <label class="field pass">Mot de passe<input name="password" type="password" autocomplete="off" placeholder="8 caractères minimum"><button type="button" data-reveal>Afficher</button></label>
+        <div class="strength" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <span class="small muted" data-level aria-live="polite">Robustesse du mot de passe</span>
+        <label class="check-line"><input type="checkbox" name="cgu">J’accepte les conditions d’utilisation et la politique de confidentialité.</label>
+        <p class="error" role="alert"></p>
+        <button class="btn btn-primary" type="submit">Créer mon compte</button>
+      </form>
+      <p class="small muted mt">Déjà inscrit ? <a class="link" href="connexion.html">Se connecter</a></p>
+    </section>
+    <aside class="auth-side glass spot rise" style="--d:.1s">
+      <h2>Trois étapes, sans page blanche.</h2>
+      <div data-list="steps-v"></div>
+      <p class="small muted">Vos documents vous appartiennent et restent supprimables à tout moment.</p>
+    </aside>
+  </main>
+</div>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="liquid.js"></script>
+<script src="pages.js"></script>
+<script>
+(function () {
+const { $, $$, esc, icon, ring, toast } = UI;
+Pages.shell();
+$('[data-list="steps-v"]').removeAttribute('data-list');
+$('.auth-side h2').insertAdjacentHTML('afterend', `<ul class="list">${DATA.steps.map((s, i) => `<li class="row"><span class="num-dot">${i + 1}</span><span class="grow"><b>${s[0]}</b><span>${s[1]}</span></span></li>`).join('')}</ul>`);
+UI.init(); Liquid.init(); Pages.passwordToggles();
+const form = $('form');
+form.password.addEventListener('input', () => {
+  const v = form.password.value;
+  const n = v ? [v.length >= 8, /[A-Z]/.test(v) && /[a-z]/.test(v), /\d/.test(v), /[^A-Za-z0-9]/.test(v)].filter(Boolean).length : 0;
+  $$('.strength i').forEach((bar, i) => bar.style.background = i < n ? (n < 3 ? 'var(--warn)' : 'var(--good)') : '');
+  $('[data-level]').textContent = v ? ['Très faible', 'Faible', 'Moyen', 'Bon', 'Excellent'][n] : 'Robustesse du mot de passe';
+});
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const error = $('.error', form);
+  if (!form.nom.value.trim()) return (error.textContent = 'Indiquez votre nom.');
+  if (!/^\S+@\S+\.\S+$/.test(form.email.value)) return (error.textContent = 'Saisissez une adresse e-mail valide.');
+  if (form.password.value.length < 8) return (error.textContent = 'Le mot de passe doit contenir au moins 8 caractères.');
+  if (!form.cgu.checked) return (error.textContent = 'Acceptez les conditions pour continuer.');
+  error.textContent = '';
+  form.password.value = '';
+  location.href = 'dashboard.html';
+});
+})();
+</script>
+</body>
+</html>

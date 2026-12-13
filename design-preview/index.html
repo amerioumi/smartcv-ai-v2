@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartCV AI — Comparateur de maquettes</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Figtree',system-ui,sans-serif;background:#0b0d12;color:#eef1f7;height:100vh;display:flex;flex-direction:column;font-size:14px}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;border-bottom:1px solid #232735}
+h1{font-size:15px;margin-right:auto}
+.seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:#171a24}
+button,a.open{font:inherit;font-weight:600;font-size:13px;color:#b6bdcd;background:none;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;text-decoration:none;white-space:nowrap}
+button[aria-pressed=true]{background:#2a5fe0;color:#fff}
+:focus-visible{outline:2px solid #8fb0ff;outline-offset:2px}
+a.open{background:#171a24;color:#eef1f7}
+select{font:inherit;font-weight:600;font-size:13px;color:#eef1f7;background:#171a24;border:0;border-radius:8px;padding:6px 8px;min-width:230px;cursor:pointer}
+#frame-box.tablet{border-radius:30px;box-shadow:0 0 0 10px #1c1f29,0 0 0 11px #4a5064;margin-top:11px}
+p{padding:8px 16px;color:#b6bdcd;font-size:13px}
+#viewport{flex:1;min-height:0;position:relative;overflow:hidden;display:flex;justify-content:center;align-items:flex-start;padding:0 12px 12px}
+#frame-box{position:relative;overflow:hidden;border-radius:14px;box-shadow:0 0 0 1px #2b3040}
+#frame-box.phone{border-radius:44px;box-shadow:0 0 0 9px #1c1f29,0 0 0 10px #4a5064;margin-top:10px}
+iframe{border:0;display:block;transform-origin:0 0;background:#07080b}
+</style>
+</head>
+<body>
+<header>
+  <h1>SmartCV AI · maquettes</h1>
+  <div class="seg" data-key="variant" role="group" aria-label="Variante">
+    <button data-v="a-horizon">A · Horizon</button><button data-v="b-obsidienne">B · Obsidienne</button><button data-v="c-prisme">C · Prisme</button><button data-v="d-horizon-liquid">D · Liquid Glass</button>
+  </div>
+  <div class="seg"><button id="prev" aria-label="Écran précédent">←</button><select id="screen" aria-label="Écran"></select><button id="next" aria-label="Écran suivant">→</button></div>
+  <div class="seg" data-key="device" role="group" aria-label="Appareil"><button data-v="desktop">Ordinateur</button><button data-v="tablet">Tablette</button><button data-v="mobile">Mobile</button></div>
+  <div class="seg" data-key="theme" role="group" aria-label="Thème"><button data-v="dark">Sombre</button><button data-v="light">Clair</button></div>
+  <a class="open" id="open" target="_blank" rel="noopener">Plein écran ↗</a>
+</header>
+<p id="about"></p>
+<div id="viewport"><div id="frame-box"><iframe id="frame" title="Aperçu de la maquette"></iframe></div></div>
+
+<script>
+const ABOUT = {
+  'a-horizon': 'Horizon : fenêtres spatiales au-dessus d’un paysage au crépuscule. Calme, aéré, capsule de navigation verticale.',
+  'b-obsidienne': 'Obsidienne : verre fumé et arêtes argent dans un studio nocturne. Dense, précis, rail qui se déploie au survol.',
+  'c-prisme': 'Prisme : verre liquide, faisceaux réfractés et cartes en profondeur. Le plus futuriste, dock en arc.',
+  'd-horizon-liquid': 'Horizon Liquid Glass : décor photographique, verre fumé ou givré avec réfraction aux bords, Bento de cartes indépendantes.'
+};
+/* A, B et C proposent les trois premiers écrans ; D les propose tous */
+const GROUPS = [
+  ['Écrans principaux', [['index', 'Landing page'], ['dashboard', 'Tableau de bord'], ['createur', 'Créateur de CV']]],
+  ['Compte', [['connexion', 'Connexion'], ['inscription', 'Inscription'], ['mot-de-passe', 'Récupération du mot de passe'], ['profil', 'Profil et paramètres'], ['tarifs', 'Tarifs et abonnements']]],
+  ['CV et documents', [['documents', 'Gestion et importation des CV'], ['modeles', 'Bibliothèque de modèles']]],
+  ['Outils de candidature', [['ats', 'Analyse ATS détaillée'], ['adaptation', 'Adaptation à une offre'], ['lettres', 'Lettres de motivation'], ['candidatures', 'Suivi des candidatures'], ['entretiens', 'Préparation aux entretiens']]]
+];
+const SIZES = { desktop: [1440, 0], tablet: [820, 1180], mobile: [390, 844] };
+const groups = () => state.variant === 'd-horizon-liquid' ? GROUPS : GROUPS.slice(0, 1);
+const screens = () => groups().flatMap(g => g[1].map(x => x[0]));
+const select = document.getElementById('screen');
+const state = { variant: 'd-horizon-liquid', screen: 'index', device: 'desktop', theme: 'dark' };
+new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { if (k in state) state[k] = v; });
+if (!(state.variant in ABOUT)) state.variant = 'd-horizon-liquid';
+const frame = document.getElementById('frame'), box = document.getElementById('frame-box'), view = document.getElementById('viewport');
+let current = '';
+
+function fit() {
+  const [w, fixed] = SIZES[state.device] || SIZES.desktop;
+  const availW = view.clientWidth - 24, availH = view.clientHeight - (fixed ? 36 : 12);
+  const k = fixed ? Math.min(1, availH / fixed, availW / w) : Math.min(1, availW / w);
+  const h = fixed || availH / k;
+  frame.style.width = w + 'px'; frame.style.height = h + 'px'; frame.style.transform = `scale(${k})`;
+  box.style.width = w * k + 'px'; box.style.height = h * k + 'px';
+  box.className = state.device === 'mobile' ? 'phone' : state.device === 'tablet' ? 'tablet' : '';
+}
+function render(loaded) {
+  if (!screens().includes(state.screen)) state.screen = 'index';
+  document.querySelectorAll('.seg[data-key]').forEach(s => s.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === state[s.dataset.key])));
+  select.innerHTML = groups().map(g => `<optgroup label="${g[0]}">${g[1].map(x => `<option value="${x[0]}">${x[1]}</option>`).join('')}</optgroup>`).join('');
+  select.value = state.screen;
+  document.getElementById('about').textContent = ABOUT[state.variant];
+  const path = `${state.variant}/${state.screen}.html`;
+  const url = `${path}?theme=${state.theme}`;
+  document.getElementById('open').href = url;
+  if (loaded) current = path;
+  else if (path !== current) { current = path; frame.src = url; }
+  else frame.contentWindow.postMessage({ theme: state.theme }, '*');
+  fit();
+  history.replaceState(null, '', '#' + new URLSearchParams(state));
+}
+document.querySelector('header').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.id === 'prev' || b.id === 'next') {
+    const list = screens();
+    state.screen = list[(list.indexOf(state.screen) + (b.id === 'next' ? 1 : list.length - 1)) % list.length];
+  } else state[b.parentElement.dataset.key] = b.dataset.v;
+  render();
+});
+select.addEventListener('change', () => { state.screen = select.value; render(); });
+/* Navigation à l'intérieur de l'aperçu : le sélecteur suit la page affichée */
+window.addEventListener('message', e => {
+  if (e.source !== frame.contentWindow || !e.data || !screens().includes(e.data.smartcvPage)) return;
+  if (e.data.smartcvPage === state.screen) return;
+  state.screen = e.data.smartcvPage;
+  render(true);
+});
+window.addEventListener('resize', fit);
+render();
+</script>
+</body>
+</html>

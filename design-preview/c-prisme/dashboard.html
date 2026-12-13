@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tableau de bord — Prisme</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="app" data-page="dashboard" data-scene="prisme">
+<canvas id="scene" aria-hidden="true"></canvas>
+<nav class="side glass" data-side></nav>
+<main>
+  <header class="bar">
+    <div class="hello glass"><h1>Bonjour Camille</h1><span class="muted small">Votre CV a gagné 3 points cette semaine.</span></div>
+    <div class="tools glass" data-tools style="border-radius:999px"><a class="btn btn-primary btn-sm" href="createur.html"><span data-icon="plus"></span>Nouveau CV</a></div>
+  </header>
+
+  <div class="orbit">
+    <div class="col">
+      <section class="glass card spot rise"><div class="card-head"><h3>Recommandations</h3><a class="chip" href="createur.html">Corriger</a></div><div data-list="recos"></div></section>
+    </div>
+    <section class="glass card spot core rise" style="--d:.1s">
+      <div class="halo"><div data-ring="72" data-label="Score ATS" data-size="230" data-stroke="14"></div></div>
+      <div><h2>Encore 14 points à prendre</h2><p class="muted small">CV — Designer produit senior · score simulé</p></div>
+      <div data-list="breakdown"></div>
+    </section>
+    <div class="col">
+      <section class="glass card spot rise" style="--d:.2s"><div class="card-head"><h3>Actions rapides</h3></div><div data-list="actions"></div></section>
+      <section class="glass card spot rise" style="--d:.26s"><div class="card-head"><h3>Candidatures</h3><span class="muted small">depuis septembre</span></div><div data-list="pipeline"></div></section>
+    </div>
+  </div>
+
+  <div class="bento below">
+    <section class="glass card spot c7"><div class="card-head"><h3>Progression du score</h3><span class="chip">8 semaines</span></div><div data-chart="progress" data-height="240"></div></section>
+    <section class="glass card spot c5"><div class="card-head"><h3>Documents récents</h3><button class="chip" data-soon="Documents">Tout voir</button></div><div data-list="docs"></div></section>
+  </div>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/scenes.js"></script>
+<script>UI.init();</script>
+</body>
+</html>

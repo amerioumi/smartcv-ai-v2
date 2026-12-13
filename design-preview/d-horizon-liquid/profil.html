@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profil et paramètres — SmartCV AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body class="app" data-page="profil">
+<div class="env" aria-hidden="true"></div>
+<nav class="rail glass lens" data-rail></nav>
+<main>
+  <header data-title="Profil et paramètres" data-sub="Compte d’exemple fictif"><a class="btn btn-ghost btn-sm" href="connexion.html">Se déconnecter</a></header>
+  <div class="bento profile-grid">
+    <nav class="glass tabs-v c3 self-start rise" role="tablist" aria-label="Sections"></nav>
+    <div class="stack-v c9" data-panel></div>
+  </div>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="liquid.js"></script>
+<script src="pages.js"></script>
+<script>
+(function () {
+const { $, $$, esc, icon, ring, toast } = UI;
+Pages.shell();
+const TABS = [['profil', 'user', 'Profil'], ['preferences', 'wand', 'Préférences'], ['notifications', 'bell', 'Notifications'], ['securite', 'check', 'Sécurité'], ['confidentialite', 'layers', 'Confidentialité'], ['abonnement', 'file', 'Abonnement']];
+const card = (title, body, d = '') => `<section class="tile glass rise" style="${d}"><div class="card-head"><h3>${title}</h3></div>${body}</section>`;
+const PANELS = {
+  profil: () => card('Identité', `<div class="row-between" style="justify-content:flex-start;margin-bottom:16px"><span class="avatar">CD</span><div><button class="btn btn-ghost btn-sm" data-msg="Import de photo simulé.">Changer la photo</button><p class="small muted mt">La photo n’apparaît sur le CV que si vous le demandez.</p></div></div>
+      <form class="form" data-save><div class="pair">${Pages.field('Prénom', 'name="p"', 'Camille')}${Pages.field('Nom', 'name="n"', 'Durand')}</div><div class="pair">${Pages.field('Adresse e-mail', 'type="email"', 'camille.durand@example.com')}${Pages.field('Téléphone', '', '06 00 00 00 00')}</div><div class="pair">${Pages.field('Poste visé', '', 'Designer produit senior')}${Pages.field('Ville', '', 'Lyon')}</div><button class="btn btn-primary">Enregistrer</button></form>`),
+  preferences: () => card('Apparence', Pages.toggle('Mode clair', 'Verre givré sur décor de jour.', document.documentElement.dataset.theme === 'light', 'data-pref="theme"') + Pages.toggle('Réduire la transparence', 'Panneaux opaques, plus faciles à lire.', document.documentElement.classList.contains('opaque'), 'data-pref="opaque"'))
+    + card('Langue et documents', `<form class="form" data-save><div class="pair"><label class="field">Langue de l’interface<select><option>Français</option><option>English</option></select></label><label class="field">Format d’export<select><option>PDF (A4)</option><option>Word</option></select></label></div><button class="btn btn-primary">Enregistrer</button></form>`, '--d:.06s'),
+  notifications: () => card('Me prévenir', Pages.toggle('Rappels d’entretien', 'La veille et une heure avant.', true) + Pages.toggle('Relances à faire', 'Quand une candidature reste sans réponse depuis 10 jours.', true) + Pages.toggle('Conseils hebdomadaires', 'Un e-mail le lundi.', false) + Pages.toggle('Nouveautés du produit', 'Occasionnellement.', false)),
+  securite: () => card('Mot de passe', `<form class="form" data-save><label class="field">Mot de passe actuel<input type="password" autocomplete="off"></label><div class="pair"><label class="field">Nouveau<input type="password" autocomplete="off"></label><label class="field">Confirmation<input type="password" autocomplete="off"></label></div><button class="btn btn-primary">Mettre à jour</button></form>`)
+    + card('Protection', Pages.toggle('Double authentification', 'Un code à chaque nouvelle connexion.', false), '--d:.06s')
+    + card('Appareils connectés', `<ul class="list"><li class="row"><span class="tile-ico">${icon('home')}</span><span class="grow"><b>Ordinateur — Lyon</b><span>Session actuelle</span></span><span class="chip good">${icon('check')}Actif</span></li><li class="row"><span class="tile-ico">${icon('user')}</span><span class="grow"><b>Téléphone — Lyon</b><span>Hier à 19 h 12</span></span><button class="btn btn-ghost btn-sm" data-revoke>Déconnecter</button></li></ul>`, '--d:.12s'),
+  confidentialite: () => card('Vos données', Pages.toggle('Améliorer les suggestions avec mes documents', 'Désactivé par défaut.', false) + `<div class="wrapline mt"><button class="btn btn-ghost" data-msg="Export simulé : vous recevriez une archive de vos documents.">${icon('down')}Exporter mes données</button></div>`)
+    + card('Zone sensible', `<p class="muted small">La suppression du compte efface tous vos CV, lettres et candidatures.</p><div class="mt"><button class="btn btn-ghost" data-delete>Supprimer mon compte</button></div>`, '--d:.06s'),
+  abonnement: () => card('Plan actuel', `<div class="row-between"><div><h2>Découverte</h2><p class="muted small">0 € · 1 CV, 3 modèles, 1 analyse ATS par mois</p></div><a class="btn btn-primary" href="tarifs.html">Voir les offres</a></div>`)
+    + card('Utilisation ce mois-ci', `<p class="small">Analyses ATS : 1 sur 1</p><div class="progress mt"><i style="width:100%"></i></div>`, '--d:.06s')
+    + card('Factures', '<p class="muted small">Aucune facture pour le moment.</p>', '--d:.12s')
+};
+let tab = PANELS[location.hash.slice(1)] ? location.hash.slice(1) : 'profil';
+function show() {
+  $('.tabs-v').innerHTML = TABS.map(t => `<button role="tab" data-t="${t[0]}" aria-selected="${t[0] === tab}">${icon(t[1])}${t[2]}</button>`).join('');
+  $('[data-panel]').innerHTML = PANELS[tab]();
+}
+show(); UI.init(); Liquid.init(); show();
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-t]');
+  if (t) { tab = t.dataset.t; history.replaceState(null, '', '#' + tab); show(); }
+  const m = e.target.closest('[data-msg]');
+  if (m) toast(m.dataset.msg);
+  const r = e.target.closest('[data-revoke]');
+  if (r) { r.closest('li').remove(); toast('Appareil déconnecté.'); }
+  if (e.target.closest('[data-delete]')) {
+    const d = Pages.modal('Supprimer le compte ?', `<p class="muted">Action définitive. Tapez <b>SUPPRIMER</b> pour confirmer.</p><form class="form mt"><label class="field">Confirmation<input autocomplete="off"></label><button class="btn btn-primary" disabled>Supprimer définitivement</button></form>`);
+    $('input', d).addEventListener('input', ev => $('form .btn', d).disabled = ev.target.value !== 'SUPPRIMER');
+    $('form', d).addEventListener('submit', ev => { ev.preventDefault(); d.close(); toast('Simulation : aucun compte n’a été supprimé.'); });
+  }
+});
+document.addEventListener('submit', e => { if (e.target.matches('[data-save]')) { e.preventDefault(); toast('Modifications enregistrées (simulation).'); } });
+document.addEventListener('change', e => {
+  const pref = e.target.dataset.pref;
+  if (pref === 'theme') $('[data-theme-btn]').click();
+  if (pref === 'opaque') $('[data-opaque-btn]').click();
+});
+window.addEventListener('themechange', () => { const i = $('[data-pref="theme"]'); if (i) i.checked = document.documentElement.dataset.theme === 'light'; });
+})();
+</script>
+</body>
+</html>

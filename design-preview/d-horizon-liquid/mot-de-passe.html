@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mot de passe oublié — SmartCV AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="mot-de-passe">
+<div class="env" aria-hidden="true"></div>
+<div class="auth">
+  <header class="auth-bar glass lens"></header>
+  <main class="auth-main solo">
+    <section class="auth-card glass rise" aria-live="polite"></section>
+  </main>
+</div>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="liquid.js"></script>
+<script src="pages.js"></script>
+<script>
+(function () {
+const { $, $$, esc, icon, ring, toast } = UI;
+Pages.shell();
+const card = $('.auth-card');
+let email = 'camille.durand@example.com';
+const STEPS = [
+  () => `<h1>Mot de passe oublié</h1><p class="muted">Indiquez votre adresse : nous vous envoyons un code à 6 chiffres.</p><form class="form" novalidate><label class="field">Adresse e-mail<input name="email" type="email" value="${esc(email)}"></label><p class="error" role="alert"></p><button class="btn btn-primary">Envoyer le code</button></form>`,
+  () => `<h1>Vérifiez votre boîte mail</h1><p class="muted">Code envoyé à <b>${esc(email)}</b> (simulation : tapez 6 chiffres au choix).</p><form class="form" novalidate><div class="code">${[1, 2, 3, 4, 5, 6].map(i => `<input inputmode="numeric" maxlength="1" aria-label="Chiffre ${i}">`).join('')}</div><p class="error" role="alert"></p><button class="btn btn-primary">Vérifier</button><button class="btn btn-ghost" type="button" data-resend>Renvoyer le code</button></form>`,
+  () => `<h1>Nouveau mot de passe</h1><p class="muted">Choisissez au moins 8 caractères.</p><form class="form" novalidate><label class="field pass">Nouveau mot de passe<input name="a" type="password" autocomplete="off"><button type="button" data-reveal>Afficher</button></label><label class="field pass">Confirmation<input name="b" type="password" autocomplete="off"><button type="button" data-reveal>Afficher</button></label><p class="error" role="alert"></p><button class="btn btn-primary">Enregistrer</button></form>`,
+  () => `<h1>C’est fait</h1><p class="muted">Votre mot de passe a été modifié (simulation).</p><div class="form"><a class="btn btn-primary" href="connexion.html">Se connecter</a></div>`
+];
+let step = 0;
+function show() {
+  card.innerHTML = STEPS[step]() + (step < 3 ? '<p class="small muted mt"><a class="link" href="connexion.html">Retour à la connexion</a></p>' : '');
+}
+show(); UI.init(); Liquid.init(); Pages.passwordToggles();
+card.addEventListener('input', e => { if (e.target.closest('.code') && e.target.value) e.target.nextElementSibling?.focus(); });
+card.addEventListener('keydown', e => { if (e.key === 'Backspace' && e.target.closest('.code') && !e.target.value) e.target.previousElementSibling?.focus(); });
+card.addEventListener('click', e => { if (e.target.closest('[data-resend]')) toast('Un nouveau code vient d’être envoyé (simulation).'); });
+card.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, error = $('.error', f);
+  if (step === 0) { if (!/^\S+@\S+\.\S+$/.test(f.email.value)) return (error.textContent = 'Saisissez une adresse e-mail valide.'); email = f.email.value; }
+  if (step === 1 && !/^\d{6}$/.test($$('.code input', f).map(i => i.value).join(''))) return (error.textContent = 'Saisissez les 6 chiffres.');
+  if (step === 2) {
+    if (f.a.value.length < 8) return (error.textContent = 'Au moins 8 caractères.');
+    if (f.a.value !== f.b.value) return (error.textContent = 'Les deux saisies diffèrent.');
+  }
+  step++; show();
+});
+})();
+</script>
+</body>
+</html>

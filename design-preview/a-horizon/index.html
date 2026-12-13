@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartCV AI — Horizon</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="index" data-scene="horizon">
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="wrap" style="position:sticky;top:0;z-index:40">
+  <nav class="topnav glass" style="border-radius:999px">
+    <a class="brand" href="index.html" data-logo></a>
+    <div class="links"><a href="#fonctions">Fonctionnalités</a><a href="#parcours">Parcours</a><a href="#modeles">Modèles</a><a href="#tarifs">Tarifs</a></div>
+    <div class="tools" data-tools><a class="btn btn-primary btn-sm hide-m" href="createur.html">Créer mon CV</a></div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-copy glass window rise">
+      <h1>Votre CV,<br><em>mis en lumière.</em></h1>
+      <p>Écrivez, mesurez et adaptez votre CV à chaque offre. SmartCV AI propose, vous gardez le dernier mot.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="createur.html">Créer mon CV <span data-icon="arrow"></span></a>
+        <a class="btn btn-ghost" href="dashboard.html">Voir le tableau de bord</a>
+      </div>
+    </div>
+
+    <div class="space rise" style="--d:.2s">
+      <div class="space-main glass window">
+        <div data-cv-thumb="colonne"></div>
+        <div class="demo-side">
+          <div><h3>Analyse en direct</h3><p class="muted small">CV d’exemple fictif · score simulé</p></div>
+          <div data-ats-bars></div>
+          <div class="inner card"><h4>Mots-clés de l’offre visée</h4>
+            <div class="keywords" style="margin-top:12px">
+              <span class="chip good"><span data-icon="check"></span>Design system</span>
+              <span class="chip good"><span data-icon="check"></span>Prototypage</span>
+              <span class="chip warn"><span data-icon="alert"></span>Accessibilité absente</span>
+              <span class="chip warn"><span data-icon="alert"></span>Tests utilisateurs absents</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="float one glass"><div data-ats-ring data-ring="0" data-size="92" data-stroke="8"></div><div><b>Score ATS</b><div class="muted small">mis à jour à la frappe</div></div></div>
+      <div class="float two glass"><b>Suggestion</b><p class="muted small">Chiffrez la refonte du parcours d’inscription pour montrer son effet.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="fonctions">
+    <div class="title glass"><h2>Tout se passe au même endroit</h2><p class="muted">De la première ligne à la candidature envoyée.</p></div>
+    <div class="bento">
+      <article class="feature glass card c7"><h3>Adaptation à l’offre</h3><p>Collez une annonce : les écarts apparaissent, avec une reformulation proposée pour chacun.</p>
+        <div class="compare"><div class="inner"><span class="chip">Avant</span><p style="margin:10px 0 0">« Refonte du parcours d’inscription. »</p></div><div class="inner" style="box-shadow:inset 0 0 0 1px var(--accent)"><span class="chip">Proposé</span><p style="margin:10px 0 0;color:var(--text)">« Refonte du parcours d’inscription mobile, validée par des tests utilisateurs. »</p></div></div></article>
+      <article class="feature glass card c5"><h3>Ce que lit le recruteur</h3><p>Quatre critères, expliqués en clair.</p><div data-list="breakdown"></div></article>
+      <article class="feature glass card c4"><h3>Import</h3><p>Déposez un PDF ou un document Word, vérifiez, c’est repris.</p><button class="btn btn-ghost" data-soon="Importer un CV"><span data-icon="upload"></span>Importer un CV</button></article>
+      <article class="feature glass card c4"><h3>Lettres</h3><p>Un brouillon construit sur votre parcours et l’offre, dans le ton choisi.</p><div class="keywords"><span class="chip">Sobre</span><span class="chip">Chaleureux</span><span class="chip">Direct</span></div></article>
+      <article class="feature glass card c4"><h3>Candidatures</h3><p>Suivez chaque envoi jusqu’à la réponse.</p><div data-list="pipeline"></div></article>
+    </div>
+  </section>
+
+  <section class="section" id="parcours">
+    <div class="title glass"><h2>Trois étapes, sans page blanche</h2></div>
+    <div data-list="steps"></div>
+  </section>
+
+  <section class="section" id="modeles">
+    <div class="title glass"><h2>Des modèles qui passent les filtres</h2><p class="muted">Sobres à l’impression, lisibles par les logiciels.</p></div>
+    <div class="tpl-grid">
+      <article class="tpl glass"><div data-cv-thumb="colonne"></div><footer><span>Colonne</span><a class="btn btn-ghost btn-sm" href="createur.html">Utiliser</a></footer></article>
+      <article class="tpl glass"><div data-cv-thumb="classique" data-accent="#243043"></div><footer><span>Classique</span><a class="btn btn-ghost btn-sm" href="createur.html">Utiliser</a></footer></article>
+      <article class="tpl glass"><div data-cv-thumb="lateral" data-accent="#0f6b5c"></div><footer><span>Latéral</span><a class="btn btn-ghost btn-sm" href="createur.html">Utiliser</a></footer></article>
+    </div>
+  </section>
+
+  <section class="section" id="tarifs">
+    <div class="title glass"><h2>Commencez gratuitement</h2><p class="muted">Tarifs provisoires, à confirmer avant lancement.</p></div>
+    <div data-list="plans"></div>
+  </section>
+
+  <section class="section">
+    <div class="title glass"><h2>Questions fréquentes</h2></div>
+    <div data-list="faq"></div>
+  </section>
+
+  <section class="section final glass window"><h2>Prêt à voir votre CV autrement ?</h2><a class="btn btn-primary" href="createur.html">Créer mon CV <span data-icon="arrow"></span></a></section>
+  <footer class="foot glass"><a class="brand" href="index.html" data-logo></a><span class="demo-tag">Maquette de présentation · contenus fictifs</span></footer>
+</main>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/cv.js"></script>
+<script src="../shared/scenes.js"></script>
+<script>UI.init();CVKit.init();</script>
+</body>
+</html>

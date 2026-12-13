@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tableau de bord — Horizon</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="app" data-page="dashboard" data-scene="horizon">
+<canvas id="scene" aria-hidden="true"></canvas>
+<nav class="side glass" data-side></nav>
+<main>
+  <header class="bar glass rise">
+    <div><h1>Bonjour Camille</h1><span class="muted small">Votre CV a gagné 3 points cette semaine.</span></div>
+    <div class="tools" data-tools><button class="iconbtn" data-soon="Notifications" aria-label="Notifications"><span data-icon="bell"></span></button><a class="btn btn-primary btn-sm" href="createur.html"><span data-icon="plus"></span>Nouveau CV</a></div>
+  </header>
+
+  <div class="bento">
+    <section class="glass card window c8 r2 rise" style="--d:.08s;margin-bottom:0">
+      <div class="score-row">
+        <div data-ring="72" data-label="Score ATS" data-size="178" data-stroke="12"></div>
+        <div class="grow"><h2 style="font-size:24px;margin-bottom:4px">Bon début, encore 14 points à prendre</h2><p class="muted small" style="margin-bottom:14px">CV — Designer produit senior · score simulé</p><div data-list="breakdown"></div></div>
+      </div>
+      <div class="card-head"><h3>Progression du score</h3><span class="chip">8 dernières semaines</span></div>
+      <div data-chart="progress" data-height="190"></div>
+    </section>
+    <section class="glass card c4 r2 rise" style="--d:.16s">
+      <div class="card-head"><h3>Recommandations</h3><a class="chip" href="createur.html">Corriger</a></div>
+      <div data-list="recos"></div>
+      <div class="card-head" style="margin:22px 0 12px"><h3>Actions rapides</h3></div>
+      <div data-list="actions"></div>
+    </section>
+    <section class="glass card c7 rise" style="--d:.24s"><div class="card-head"><h3>Documents récents</h3><button class="chip" data-soon="Documents">Tout voir</button></div><div data-list="docs"></div></section>
+    <section class="glass card c5 rise" style="--d:.3s"><div class="card-head"><h3>Candidatures</h3><span class="muted small">depuis septembre</span></div><div data-list="pipeline"></div>
+      <div class="inner card" style="margin-top:18px"><b class="small">Prochain entretien</b><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:8px"><span>Studio Lumen (fictif)</span><span class="chip">Jeudi, 14 h</span></div></div></section>
+  </div>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/scenes.js"></script>
+<script>UI.init();</script>
+</body>
+</html>

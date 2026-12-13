@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Créateur de CV — Horizon Liquid Glass</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body class="app" data-page="createur">
+<div class="env" aria-hidden="true"></div>
+<nav class="rail glass lens" data-rail></nav>
+<main>
+  <header class="apphead">
+    <div class="hello glass"><h1>CV — Designer produit senior</h1><span class="muted small">CV d’exemple fictif</span></div>
+    <div class="tools glass lens" data-tools><button class="btn btn-primary btn-sm" data-export><span data-icon="down"></span>Exporter</button></div>
+  </header>
+  <div class="mtabs"><div class="seg glass"><button data-view-btn="edit" aria-pressed="true">Éditer</button><button data-view-btn="preview" aria-pressed="false">Aperçu</button></div></div>
+
+  <div class="creator" data-view="edit">
+    <section class="pane-edit glass rise"><div data-editor></div></section>
+    <section class="pane-preview">
+      <div class="stage"><div class="cv-wrap"><div data-cv-live></div></div></div>
+      <div class="dock glass lens"><div data-templates></div><div data-swatches></div><div data-zoombar></div></div>
+    </section>
+    <div class="pane-help">
+      <section class="glass spot rise" style="--d:.08s"><div class="score-line"><div data-ats-ring data-ring="0" data-label="Score ATS" data-size="112" data-stroke="9"></div><div><b class="t">Lisibilité du CV</b><span class="muted small">Score simulé, mis à jour à chaque frappe.</span></div></div></section>
+      <section class="glass spot rise" style="--d:.14s"><div class="card-head"><h3>Critères</h3></div><div data-ats-bars></div></section>
+      <section class="glass rise" style="--d:.2s"><div class="card-head"><h3>Suggestions de l’IA</h3><span class="muted small">simulées</span></div><div data-suggestions></div></section>
+    </div>
+  </div>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/cv.js"></script>
+<script src="liquid.js"></script>
+<script src="pages.js"></script>
+<script>UI.init();CVKit.init();Liquid.init();Pages.creator();</script>
+</body>
+</html>

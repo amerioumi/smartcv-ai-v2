@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Candidatures — SmartCV AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body class="app" data-page="candidatures">
+<div class="env" aria-hidden="true"></div>
+<nav class="rail glass lens" data-rail></nav>
+<main>
+  <header data-title="Suivi des candidatures" data-sub="Entreprises fictives · depuis septembre"><button class="btn btn-primary btn-sm" data-add><span data-icon="plus"></span>Ajouter</button></header>
+  <div class="stats" data-stats></div>
+  <p class="glass wrapline" style="display:inline-flex;margin:var(--gap) 0;padding:8px 16px;border-radius:999px"><span class="small muted">Glissez une carte d’une colonne à l’autre, ou utilisez son menu.</span></p>
+  <div class="kanban" data-board></div>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="liquid.js"></script>
+<script src="pages.js"></script>
+<script>
+(function () {
+const { $, $$, esc, icon, ring, toast } = UI;
+Pages.shell();
+const LANES = ['À envoyer', 'Envoyée', 'Relancée', 'Entretien', 'Offre'];
+let n = 0;
+const make = (lane, company, role, note) => ({ id: ++n, lane, company, role, note });
+let jobs = [
+  make(0, 'Atelier Sillage', 'Product Designer', 'Lettre à finaliser'), make(0, 'Maison Cobalt', 'Lead design', 'Avant le 20 décembre'),
+  make(1, 'Nova Santé', 'Designer produit senior', 'Envoyée le 4 déc.'), make(1, 'Orbe Mobilité', 'UX designer', 'Envoyée le 6 déc.'), make(1, 'Collectif Rivage', 'Designer d’interaction', 'Envoyée le 8 déc.'), make(1, 'Papeterie Lune', 'UI designer', 'Envoyée le 9 déc.'), make(1, 'Banque Delta', 'Designer produit', 'Envoyée le 11 déc.'),
+  make(2, 'Vergers & Co', 'Product Designer', 'Relancée le 2 déc.'), make(2, 'Halo Média', 'UX/UI designer', 'Relancée le 5 déc.'), make(2, 'Phare Énergie', 'Designer senior', 'Relancée le 10 déc.'),
+  make(3, 'Studio Lumen', 'Product Designer senior', 'Jeudi 17 déc., 14 h'), make(3, 'Ferme Numérique', 'Designer produit', 'Deuxième tour à fixer'), make(3, 'Atlas Voyages', 'UX designer', 'Test à rendre lundi'),
+  make(4, 'Horizon Culture', 'Designer produit senior', 'Réponse attendue le 22 déc.')
+];
+function show() {
+  /* Entonnoir cumulé : une candidature en entretien a aussi été envoyée */
+  const reached = i => jobs.filter(j => j.lane >= i).length;
+  $('[data-stats]').innerHTML = [['Envoyées', reached(1), 'mail'], ['Relancées', reached(2), 'arrow'], ['Entretiens', reached(3), 'user'], ['Offres', reached(4), 'check']]
+    .map(s => `<article class="kpi glass spot"><span class="tile-ico">${icon(s[2])}</span><b class="num">${s[1]}</b><span>${s[0]}</span></article>`).join('');
+  $('[data-board]').innerHTML = LANES.map((name, i) => `<section class="lane glass" data-lane="${i}" aria-label="${name}"><h3>${name}<span class="chip num">${jobs.filter(j => j.lane === i).length}</span></h3>${jobs.filter(j => j.lane === i).map(j => `<article class="job" draggable="true" data-job="${j.id}"><b>${esc(j.company)}</b><span>${esc(j.role)}</span><span class="mt">${esc(j.note)}</span><select aria-label="Étape de ${esc(j.company)}">${LANES.map((l, k) => `<option value="${k}"${k === i ? ' selected' : ''}>${l}</option>`).join('')}</select></article>`).join('')}</section>`).join('');
+}
+const move = (id, lane) => { const j = jobs.find(x => x.id === id); if (!j || j.lane === lane) return; j.lane = lane; show(); toast(`${j.company} → ${LANES[lane]}`); };
+show(); UI.init(); Liquid.init();
+const board = $('[data-board]');
+let dragged = 0;
+board.addEventListener('dragstart', e => { const c = e.target.closest('[data-job]'); dragged = +c.dataset.job; e.dataTransfer.setData('text/plain', c.dataset.job); c.classList.add('drag'); });
+board.addEventListener('dragend', e => { e.target.closest('[data-job]')?.classList.remove('drag'); $$('.lane').forEach(l => l.classList.remove('over')); });
+board.addEventListener('dragover', e => { const l = e.target.closest('[data-lane]'); if (!l) return; e.preventDefault(); $$('.lane').forEach(x => x.classList.toggle('over', x === l)); });
+board.addEventListener('drop', e => { const l = e.target.closest('[data-lane]'); if (!l) return; e.preventDefault(); move(dragged, +l.dataset.lane); });
+board.addEventListener('change', e => move(+e.target.closest('[data-job]').dataset.job, +e.target.value));
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-add]')) {
+    const d = Pages.modal('Nouvelle candidature', `<form class="form">${Pages.field('Entreprise', 'name="company" required')}${Pages.field('Poste', 'name="role" required')}<label class="field">Étape<select name="lane">${LANES.map((l, k) => `<option value="${k}">${l}</option>`).join('')}</select></label><button class="btn btn-primary">Ajouter</button></form>`);
+    $('form', d).addEventListener('submit', ev => { ev.preventDefault(); const f = ev.target; jobs.push(make(+f.lane.value, f.company.value, f.role.value, 'Ajoutée aujourd’hui')); d.close(); show(); });
+  }
+});
+})();
+</script>
+</body>
+</html>

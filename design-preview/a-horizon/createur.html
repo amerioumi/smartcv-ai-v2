@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Créateur de CV — Horizon</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="app" data-page="createur" data-scene="horizon">
+<canvas id="scene" aria-hidden="true"></canvas>
+<nav class="side glass" data-side></nav>
+<main>
+  <header class="bar glass">
+    <div><h1>CV — Designer produit senior</h1><span class="muted small">CV d’exemple fictif</span></div>
+    <div class="tools" data-tools><button class="btn btn-primary btn-sm" data-export><span data-icon="down"></span>Exporter</button></div>
+  </header>
+  <div class="mtabs"><div class="seg"><button data-view-btn="edit" aria-pressed="true">Éditer</button><button data-view-btn="preview" aria-pressed="false">Aperçu</button></div></div>
+
+  <div class="creator" data-view="edit">
+    <section class="pane-edit glass window"><div data-editor></div></section>
+    <section class="pane-preview glass window">
+      <div class="preview-tools"><div data-templates></div><div data-swatches></div></div>
+      <div class="stage"><div class="cv-wrap"><div data-cv-live></div></div></div>
+      <div style="display:flex;justify-content:center"><div data-zoombar></div></div>
+    </section>
+    <section class="pane-help glass window">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:14px"><div data-ats-ring data-ring="0" data-label="Score ATS" data-size="140"></div></div>
+      <div data-ats-bars></div>
+      <h3 style="font-size:15px">Suggestions de l’IA <span class="muted small">(simulées)</span></h3>
+      <div data-suggestions></div>
+    </section>
+  </div>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/cv.js"></script>
+<script src="../shared/scenes.js"></script>
+<script>UI.init();CVKit.init();</script>
+</body>
+</html>

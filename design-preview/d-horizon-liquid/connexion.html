@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connexion — SmartCV AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="connexion">
+<div class="env" aria-hidden="true"></div>
+<div class="auth">
+  <header class="auth-bar glass lens"></header>
+  <main class="auth-main">
+    <section class="auth-card glass rise">
+      <h1>Ravi de vous revoir</h1>
+      <p class="muted">Reprenez votre CV là où vous l’aviez laissé.</p>
+      <form class="form" novalidate>
+        <label class="field">Adresse e-mail<input name="email" type="email" autocomplete="off" value="camille.durand@example.com"></label>
+        <label class="field pass">Mot de passe<input name="password" type="password" autocomplete="off" placeholder="Saisissez n’importe quoi : rien n’est envoyé"><button type="button" data-reveal>Afficher</button></label>
+        <div class="row-between"><label class="check-line"><input type="checkbox" checked>Rester connecté</label><a class="link" href="mot-de-passe.html">Mot de passe oublié ?</a></div>
+        <p class="error" role="alert"></p>
+        <button class="btn btn-primary" type="submit">Se connecter</button>
+        <div class="sep">ou</div>
+        <button class="btn btn-ghost" type="button" data-msg="Connexion Google simulée dans la maquette.">Continuer avec Google</button>
+        <button class="btn btn-ghost" type="button" data-msg="Connexion LinkedIn simulée dans la maquette.">Continuer avec LinkedIn</button>
+      </form>
+      <p class="small muted mt">Pas encore de compte ? <a class="link" href="inscription.html">Créer un compte</a></p>
+    </section>
+    <aside class="auth-side glass spot rise" style="--d:.1s">
+      <h2>Votre prochaine candidature commence ici.</h2>
+      <div class="well row-between"><div data-ring="72" data-label="Score ATS" data-size="128" data-stroke="11"></div><div style="flex:1;min-width:180px"><b>CV — Designer produit senior</b><p class="muted small">Exemple fictif : encore 14 points à prendre.</p></div></div>
+      <ul class="list"><li class="row"><span class="tile-ico" data-icon="target"></span><span class="grow"><b>Adaptez à chaque offre</b><span>Les écarts apparaissent en clair.</span></span></li><li class="row"><span class="tile-ico" data-icon="mail"></span><span class="grow"><b>Écrivez vos lettres</b><span>Vous gardez le dernier mot.</span></span></li></ul>
+    </aside>
+  </main>
+</div>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="liquid.js"></script>
+<script src="pages.js"></script>
+<script>
+(function () {
+const { $, $$, esc, icon, ring, toast } = UI;
+Pages.shell();
+UI.init(); Liquid.init(); Pages.passwordToggles();
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, error = $('.error', f);
+  if (!/^\S+@\S+\.\S+$/.test(f.email.value)) return (error.textContent = 'Saisissez une adresse e-mail valide.');
+  if (!f.password.value) return (error.textContent = 'Saisissez votre mot de passe.');
+  error.textContent = '';
+  f.password.value = '';
+  location.href = 'dashboard.html';
+});
+$$('[data-msg]').forEach(b => b.addEventListener('click', () => toast(b.dataset.msg)));
+})();
+</script>
+</body>
+</html>

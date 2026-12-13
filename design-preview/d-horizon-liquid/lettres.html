@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lettres de motivation — SmartCV AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body class="app" data-page="lettres">
+<div class="env" aria-hidden="true"></div>
+<nav class="rail glass lens" data-rail></nav>
+<main>
+  <header data-title="Lettres de motivation" data-sub="Un brouillon fondé sur votre parcours"><button class="btn btn-ghost btn-sm" data-copy><span data-icon="file"></span>Copier</button><button class="btn btn-primary btn-sm" data-export><span data-icon="down"></span>Exporter</button></header>
+  <div class="bento">
+    <section class="tile glass rise c4 self-start">
+      <div class="card-head"><h3>Paramètres</h3></div>
+      <form class="form">
+        <label class="field">Entreprise<input name="company" value="Studio Lumen"></label>
+        <label class="field">Poste<input name="role" value="Product Designer senior"></label>
+        <label class="field">Destinataire<input name="who" placeholder="Madame, Monsieur"></label>
+        <label class="field">Ce qui vous attire (facultatif)<textarea name="why" rows="3">votre attention portée à l’accessibilité</textarea></label>
+        <div><span class="small muted">Ton</span><div class="seg mt" role="group" aria-label="Ton"><button type="button" data-tone="sobre" aria-pressed="true">Sobre</button><button type="button" data-tone="chaleureux" aria-pressed="false">Chaleureux</button><button type="button" data-tone="direct" aria-pressed="false">Direct</button></div></div>
+        <div><span class="small muted">Longueur</span><div class="seg mt" role="group" aria-label="Longueur"><button type="button" data-len="courte" aria-pressed="false">Courte</button><button type="button" data-len="complete" aria-pressed="true">Complète</button></div></div>
+        <p class="error" role="alert"></p>
+        <button class="btn btn-primary" type="submit"><span data-icon="wand"></span>Générer la lettre</button>
+      </form>
+    </section>
+    <section class="c8 rise" style="--d:.08s;min-width:0">
+      <div class="sheet" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texte de la lettre, modifiable"></div>
+      <div class="glass wrapline mt" style="padding:10px 16px;border-radius:999px;justify-content:space-between"><span class="small muted" data-words></span><span class="small muted">Génération simulée · relisez avant d’envoyer</span></div>
+    </section>
+  </div>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="liquid.js"></script>
+<script src="pages.js"></script>
+<script>
+(function () {
+const { $, $$, esc, icon, ring, toast } = UI;
+Pages.shell();
+let tone = 'sobre', len = 'complete', timer;
+const sheet = $('.sheet');
+const count = () => $('[data-words]').textContent = sheet.textContent.trim().split(/\s+/).filter(Boolean).length + ' mots';
+function write(v) {
+  const t = {
+    sobre: { open: `Votre offre de ${v.role} a retenu toute mon attention.`, close: 'Je vous prie d’agréer, Madame, Monsieur, l’expression de mes salutations distinguées.' },
+    chaleureux: { open: `C’est avec un vrai enthousiasme que je vous propose ma candidature au poste de ${v.role}.`, close: 'Au plaisir d’échanger avec vous, bien chaleureusement.' },
+    direct: { open: `Je postule au poste de ${v.role}. Voici ce que j’apporte.`, close: 'Disponible pour un entretien dès cette semaine.' }
+  }[tone];
+  return [`Camille Durand\ncamille.durand@example.com · Lyon\n\nÀ l’attention de ${v.company}\nObjet : candidature au poste de ${v.role}`, `${v.who || 'Madame, Monsieur'},`,
+    `${t.open}${v.why ? ` Ce qui m’attire chez ${v.company}, c’est ${v.why.replace(/\.$/, '')}.` : ''}`,
+    'Designer produit depuis cinq ans, je travaille sur des applications web et mobiles. Chez Studio Méridienne, j’ai repris le parcours d’inscription de l’application mobile et mis en place un design system partagé avec les développeurs.',
+    ...(len === 'complete' ? ['Auparavant, à l’Agence Boréale, j’ai conçu quatorze sites et applications et animé des ateliers de co-conception. J’en ai gardé une habitude : partir de l’usage avant de dessiner.'] : []),
+    'Je serais heureux d’en discuter avec vous lors d’un entretien.', `${t.close}\n\nCamille Durand`].join('\n\n');
+}
+function generate(animate) {
+  const f = $('form');
+  if (!f.company.value.trim() || !f.role.value.trim()) return ($('.error').textContent = 'Indiquez l’entreprise et le poste.');
+  $('.error').textContent = '';
+  const text = write(Object.fromEntries(new FormData(f)));
+  clearInterval(timer);
+  if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { sheet.textContent = text; return count(); }
+  let i = 0;
+  timer = setInterval(() => { i += 9; sheet.textContent = text.slice(0, i); count(); if (i >= text.length) clearInterval(timer); }, 16);
+}
+UI.init(); Liquid.init(); generate(false);
+$('form').addEventListener('submit', e => { e.preventDefault(); generate(true); });
+sheet.addEventListener('input', () => { clearInterval(timer); count(); });
+document.addEventListener('click', e => {
+  let b;
+  if ((b = e.target.closest('[data-tone]'))) { tone = b.dataset.tone; $$('[data-tone]').forEach(x => x.setAttribute('aria-pressed', x === b)); generate(true); }
+  if ((b = e.target.closest('[data-len]'))) { len = b.dataset.len; $$('[data-len]').forEach(x => x.setAttribute('aria-pressed', x === b)); generate(true); }
+  if (e.target.closest('[data-copy]')) Pages.copy(sheet.innerText);
+  if (e.target.closest('[data-export]')) toast('Maquette : l’export PDF arrivera avec l’application.');
+});
+})();
+</script>
+</body>
+</html>
