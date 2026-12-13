@@ -33,8 +33,12 @@
 - Écrans ajoutés : 404, 403, 500, hors ligne, maintenance (`MAINTENANCE=1`, code 503), chargement, liste de documents vide,
   consentement IA, échec et quota IA, vérification de l'e-mail, double authentification, quatre pages légales (modèles à faire relire).
 - `/ecrans` est une page de revue temporaire, à retirer avant la mise en production.
-- Captures : le lissage du texte varie d'un passage à l'autre sur cette machine, maquettes comparées à elles-mêmes comprises.
-  Le seuil reste inchangé ; `scripts/visual.mjs` reprend uniquement les captures en échec (3 fois au plus).
+- Captures : le rendu variait d'un passage à l'autre, maquettes comparées à elles-mêmes comprises. Causes trouvées et
+  traitées (`playwright.config.ts`, `tests/visual/render.ts`), sans toucher au seuil, sans reprise et sans masque :
+  dessin par la carte graphique (désormais par le processeur) ; état laissé par les captures précédentes (un navigateur
+  neuf par capture) ; environ un processus sur trente dessine le texte plus épais (reconnu à un témoin avant la capture,
+  la décision ne dépendant jamais du résultat) ; repeinture partielle selon l'ordre de construction de la page (tout
+  est repeint avant la capture, des deux côtés).
 
 ## Phase 2 — comptes
 - Better Auth 1.7 dans notre base. Seules les routes d'une liste blanche répondent ; les opérations sensibles sont des actions
@@ -49,10 +53,43 @@
 - L'interface du profil n'affiche que ce qui fonctionne : import de photo et consommation mensuelle retirés pour l'instant.
 - Les CV, documents, analyses et candidatures affichés restent des exemples jusqu'aux phases 3 à 6.
 
+## Consolidation de la phase 2
+- Jeton de session : retiré de toutes les réponses d'authentification ; il ne voyage que dans le cookie `HttpOnly`.
+- Essais abusifs : un navigateur qui a déjà prouvé le mot de passe ou l'accès à la boîte e-mail reçoit un cookie signé
+  (`smartcv.known.…`, 1 an) et son propre compteur. Les inconnus partagent le compteur de l'adresse : ils se bloquent
+  entre eux sans bloquer le titulaire. Depuis un appareil nouveau, pendant une attaque, la réinitialisation du mot de
+  passe reste la sortie : un code déjà reçu se saisit même quand les envois sont limités.
+- Purge automatique au démarrage puis chaque heure (`src/instrumentation.ts`) : sessions et codes expirés, compteurs
+  de plus d'un jour. Sans effet de bord avec plusieurs instances.
+
+### Tables d'authentification : pourquoi pas d'isolement par ligne
+`user`, `session`, `account`, `verification`, `two_factor`, `rate_limit` sont lues avant que le compte soit connu
+(recherche par adresse ou par jeton). Une politique par compte y serait soit impossible, soit contournable par la même
+requête. Protections retenues :
+- aucune route n'expose ces tables : liste blanche des opérations, le reste par actions serveur filtrées par compte ;
+- requêtes paramétrées ; l'application se connecte avec un rôle sans droit de modifier le schéma ni de contourner
+  l'isolement ;
+- mots de passe hachés (scrypt), codes e-mail hachés, secret TOTP et codes de secours chiffrés avec `AUTH_SECRET` ;
+- l'export des données personnelles n'inclut aucun secret.
+Un test échoue si une table nouvelle n'a ni isolement par ligne ni place dans cette liste.
+
+### Risques résiduels
+- Les jetons de session sont en clair dans la base (fonctionnement de la bibliothèque) : qui lit la base peut reprendre
+  une session. Réponse : accès à la base restreint, chiffrement et sauvegardes protégées.
+- Une injection SQL, si elle existait, lirait les tables d'authentification.
+- Un inconnu peut encore empêcher une **première** connexion depuis un appareil nouveau pendant un quart d'heure, faire
+  envoyer jusqu'à 5 codes par heure à une adresse, ou empêcher son inscription pendant une heure.
+- Trois mauvais codes détruisent un code de réinitialisation : un inconnu qui agit au bon moment oblige à recommencer.
+- Celui qui a connu le mot de passe garde, par appareil déjà reconnu, un compteur séparé. Il ne devine rien de plus
+  qu'un autre après un changement de mot de passe, à raison de 10 essais par quart d'heure et par appareil.
+- Mots de passe déjà divulgués ailleurs non refusés ; politique de contenu qui autorise les styles intégrés.
+- Alertes modérées `esbuild` via `drizzle-kit`, outil de développement.
+
 ## Avant une mise en production
 - `APP_URL` en HTTPS, `AUTH_SECRET` propre à la production, `EMAIL_TRANSPORT=smtp`, `SMTP_URL`, `EMAIL_FROM`
   (domaine avec SPF, DKIM, DMARC).
-- Reverse proxy qui **remplace** l'en-tête `X-Forwarded-For` ; sans lui la limite par adresse IP se contourne.
-- Base gérée ou sauvegardée, chiffrée, connexion TLS ; purge planifiée des sessions, codes et compteurs expirés.
+- **Indispensable** : un reverse proxy qui **remplace** l'en-tête `X-Forwarded-For`, et aucun accès direct à l'application.
+  Sans lui la limite par adresse IP se contourne ; sans adresse du tout, tout le monde partage le même compteur.
+- Base gérée ou sauvegardée, chiffrée, connexion TLS ; journaux qui ne conservent ni cookies ni corps de requête.
 - Compléter les pages légales, les faire relire ; fixer les durées de conservation et le registre des traitements.
 - Retirer `/ecrans`.

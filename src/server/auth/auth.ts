@@ -12,9 +12,11 @@ import { codeMail, existingAccountMail, noticeMail } from '@/server/email/messag
 import { sendMail } from '@/server/email/send';
 import { getEnv } from '@/server/env';
 import { TERMS_VERSION } from '@/server/legal';
+import { deviceCookieName, issueDevice, KNOWN_DEVICE_MAX_AGE, readDevice } from './known-device';
 import { allow, forget } from './throttle';
 
-/* Par adresse e-mail : nombre d'essais ou d'envois permis, et durée de la fenêtre. */
+/* Par adresse e-mail : nombre d'essais ou d'envois permis, et durée de la fenêtre. Les appareils connus
+   ont chacun leur compteur ; tous les inconnus partagent celui de l'adresse. */
 const PER_EMAIL: Record<string, [kind: string, max: number, windowMs: number]> = {
   '/sign-in/email': ['signin', 10, 15 * 60_000],
   '/sign-up/email': ['signup', 5, 60 * 60_000],
@@ -23,6 +25,14 @@ const PER_EMAIL: Record<string, [kind: string, max: number, windowMs: number]> =
 };
 
 const emailOf = (body: unknown) => String((body as { email?: unknown } | undefined)?.email ?? '').trim().toLowerCase();
+
+/* Les opérations réussies qui prouvent qu'on détient le mot de passe ou la boîte e-mail. */
+const PROOFS = new Set(['/sign-in/email', '/email-otp/verify-email', '/email-otp/reset-password']);
+
+const bucket = (kind: string, secret: string, email: string, cookie: string | null | undefined) => {
+  const device = readDevice(secret, email, cookie);
+  return device ? `${kind}:${device}` : kind;
+};
 
 function createAuth() {
   const env = getEnv();
@@ -83,7 +93,8 @@ function createAuth() {
         const refuse = (code: string) => new APIError('BAD_REQUEST', { code, message: code });
         const limit = env.AUTH_RATE_LIMIT === 'on' ? PER_EMAIL[ctx.path] : undefined;
         /* Comptée que l'adresse ait un compte ou non : la réponse ne le révèle pas. */
-        if (limit && !(await allow(limit[0], emailOf(body), limit[1], limit[2])))
+        const email = emailOf(body);
+        if (limit && !(await allow(bucket(limit[0], env.AUTH_SECRET, email, ctx.getCookie(deviceCookieName(email))), email, limit[1], limit[2])))
           throw new APIError('TOO_MANY_REQUESTS', { code: 'RATE_LIMITED', message: 'RATE_LIMITED' });
         if (ctx.path === '/sign-up/email') {
           if (body.acceptTerms !== true) throw refuse('TERMS_REQUIRED');
@@ -98,9 +109,17 @@ function createAuth() {
         }
         if (ctx.path === '/email-otp/send-verification-otp' && body.type !== 'email-verification') throw refuse('INVALID_OTP_TYPE');
       }),
-      /* Une connexion réussie remet le compteur à zéro. */
+      /* Une preuve réussie fait de ce navigateur un appareil connu ; une connexion remet son compteur à zéro. */
       after: createAuthMiddleware(async (ctx) => {
-        if (ctx.path === '/sign-in/email' && !(ctx.context.returned instanceof APIError)) await forget('signin', emailOf(ctx.body));
+        if (!PROOFS.has(ctx.path) || ctx.context.returned instanceof APIError) return;
+        const email = emailOf(ctx.body);
+        const name = deviceCookieName(email);
+        const known = ctx.getCookie(name);
+        if (ctx.path === '/sign-in/email') await forget(bucket('signin', env.AUTH_SECRET, email, known), email);
+        if (!readDevice(env.AUTH_SECRET, email, known))
+          ctx.setCookie(name, issueDevice(env.AUTH_SECRET, email), {
+            httpOnly: true, sameSite: 'lax', path: '/api/auth', maxAge: KNOWN_DEVICE_MAX_AGE, secure: env.APP_URL.startsWith('https://'),
+          });
       }),
     },
     databaseHooks: {

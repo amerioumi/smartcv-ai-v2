@@ -24,7 +24,7 @@ export async function authRequest(path: string, body: Record<string, unknown> = 
     const response = await fetch(`/api/auth${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
     if (response.ok) return { ok: true, data };
-    if (response.status === 429) return { ok: false, code: 'RATE_LIMITED', error: 'Trop d’essais. Patientez une minute, puis réessayez.' };
+    if (response.status === 429) return { ok: false, code: 'RATE_LIMITED', error: 'Trop d’essais. Patientez quelques minutes, puis réessayez.' };
     const code = String(data.code ?? '');
     return { ok: false, code, error: MESSAGES[code] ?? 'L’opération a échoué. Réessayez dans un instant.' };
   } catch {

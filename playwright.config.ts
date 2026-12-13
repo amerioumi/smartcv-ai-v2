@@ -6,6 +6,17 @@ try { process.loadEnvFile(); } catch { /* variables déjà fournies par l'enviro
 const PORT = 3100;
 const againstMockups = process.env.VISUAL_SOURCE === 'mockups';
 
+/* La maquette comparée à elle-même différait d'un passage à l'autre : la carte graphique et le découpage
+   du dessin faisaient varier le lissage du texte. Ces réglages valent pour les références comme pour
+   l'application ; le seuil de comparaison, lui, ne change pas. */
+const STABLE_RENDERING = [
+  '--disable-gpu',
+  '--disable-lcd-antialiasing',
+  '--disable-font-subpixel-positioning',
+  '--run-all-compositor-stages-before-draw',
+  '--in-process-gpu',
+];
+
 export default defineConfig({
   testDir: './tests',
   /* Crée le compte d'exemple « Camille Durand », dont la session sert aux pages privées. */
@@ -21,7 +32,7 @@ export default defineConfig({
   use: { channel: 'msedge', baseURL: `http://localhost:${PORT}`, locale: 'fr-FR', timezoneId: 'Europe/Paris' },
   projects: [
     { name: 'e2e', testMatch: 'e2e/**/*.spec.ts' },
-    { name: 'visual', testMatch: 'visual/**/*.spec.ts' },
+    { name: 'visual', testMatch: 'visual/**/*.spec.ts', use: { launchOptions: { args: STABLE_RENDERING } } },
   ],
   webServer: againstMockups
     ? undefined

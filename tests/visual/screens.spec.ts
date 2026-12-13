@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { isPrivate } from '../../src/lib/routes';
 import { CAMILLE } from '../support/users';
 import { approvedChanges } from './approved-changes';
+import { openStable } from './render';
 import { screens, themes, viewports } from './screens';
 
 const fromMockups = process.env.VISUAL_SOURCE === 'mockups';
@@ -15,43 +16,50 @@ for (const screen of screens) {
   if (!fromMockups && isPrivate(screen.route)) test.use({ storageState: CAMILLE.state });
   for (const viewport of viewports) {
     for (const theme of themes) {
-      test(`${screen.name} ${viewport.name} ${theme}`, async ({ page }) => {
+      /* Un navigateur neuf par capture : ce qu'il a dessiné avant ne doit rien changer à la suivante. */
+      test(`${screen.name} ${viewport.name} ${theme}`, async ({ playwright, channel, launchOptions, baseURL, locale, timezoneId, storageState }) => {
         test.skip(!fromMockups && !screen.ready, 'écran pas encore construit');
-        await page.setViewportSize({ width: viewport.width, height: viewport.height });
-        await page.emulateMedia({ reducedMotion: 'reduce' });
-        /* La comparaison porte sur la mise en page : l'application reçoit ici les photos d'origine,
-           la recompression étant contrôlée à part (tests/visual/photos.spec.ts). */
-        if (!fromMockups)
-          await page.route('**/img/*.webp', (route) => route.fulfill({ path: photo(route.request().url().includes('jour') ? 'jour' : 'nuit'), contentType: 'image/jpeg' }));
-        if (fromMockups) await approvedChanges(page, screen.mockup);
-        await page.goto(`${fromMockups ? mockupUrl(screen.mockup) : screen.route}?theme=${theme}`);
-        /* Les pages privées lisent la base : on attend leur contenu, pas l'écran « Chargement… ». */
-        await expect(page.locator('.loading-screen')).toHaveCount(0);
-        /* Sans la police, la capture serait fausse : on échoue plutôt que de comparer un autre texte. */
-        await page.waitForFunction(async () => {
-          await document.fonts.ready;
-          return [...document.fonts].some((f) => f.family.includes('Figtree') && f.status === 'loaded');
-        });
-        /* La photo de fond doit être décodée. « networkidle » n’est pas fiable avec la navigation de Next.js. */
-        await page.evaluate(async () => {
-          const env = document.querySelector('.env');
-          const url = env && getComputedStyle(env).backgroundImage.match(/url\("(.+)"\)/)?.[1];
-          if (!url) return;
-          const image = new Image();
-          image.src = url;
-          await image.decode();
-        });
-        /* Le texte réduit des miniatures de CV n’est pas toujours dessiné pareil d’un passage à l’autre :
-           on le redessine à son échelle finale, des deux côtés, avant de capturer. */
+        const open = async () => {
+          const browser = await playwright.chromium.launch({ ...launchOptions, channel });
+          const context = await browser.newContext({ baseURL, locale, timezoneId, storageState, viewport: { width: viewport.width, height: viewport.height } });
+          const page = await context.newPage();
+          await page.emulateMedia({ reducedMotion: 'reduce' });
+          /* La comparaison porte sur la mise en page : l'application reçoit ici les photos d'origine,
+             la recompression étant contrôlée à part (tests/visual/photos.spec.ts). */
+          if (!fromMockups)
+            await page.route('**/img/*.webp', (route) => route.fulfill({ path: photo(route.request().url().includes('jour') ? 'jour' : 'nuit'), contentType: 'image/jpeg' }));
+          if (fromMockups) await approvedChanges(page, screen.mockup);
+          await page.goto(`${fromMockups ? mockupUrl(screen.mockup) : screen.route}?theme=${theme}`);
+          /* Les pages privées lisent la base : on attend leur contenu, pas l'écran « Chargement… ». */
+          await expect(page.locator('.loading-screen')).toHaveCount(0);
+          /* Sans la police, la capture serait fausse : on échoue plutôt que de comparer un autre texte. */
+          await page.waitForFunction(async () => {
+            await document.fonts.ready;
+            return [...document.fonts].some((f) => f.family.includes('Figtree') && f.status === 'loaded');
+          });
+          /* La photo de fond doit être décodée. « networkidle » n’est pas fiable avec la navigation de Next.js. */
+          await page.evaluate(async () => {
+            const env = document.querySelector('.env');
+            const url = env && getComputedStyle(env).backgroundImage.match(/url\("(.+)"\)/)?.[1];
+            if (!url) return;
+            const image = new Image();
+            image.src = url;
+            await image.decode();
+          });
+          return { page, close: () => browser.close() };
+        };
+        const { page, close } = await openStable(open);
+        /* Ce qu'Edge a peint dépend de l'ordre dans lequel la page s'est construite (une page servie puis
+           activée ne se construit pas comme une maquette) : on fait tout repeindre, des deux côtés. */
         await page.evaluate(async () => {
           const frames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-          const sheets = [...document.querySelectorAll<HTMLElement>('.cv-fit > .cv')];
-          sheets.forEach((el) => (el.style.display = 'none'));
+          document.body.style.display = 'none';
           await frames();
-          sheets.forEach((el) => (el.style.display = ''));
+          document.body.style.display = '';
           await frames();
         });
         await expect(page).toHaveScreenshot(`${screen.name}-${viewport.name}-${theme}.png`, { fullPage: true, timeout: 20_000 });
+        await close();
       });
     }
   }

@@ -28,8 +28,10 @@ export function ResetScreen() {
       if (!isEmail(value)) return setError('Saisissez une adresse e-mail valide.');
       setBusy(true);
       const reply = await authRequest('/email-otp/request-password-reset', { email: value });
-      if (!reply.ok) return fail(reply.error);
+      /* Trop de demandes pour cette adresse, peut-être par quelqu'un d'autre : un code déjà reçu reste valable. */
+      if (!reply.ok && reply.code !== 'RATE_LIMITED') return fail(reply.error);
       setEmail(value);
+      if (!reply.ok) toast('Trop de demandes de code. Si vous en avez reçu un il y a moins de 10 minutes, saisissez-le.');
     } else if (step === 1) {
       const otp = readCode(form);
       if (!isCode(otp)) return setError('Saisissez les 6 chiffres.');

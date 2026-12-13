@@ -194,6 +194,30 @@ describe('ce qu’un attaquant ne doit pas pouvoir faire', () => {
     expect((await client().post('/sign-in/email', { email, password: PASSWORD })).status).toBe(429);
   });
 
+  it('bloquer le titulaire : son appareil connu garde ses propres essais', async () => {
+    const { browser: owner, email } = await register('titulaire');
+    for (let i = 0; i < 12; i++) await client().post('/sign-in/email', { email, password: `essai-${i}-long` });
+    /* L'inconnu reste bloqué, même avec le bon mot de passe et un faux cookie d'appareil connu. */
+    const forger = client();
+    for (const [name, value] of owner.jar) if (name.startsWith('smartcv.known.')) forger.jar.set(name, value.replace(/.{6}$/, 'aaaaaa'));
+    expect(forger.jar.size).toBe(1);
+    expect((await forger.post('/sign-in/email', { email, password: PASSWORD })).status).toBe(429);
+    expect((await owner.post('/sign-in/email', { email, password: PASSWORD })).status).toBe(200);
+  });
+
+  it('lire le jeton de session depuis une réponse', async () => {
+    const { email, browser } = await register('jeton');
+    const login = client();
+    const reply = await login.post('/sign-in/email', { email, password: PASSWORD });
+    expect(reply.status).toBe(200);
+    expect(JSON.stringify(reply.data)).not.toContain('token');
+    /* Le cookie, lui, est bien posé : la session fonctionne. */
+    expect(await login.session()).not.toBeNull();
+    const token = (await browser.session())!.session.token;
+    expect(token.length).toBeGreaterThan(20);
+    expect(JSON.stringify(reply.data)).not.toContain((await login.session())!.session.token);
+  });
+
   it('inonder une boîte e-mail de codes', async () => {
     const { email } = await register('inonde');
     const statuses: number[] = [];
@@ -239,7 +263,9 @@ describe('mot de passe et double authentification', () => {
     expect(await login.session()).toBeNull();
     expect((await login.post('/two-factor/verify-totp', { code: '000000' })).status).not.toBe(200);
     expect(await login.session()).toBeNull();
-    expect((await login.post('/two-factor/verify-totp', { code: totp(secret) })).status).toBe(200);
+    const second2 = await login.post('/two-factor/verify-totp', { code: totp(secret) });
+    expect(second2.status).toBe(200);
+    expect(second2.data).not.toHaveProperty('token');
     expect(await login.session()).not.toBeNull();
 
     const backup = setup.backupCodes[0]!;
@@ -256,6 +282,40 @@ describe('mot de passe et double authentification', () => {
     const { rows } = await getPool().query('select t.secret, t.backup_codes from two_factor t join "user" u on u.id = t.user_id where u.email = $1', [email]);
     expect(rows[0].secret).not.toContain(secret);
     expect(rows[0].backup_codes).not.toContain(backup);
+  });
+});
+
+describe('purge et protections des tables', () => {
+  it('efface les sessions, codes et compteurs expirés, et eux seuls', async () => {
+    const { id } = await register('purge');
+    const { getPool } = await import('@/server/db/client');
+    const { purgeExpired } = await import('@/server/purge');
+    const pool = getPool();
+    await pool.query("insert into session (id, user_id, token, expires_at, updated_at) values ($1, $2, $1, now() - interval '1 minute', now())", [`perime-${run}`, id]);
+    await pool.query("insert into verification (id, identifier, value, expires_at) values ($1, $1, 'x', now() - interval '1 minute'), ($2, $2, 'x', now() + interval '5 minutes')", [`vieux-${run}`, `neuf-${run}`]);
+    await pool.query('insert into rate_limit (id, key, count, last_request) values ($1, $1, 1, $2), ($3, $3, 1, $4)', [`ancien-${run}`, Date.now() - 2 * 86_400_000, `recent-${run}`, Date.now()]);
+    const removed = await purgeExpired();
+    expect(removed.sessions).toBeGreaterThanOrEqual(1);
+    const left = async (sql: string, values: unknown[]) => (await pool.query(sql, values)).rows.map((r) => r.v as string);
+    expect(await left('select id as v from session where user_id = $1 and id = $2', [id, `perime-${run}`])).toEqual([]);
+    expect((await left('select id as v from session where user_id = $1', [id])).length).toBe(1);
+    expect(await left('select id as v from verification where id in ($1, $2)', [`vieux-${run}`, `neuf-${run}`])).toEqual([`neuf-${run}`]);
+    expect(await left('select id as v from rate_limit where id in ($1, $2)', [`ancien-${run}`, `recent-${run}`])).toEqual([`recent-${run}`]);
+  });
+
+  /* Toute nouvelle table doit soit être isolée par la base, soit figurer ici avec sa raison (docs/DECISIONS.md). */
+  it('chaque table est isolée par la base, sauf celles de l’authentification', async () => {
+    const { getPool } = await import('@/server/db/client');
+    const { rows } = await getPool().query("select relname, relrowsecurity and relforcerowsecurity as isolated from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' order by relname");
+    expect(rows.filter((r) => !r.isolated).map((r) => r.relname)).toEqual(['account', 'rate_limit', 'session', 'two_factor', 'user', 'verification']);
+  });
+
+  it('le compte de l’application ne peut ni contourner l’isolement ni modifier le schéma', async () => {
+    const { getPool } = await import('@/server/db/client');
+    const { rows } = await getPool().query('select rolsuper, rolbypassrls, rolcreatedb, rolcreaterole from pg_roles where rolname = current_user');
+    expect(rows[0]).toEqual({ rolsuper: false, rolbypassrls: false, rolcreatedb: false, rolcreaterole: false });
+    await expect(getPool().query('create table intrus (id int)')).rejects.toThrow(/permission denied|droit refusé/i);
+    await expect(getPool().query('alter table profile disable row level security')).rejects.toThrow(/owner|propriétaire/i);
   });
 });
 
