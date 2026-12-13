@@ -44,6 +44,8 @@ body:has(.print-root) #grain{display:none}
 .print-page{position:relative;width:794px;height:1123px;overflow:hidden;background:#fff;break-after:page}
 .print-page:last-of-type{break-after:auto}
 .print-page .cv{transform:none}
+/* Une transparence fait écrire ce texte à part : un logiciel le lirait après tout le reste. */
+.print-root .cv.t-lateral aside .role{opacity:1;color:color-mix(in srgb,#fff 85%,var(--cv))}
 /* Un espacement large entre les lettres fait lire « E X P É R I E N C E » à certains logiciels de recrutement. */
 .print-root .cv h4{letter-spacing:.04em}
 .print-root .cv-measure .cv h4{letter-spacing:.04em}

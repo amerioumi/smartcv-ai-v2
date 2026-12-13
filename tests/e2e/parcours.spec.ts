@@ -22,21 +22,11 @@ test('navigation : la barre latérale et la feuille « plus » sur mobile', asyn
   await expect(page).toHaveURL('/candidatures');
 });
 
-test('créateur : la saisie se reporte sur le CV', async ({ page }) => {
+test('créateur : un modèle demandé est proposé pour le CV ouvert', async ({ page }) => {
   await open(page, '/createur?modele=filet');
-  await expect(page.locator('.pane-preview .cv')).toHaveClass(/v-filet/);
-});
-
-test('documents : importer, filtrer, supprimer', async ({ page }) => {
-  await open(page, '/documents');
-  await button(page, 'Essayer avec un exemple').click();
-  await button(page, 'Importer').click();
-  await expect(page.locator('.doc')).toHaveCount(5);
-  await button(page, 'Lettres').click();
-  await expect(page.locator('.doc')).toHaveCount(1);
-  await button(page, 'Supprimer').click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Supprimer' }).click();
-  await expect(page.getByText('Aucun document ne correspond.')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Appliquer à ce CV' }).click();
+  await expect(page.locator('[data-cv-live] .cv-fit > .cv').first()).toHaveClass(/v-filet/);
+  await expect(page.locator('.hello .muted')).toHaveText('Enregistré');
 });
 
 test('analyse ATS : les corrections font monter le score', async ({ page }) => {

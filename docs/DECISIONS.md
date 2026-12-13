@@ -85,6 +85,22 @@ Un test échoue si une table nouvelle n'a ni isolement par ligne ni place dans c
 - Mots de passe déjà divulgués ailleurs non refusés ; politique de contenu qui autorise les styles intégrés.
 - Alertes modérées `esbuild` via `drizzle-kit`, outil de développement.
 
+## Phase 3 — CV
+- Tables `cv` (contenu JSON validé) et `cv_version`, isolées par ligne ; une version ne peut être rattachée qu'à un CV du
+  même compte. 50 CV et 20 versions par CV au plus ; un instantané au plus toutes les dix minutes, et avant restauration.
+- Enregistrement automatique après 1,2 s, avec numéro de version (un onglet en retard ne peut pas écraser) et brouillon
+  dans le navigateur tant que le serveur n'a pas confirmé ; brouillons effacés à la déconnexion.
+- Une seule pagination pour l'aperçu et le PDF. Le PDF est produit par Edge (ou Chromium) sans interface qui affiche
+  `/impression/cv/…` avec la session du demandeur ; un rendu à la fois, 20 exports par minute et par compte.
+- Word (`docx`) : une colonne pour tous les modèles, vrais titres et listes. Plus simple que le PDF, et modifiable.
+- Ce qui était simulé a été remplacé ou annoncé : les « suggestions de l'IA », qui inséraient des chiffres inventés, par
+  des conseils à base de règles ; le « score ATS » du créateur par un indice de complétude ; l'import par un message.
+- Écarts avec les maquettes : en-tête du créateur (état d'enregistrement, bouton « Versions ») ; bouton « Renommer » et
+  plus de lettre ni de score dans les documents ; mentions « exemple » sur les tuiles encore fictives du tableau de bord.
+- Lisibilité par les logiciels de recrutement : texte réel et ordre de lecture contrôlés, sans garantie pour un logiciel
+  donné. Le modèle « Colonne » est le plus sûr ; en « Latéral », un nom ou une adresse très longs peuvent perdre leur
+  trait d'union à la coupure de ligne.
+
 ## Avant une mise en production
 - `APP_URL` en HTTPS, `AUTH_SECRET` propre à la production, `EMAIL_TRANSPORT=smtp`, `SMTP_URL`, `EMAIL_FROM`
   (domaine avec SPF, DKIM, DMARC).
@@ -93,3 +109,6 @@ Un test échoue si une table nouvelle n'a ni isolement par ligne ni place dans c
 - Base gérée ou sauvegardée, chiffrée, connexion TLS ; journaux qui ne conservent ni cookies ni corps de requête.
 - Compléter les pages légales, les faire relire ; fixer les durées de conservation et le registre des traitements.
 - Retirer `/ecrans`.
+- PDF : installer Chromium sur le serveur (`PDF_BROWSER_CHANNEL` vide) et les polices de repli (Georgia, alphabets non latins,
+  émojis), sans quoi certains caractères manqueraient ; prévoir sa mémoire ; `PDF_BASE_URL` si l'application ne se joint
+  pas par `APP_URL`. La limite de rendu est propre à chaque instance.
