@@ -10,11 +10,11 @@ export const screens = [
   { name: 'analyse-ats', mockup: 'ats', route: '/analyse-ats', ready: true },
   { name: 'adaptation', mockup: 'adaptation', route: '/adaptation', ready: true },
   { name: 'lettres', mockup: 'lettres', route: '/lettres', ready: true },
-  { name: 'candidatures', mockup: 'candidatures', route: '/candidatures', ready: false },
-  { name: 'entretiens', mockup: 'entretiens', route: '/entretiens', ready: false },
-  { name: 'modeles', mockup: 'modeles', route: '/modeles', ready: false },
-  { name: 'profil', mockup: 'profil', route: '/profil', ready: false },
-  { name: 'tarifs', mockup: 'tarifs', route: '/tarifs', ready: false },
+  { name: 'candidatures', mockup: 'candidatures', route: '/candidatures', ready: true },
+  { name: 'entretiens', mockup: 'entretiens', route: '/entretiens', ready: true },
+  { name: 'modeles', mockup: 'modeles', route: '/modeles', ready: true },
+  { name: 'profil', mockup: 'profil', route: '/profil', ready: true },
+  { name: 'tarifs', mockup: 'tarifs', route: '/tarifs', ready: true },
 ] as const;
 
 export const viewports = [
