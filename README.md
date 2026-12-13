@@ -17,6 +17,9 @@ npm run dev
 ```
 `npm run db:stop` arrête la base.
 
+Pour essayer la version construite : `npm run build` puis `npm run start`, et ouvrir http://localhost:3000.
+La page http://localhost:3000/ecrans liste tous les écrans.
+
 ## Vérifier
 | Commande | Rôle |
 |---|---|
