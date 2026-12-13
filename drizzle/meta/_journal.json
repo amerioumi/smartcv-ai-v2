@@ -15,6 +15,20 @@
       "when": 1797187119986,
       "tag": "0001_securite_par_ligne",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797200431273,
+      "tag": "0002_cv",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797200434803,
+      "tag": "0003_cv_securite",
+      "breakpoints": true
     }
   ]
 }

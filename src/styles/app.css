@@ -28,3 +28,27 @@
 .qr{align-self:center;border-radius:14px;background:#fff;padding:6px}
 .secret{font-family:ui-monospace,Consolas,monospace;word-break:break-all;text-align:center}
 .codes{list-style:none;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-family:ui-monospace,Consolas,monospace;text-align:center}
+
+/* Créateur : textes longs, feuille de mesure hors écran, pages multiples. */
+.cv{overflow-wrap:anywhere}
+.cv p{white-space:pre-line}
+.cv .xp header span{white-space:normal;text-align:right;max-width:55%}
+.cv-measure{position:absolute;width:0;height:0;overflow:hidden;visibility:hidden}
+.cv-measure .cv{position:relative;height:auto;min-height:1123px;transform:none}
+.cv-page+.cv-page{margin-top:18px}
+.page-no{text-align:center;margin-top:6px}
+
+/* Impression : une feuille A4 par page, sans décor. */
+body:has(.print-root){background:#fff}
+body:has(.print-root) #grain{display:none}
+.print-page{position:relative;width:794px;height:1123px;overflow:hidden;background:#fff;break-after:page}
+.print-page:last-of-type{break-after:auto}
+.print-page .cv{transform:none}
+/* Un espacement large entre les lettres fait lire « E X P É R I E N C E » à certains logiciels de recrutement. */
+.print-root .cv h4{letter-spacing:.04em}
+.print-root .cv-measure .cv h4{letter-spacing:.04em}
+@media print{
+  @page{size:794px 1123px;margin:0}
+  html,body{margin:0;padding:0;background:#fff!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

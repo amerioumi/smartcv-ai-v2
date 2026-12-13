@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { CSSProperties } from 'react';
-import { breakdown, docs, pipeline, recos } from '@/features/demo/data';
+import { breakdown, pipeline, recos } from '@/features/demo/data';
 import { Icon } from '@/ui/icons';
 
 export const Breakdown = () => (
@@ -41,14 +41,14 @@ export const Recos = () => (
   </ul>
 );
 
-export const Docs = () => (
+export const RecentDocs = ({ docs: list }: { docs: { id: string; name: string; meta: string }[] }) => (
   <ul className="list">
-    {docs.map((d) => (
-      <li key={d.name}>
-        <Link className="row" href="/createur">
-          <span className="tile-ico"><Icon name={d.icon} /></span>
-          <span className="grow"><b>{d.name}</b><span>{d.meta}</span></span>
-          {d.score ? <span className="chip num">ATS {d.score}</span> : <span className="chip">Lettre</span>}
+    {list.map((d) => (
+      <li key={d.id}>
+        <Link className="row" href={`/createur?cv=${d.id}`}>
+          <span className="tile-ico"><Icon name="file" /></span>
+          <span className="grow"><b>{d.name}</b><span suppressHydrationWarning>{d.meta}</span></span>
+          <span className="chip">CV</span>
         </Link>
       </li>
     ))}
@@ -64,7 +64,7 @@ export function Actions() {
   ] as const;
   return (
     <div className="actions">
-      <Link className="action inner" href="/createur"><span className="tile-ico"><Icon name="plus" /></span>Créer un CV</Link>
+      <Link className="action inner" href="/createur?nouveau=1"><span className="tile-ico"><Icon name="plus" /></span>Créer un CV</Link>
       {items.map(([icon, label, href]) => (
         <button key={href} className="action inner" type="button" onClick={() => router.push(href)}><span className="tile-ico"><Icon name={icon} /></span>{label}</button>
       ))}

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState, type CSSProperties } from 'react';
 import { CvFit } from '@/features/cv/CvPaper';
-import { ACCENTS, type Template, type Variant } from '@/features/cv/model';
+import { ACCENTS, type Cv, type Template, type Variant } from '@/features/cv/model';
 import { demoCv } from '@/features/demo/data';
 import { IconSpan } from '@/ui/icons';
 import { Modal } from '@/ui/Modal';
@@ -22,12 +22,12 @@ const MODELS: Model[] = [
 ];
 const FILTERS = [['all', 'Tous'], ['sobre', 'Sobres'], ['moderne', 'Modernes']] as const;
 
-export function TemplatesScreen() {
+export function TemplatesScreen({ own }: { own?: Cv }) {
   const [filter, setFilter] = useState<'all' | Style>('all');
   const [color, setColor] = useState<string>(ACCENTS[1][0]);
   const [preview, setPreview] = useState<Model | null>(null);
   const use = (m: Model) => `/createur?modele=${m.id}&accent=${encodeURIComponent(color)}`;
-  const paper = (m: Model) => <CvFit cv={demoCv} template={m.template} variant={m.variant} accent={color} />;
+  const paper = (m: Model) => <CvFit cv={own ?? demoCv} template={m.template} variant={m.variant} accent={color} />;
 
   return (
     <AppShell page="modeles">

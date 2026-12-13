@@ -18,6 +18,9 @@ export const envSchema = z
     /* La limitation des essais ne se coupe que pour les tests, sur la machine locale. */
     AUTH_RATE_LIMIT: z.enum(['on', 'off']).default('on'),
     /* Seul le simulateur existe tant que la phase 5 n'est pas ouverte. */
+    /* Navigateur qui produit les PDF : « msedge » en local ; vide pour le Chromium de Playwright en production. */
+    PDF_BROWSER_CHANNEL: z.string().default('msedge'),
+    PDF_BASE_URL: z.url().optional(),
     AI_PROVIDER: z.enum(['mock']).default('mock'),
   })
   .superRefine((env, ctx) => {

@@ -1,6 +1,6 @@
 /* Pages réservées aux comptes connectés. */
 export const PRIVATE_ROUTES = [
-  '/tableau-de-bord', '/createur', '/documents', '/analyse-ats', '/adaptation', '/lettres', '/candidatures', '/entretiens', '/modeles', '/profil',
+  '/tableau-de-bord', '/createur', '/documents', '/analyse-ats', '/adaptation', '/lettres', '/candidatures', '/entretiens', '/modeles', '/profil', '/impression',
 ];
 
 export const isPrivate = (pathname: string) => PRIVATE_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));

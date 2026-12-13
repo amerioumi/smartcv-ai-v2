@@ -9,56 +9,61 @@ import { IconSpan, type IconName } from '@/ui/icons';
 import { LineChart } from '@/ui/LineChart';
 import { Ring } from '@/ui/Ring';
 import { AppHeader, AppShell } from '@/ui/shells';
-import { Actions, Breakdown, Docs, Pipeline, Recos } from './widgets';
+import { Actions, Breakdown, Pipeline, RecentDocs, Recos } from './widgets';
 
 const delay = (d: string) => ({ '--d': d }) as CSSProperties;
 const contents = { display: 'contents' } as const;
-const KPIS: [IconName, number, string, string][] = [['arrow', 12, 'candidatures envoyées', '.1s'], ['user', 4, 'entretiens obtenus', '.13s'], ['file', 3, 'versions de CV', '.16s'], ['mail', 1, 'lettre de motivation', '.19s']];
+/* Seul le nombre de CV est réel ; candidatures, entretiens et lettres arrivent dans les phases suivantes. */
+const kpis = (count: number): [IconName, number, string, string][] => [['arrow', 12, 'candidatures (exemple)', '.1s'], ['user', 4, 'entretiens (exemple)', '.13s'], ['file', count, 'CV enregistrés', '.16s'], ['mail', 1, 'lettre (exemple)', '.19s']];
 
-export function DashboardScreen({ firstName }: { firstName: string }) {
+type Recent = { id: string; name: string; meta: string };
+
+export function DashboardScreen({ firstName, recent, count }: { firstName: string; recent: Recent[]; count: number }) {
   const router = useRouter();
   return (
     <AppShell page="dashboard">
-      <AppHeader title={`Bonjour ${firstName}`} sub="Votre CV a gagné 3 points cette semaine.">
+      <AppHeader title={`Bonjour ${firstName}`} sub={count ? `${count} CV enregistré${count > 1 ? 's' : ''} dans votre compte.` : 'Créez votre premier CV pour commencer.'}>
         <button className="iconbtn" type="button" aria-label="Notifications" onClick={() => router.push('/profil#notifications')}><IconSpan name="bell" /></button>
-        <Link className="btn btn-primary btn-sm" href="/createur"><IconSpan name="plus" />Nouveau CV</Link>
+        <Link className="btn btn-primary btn-sm" href="/createur?nouveau=1"><IconSpan name="plus" />Nouveau CV</Link>
       </AppHeader>
 
       <div className="dash">
         <section className="tile a-score glass spot rise">
           <div className="card-head"><h3>Score ATS</h3><span className="chip good"><IconSpan name="check" />+3</span></div>
           <Ring value={72} size={160} stroke={12} label="sur 100" />
-          <span className="muted small">CV Designer produit senior · score simulé</span>
+          <span className="muted small">Exemple : l’analyse ATS n’est pas encore disponible</span>
         </section>
 
         <section className="tile a-prog glass spot rise" style={delay('.05s')}>
-          <div className="card-head"><h3>Progression</h3><span className="chip">8 dernières semaines</span></div>
+          <div className="card-head"><h3>Progression</h3><span className="chip">Exemple</span></div>
           <LineChart data={progress} height={180} />
         </section>
 
         <div className="kpis">
-          {KPIS.map(([icon, value, label, d]) => (
+          {kpis(count).map(([icon, value, label, d]) => (
             <article key={label} className="kpi glass spot rise" style={delay(d)}><IconSpan name={icon} className="tile-ico" /><CountUp value={value} /><span>{label}</span></article>
           ))}
         </div>
 
         <section className="tile a-crit glass spot rise" style={delay('.12s')}>
-          <div className="card-head"><h3>Critères</h3><span className="muted small">sur 100</span></div>
+          <div className="card-head"><h3>Critères</h3><span className="muted small">exemple</span></div>
           <div data-list="breakdown"><Breakdown /></div>
         </section>
 
         <section className="tile a-reco glass spot rise" style={delay('.16s')}>
-          <div className="card-head"><h3>Recommandations de l’IA</h3><Link className="btn btn-primary btn-sm" href="/createur"><IconSpan name="wand" />Corriger</Link></div>
+          <div className="card-head"><h3>Recommandations (exemple)</h3><Link className="btn btn-primary btn-sm" href="/createur"><IconSpan name="wand" />Corriger</Link></div>
           <div data-list="recos" style={contents}><Recos /></div>
         </section>
 
         <section className="tile a-docs glass spot rise" style={delay('.2s')}>
           <div className="card-head"><h3>Documents récents</h3><button className="chip" type="button" onClick={() => router.push('/documents')}>Tout voir</button></div>
-          <div data-list="docs" style={contents}><Docs /></div>
+          <div data-list="docs" style={contents}>
+            {recent.length ? <RecentDocs docs={recent} /> : <p className="muted small">Aucun document pour l’instant.</p>}
+          </div>
         </section>
 
         <section className="tile a-pipe glass spot rise" style={delay('.24s')}>
-          <div className="card-head"><h3>Candidatures</h3><span className="muted small">depuis septembre</span></div>
+          <div className="card-head"><h3>Candidatures</h3><span className="muted small">exemple</span></div>
           <div data-list="pipeline" style={contents}><Pipeline /></div>
         </section>
 

@@ -17,13 +17,6 @@ export const demoCv: Cv = {
   skills: 'Recherche utilisateur, Prototypage, Design system, Figma',
 };
 
-export const docs = [
-  { icon: 'file', name: 'CV — Designer produit senior', meta: 'Modifié il y a 2 h', score: 72 },
-  { icon: 'mail', name: 'Lettre — Studio Lumen', meta: 'Modifié hier', score: null },
-  { icon: 'target', name: 'CV adapté — Product Designer', meta: 'Modifié lundi', score: 86 },
-  { icon: 'file', name: 'CV — version anglaise', meta: 'Modifié le 28 novembre', score: 68 },
-] as const;
-
 export const progress = [
   { l: 'Sem. 1', v: 48 }, { l: 'Sem. 2', v: 53 }, { l: 'Sem. 3', v: 51 }, { l: 'Sem. 4', v: 60 },
   { l: 'Sem. 5', v: 64 }, { l: 'Sem. 6', v: 63 }, { l: 'Sem. 7', v: 69 }, { l: 'Sem. 8', v: 72 },

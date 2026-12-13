@@ -1,6 +1,8 @@
 import { mkdirSync, rmSync } from 'node:fs';
 import { request } from '@playwright/test';
 import pg from 'pg';
+import { demoCv } from '../../src/features/demo/data';
+import { EXAMPLE_CVS } from './cvs';
 import { codeIn, MAIL_DIR, waitForMail } from './outbox';
 import { CAMILLE } from './users';
 
@@ -24,6 +26,8 @@ export default async function setup() {
     await db.query('begin');
     await db.query("select set_config('app.user_id', $1, true)", [rows[0].id]);
     await db.query("update profile set phone = '06 00 00 00 00', job_title = 'Designer produit senior', city = 'Lyon' where user_id = $1", [rows[0].id]);
+    for (const cv of EXAMPLE_CVS)
+      await db.query('insert into cv (user_id, name, model, accent, content, updated_at) values ($1, $2, $3, $4, $5, $6)', [rows[0].id, cv.name, cv.model, cv.accent, JSON.stringify(demoCv), cv.updatedAt()]);
     await db.query('commit');
     await api.storageState({ path: CAMILLE.state });
     await api.dispose();

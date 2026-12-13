@@ -1,4 +1,5 @@
-import { bigint, boolean, index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import type { Cv } from '../../features/cv/model';
 
 const id = () => text('id').primaryKey();
 const at = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
@@ -108,3 +109,27 @@ export const auditLog = pgTable('audit_log', {
   event: text('event').notNull(),
   createdAt: at('created_at'),
 }, (t) => [index('audit_user_idx').on(t.userId, t.createdAt)]);
+
+/* CV : le contenu est un document JSON validé par features/cv/validation.ts avant toute écriture. */
+export const cv = pgTable('cv', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: userId(),
+  name: text('name').notNull(),
+  model: text('model').notNull(),
+  accent: text('accent').notNull(),
+  content: jsonb('content').$type<Cv>().notNull(),
+  /* Augmente à chaque écriture : empêche un onglet en retard d'écraser une version plus récente. */
+  version: integer('version').notNull().default(1),
+  createdAt: at('created_at'),
+  updatedAt: at('updated_at'),
+}, (t) => [index('cv_user_idx').on(t.userId, t.updatedAt)]);
+
+export const cvVersion = pgTable('cv_version', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  cvId: uuid('cv_id').notNull().references(() => cv.id, { onDelete: 'cascade' }),
+  userId: userId(),
+  model: text('model').notNull(),
+  accent: text('accent').notNull(),
+  content: jsonb('content').$type<Cv>().notNull(),
+  createdAt: at('created_at'),
+}, (t) => [index('cv_version_cv_idx').on(t.cvId, t.createdAt)]);

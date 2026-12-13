@@ -14,3 +14,17 @@ export const ACCENTS = [['#1f5fd6', 'Bleu'], ['#243043', 'Ardoise'], ['#0f6b5c',
 
 export const lines = (value: string) => value.split('\n').filter((l) => l.trim());
 export const skillList = (value: string) => value.split(',').map((s) => s.trim()).filter(Boolean);
+
+export type Model = Template | Variant;
+export const MODEL_IDS: readonly Model[] = [...TEMPLATES, ...VARIANTS];
+export const MODEL_NAMES: Record<Model, string> = { colonne: 'Colonne', classique: 'Classique', lateral: 'Latéral', bandeau: 'Bandeau', filet: 'Filet', compact: 'Compact' };
+
+/* Une variante est un habillage du modèle « colonne ». */
+export const layoutOf = (model: Model): { template: Template; variant?: Variant } =>
+  (VARIANTS as readonly string[]).includes(model) ? { template: 'colonne', variant: model as Variant } : { template: model as Template };
+
+export const toModel = (value: unknown): Model | undefined => MODEL_IDS.find((m) => m === value);
+export const toAccent = (value: unknown): string | undefined => ACCENTS.find(([c]) => c === value)?.[0];
+
+export const emptyExperience = (): Experience => ({ role: '', company: '', period: '', bullets: '' });
+export const emptyEducation = (): Education => ({ degree: '', school: '', period: '' });

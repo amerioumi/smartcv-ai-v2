@@ -1,6 +1,7 @@
 'use client';
 
 import { reloadTo } from '@/lib/navigate';
+import { clearAllDrafts } from '@/features/cv/draft';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
@@ -52,7 +53,7 @@ function Identity({ account, email }: Props) {
     <Card title="Identité">
       <div className="row-between" style={{ justifyContent: 'flex-start', marginBottom: 16 }}>
         <span className="avatar">{initials}</span>
-        <p className="small muted">La photo de CV arrivera avec le créateur.</p>
+        <p className="small muted">Les modèles de CV actuels ne comportent pas de photo.</p>
       </div>
       <form className="form" method="post" noValidate onSubmit={submit}>
         <div className="pair"><Field label="Prénom" name="firstName" value={account.firstName} /><Field label="Nom" name="lastName" value={account.lastName} /></div>
@@ -134,6 +135,7 @@ function Privacy({ account }: Props) {
       setBusy(false);
       return setError(result.error);
     }
+    clearAllDrafts();
     reloadTo('/');
   }
   return (
@@ -194,6 +196,7 @@ export function ProfileScreen(props: Props) {
   const signOut = async () => {
     const reply = await authRequest('/sign-out');
     if (!reply.ok) return toast(reply.error);
+    clearAllDrafts();
     reloadTo('/connexion');
   };
   const Panel = PANELS[tab];
