@@ -1,0 +1,5 @@
+/* Ajustements propres à l'application. Les styles validés restent intacts dans les autres fichiers. */
+
+/* Dans les maquettes, la classe .app est posée sur <body> ; ici sur un conteneur.
+   On rétablit la marge basse que « body.app » donnait sous la barre de navigation mobile. */
+@media(max-width:760px){div.app{padding-bottom:84px}}
