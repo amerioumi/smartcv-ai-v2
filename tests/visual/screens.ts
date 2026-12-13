@@ -1,0 +1,26 @@
+/* Les 15 écrans validés. `ready` passe à vrai quand l'écran réel est construit et doit être comparé. */
+export const screens = [
+  { name: 'accueil', mockup: 'index', route: '/', ready: false },
+  { name: 'connexion', mockup: 'connexion', route: '/connexion', ready: false },
+  { name: 'inscription', mockup: 'inscription', route: '/inscription', ready: false },
+  { name: 'mot-de-passe', mockup: 'mot-de-passe', route: '/mot-de-passe', ready: false },
+  { name: 'tableau-de-bord', mockup: 'dashboard', route: '/tableau-de-bord', ready: false },
+  { name: 'createur', mockup: 'createur', route: '/createur', ready: false },
+  { name: 'documents', mockup: 'documents', route: '/documents', ready: false },
+  { name: 'analyse-ats', mockup: 'ats', route: '/analyse-ats', ready: false },
+  { name: 'adaptation', mockup: 'adaptation', route: '/adaptation', ready: false },
+  { name: 'lettres', mockup: 'lettres', route: '/lettres', ready: false },
+  { name: 'candidatures', mockup: 'candidatures', route: '/candidatures', ready: false },
+  { name: 'entretiens', mockup: 'entretiens', route: '/entretiens', ready: false },
+  { name: 'modeles', mockup: 'modeles', route: '/modeles', ready: false },
+  { name: 'profil', mockup: 'profil', route: '/profil', ready: false },
+  { name: 'tarifs', mockup: 'tarifs', route: '/tarifs', ready: false },
+] as const;
+
+export const viewports = [
+  { name: 'ordinateur', width: 1440, height: 900 },
+  { name: 'tablette', width: 820, height: 1180 },
+  { name: 'mobile', width: 390, height: 844 },
+] as const;
+
+export const themes = ['dark', 'light'] as const;

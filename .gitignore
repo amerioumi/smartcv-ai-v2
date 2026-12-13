@@ -13,3 +13,4 @@ playwright-report/
 *.log
 *.tsbuildinfo
 next-env.d.ts
+tests/visual/__references__/
