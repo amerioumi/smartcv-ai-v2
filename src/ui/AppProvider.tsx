@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { savePreferences } from '@/features/account/actions';
 import { OPAQUE_COOKIE, THEME_COOKIE, type Theme } from '@/lib/preferences';
 
 type AppState = {
@@ -33,12 +34,15 @@ export function AppProvider({ initialTheme, initialOpaque, children }: { initial
     setThemeState(next);
     document.documentElement.dataset.theme = next;
     remember(THEME_COOKIE, next);
+    /* Sur un compte connecté, le choix suit la personne d'un appareil à l'autre. */
+    void savePreferences({ theme: next }).catch(() => {});
   }, []);
 
   const setOpaque = useCallback((next: boolean) => {
     setOpaqueState(next);
     document.documentElement.classList.toggle('opaque', next);
     remember(OPAQUE_COOKIE, next ? '1' : '0');
+    void savePreferences({ opaque: next }).catch(() => {});
   }, []);
 
   const toast = useCallback((text: string) => {

@@ -15,11 +15,11 @@ const delay = (d: string) => ({ '--d': d }) as CSSProperties;
 const contents = { display: 'contents' } as const;
 const KPIS: [IconName, number, string, string][] = [['arrow', 12, 'candidatures envoyées', '.1s'], ['user', 4, 'entretiens obtenus', '.13s'], ['file', 3, 'versions de CV', '.16s'], ['mail', 1, 'lettre de motivation', '.19s']];
 
-export function DashboardScreen() {
+export function DashboardScreen({ firstName }: { firstName: string }) {
   const router = useRouter();
   return (
     <AppShell page="dashboard">
-      <AppHeader title="Bonjour Camille" sub="Votre CV a gagné 3 points cette semaine.">
+      <AppHeader title={`Bonjour ${firstName}`} sub="Votre CV a gagné 3 points cette semaine.">
         <button className="iconbtn" type="button" aria-label="Notifications" onClick={() => router.push('/profil#notifications')}><IconSpan name="bell" /></button>
         <Link className="btn btn-primary btn-sm" href="/createur"><IconSpan name="plus" />Nouveau CV</Link>
       </AppHeader>

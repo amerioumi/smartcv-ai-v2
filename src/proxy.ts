@@ -1,4 +1,6 @@
+import { getSessionCookie } from 'better-auth/cookies';
 import { NextResponse, type NextRequest } from 'next/server';
+import { isPrivate } from '@/lib/routes';
 
 /* Politique de sécurité de contenu avec un jeton par requête, et pages de maintenance. */
 export function proxy(request: NextRequest) {
@@ -27,10 +29,20 @@ export function proxy(request: NextRequest) {
   else requestHeaders.delete('x-theme');
 
   const maintenance = process.env.MAINTENANCE === '1' && request.nextUrl.pathname !== '/maintenance';
+
+  /* Tri rapide des visiteurs sans cookie. Le contrôle réel, en base, est fait par chaque page. */
+  if (!maintenance && isPrivate(request.nextUrl.pathname) && !getSessionCookie(request, { cookiePrefix: 'smartcv' })) {
+    const login = new URL('/connexion', request.url);
+    login.searchParams.set('suite', request.nextUrl.pathname + request.nextUrl.search);
+    const redirect = NextResponse.redirect(login);
+    redirect.headers.set('content-security-policy', csp);
+    return redirect;
+  }
   const response = maintenance
     ? NextResponse.rewrite(new URL('/maintenance', request.url), { status: 503, request: { headers: requestHeaders } })
     : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set('content-security-policy', csp);
+  if (request.nextUrl.protocol === 'https:') response.headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains');
   return response;
 }
 

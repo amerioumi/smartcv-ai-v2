@@ -11,6 +11,8 @@ export default function Page() {
       <h2>Données traitées</h2>
       <ul>
         <li>Compte : nom, adresse e-mail, mot de passe conservé uniquement sous forme d’empreinte.</li>
+        <li>Profil et préférences : ce que vous saisissez (téléphone, poste visé, ville) et vos réglages.</li>
+        <li>Sécurité : adresse IP et navigateur de chaque session, journal des événements du compte, secret de double authentification chiffré.</li>
         <li>Documents : CV, lettres, annonces collées, candidatures suivies.</li>
         <li>Technique : journaux nécessaires à la sécurité du service.</li>
       </ul>

@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { SignupScreen } from '@/features/auth/SignupScreen';
+import { getSession } from '@/server/auth/session';
 
-export const metadata: Metadata = { title: 'Inscription' };
+export const metadata: Metadata = { title: 'Créer un compte' };
 
-export default function Page() {
+export default async function Page() {
+  if (await getSession()) redirect('/tableau-de-bord');
   return <SignupScreen />;
 }

@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H 127.0.0.1",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
     "db:init": "node scripts/db.mjs init",
@@ -18,7 +18,7 @@
     "db:status": "node scripts/db.mjs status",
     "db:setup": "node scripts/db.mjs setup",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "node scripts/db.mjs migrate",
     "test": "vitest run",
     "test:e2e": "playwright test --project=e2e",
     "visual:reference": "node scripts/visual.mjs reference",
@@ -28,9 +28,12 @@
     "check": "npm run verify:maquettes && npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e"
   },
   "dependencies": {
+    "better-auth": "1.7.30",
     "drizzle-orm": "0.45.4",
     "next": "16.5.1",
+    "nodemailer": "10.6.7",
     "pg": "8.23.1",
+    "qrcode": "1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
@@ -39,7 +42,9 @@
   "devDependencies": {
     "@playwright/test": "1.66.0",
     "@types/node": "26.6.12",
+    "@types/nodemailer": "8.0.2",
     "@types/pg": "8.23.1",
+    "@types/qrcode": "1.5.6",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "drizzle-kit": "0.31.11",

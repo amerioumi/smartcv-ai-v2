@@ -1,8 +1,8 @@
 /* PostgreSQL local et portable (.local/pgsql) : aucun service Windows, aucun droit administrateur.
-   Usage : node scripts/db.mjs init | start | stop | status | setup */
+   Usage : node scripts/db.mjs init | start | stop | status | setup | migrate */
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
@@ -25,8 +25,14 @@ function run(program, args, stdio = 'inherit') {
 }
 
 /* Secrets générés sur la machine, écrits dans .env (ignoré par Git), jamais affichés. */
+function addAuthSecret() {
+  if (/^AUTH_SECRET=/m.test(readFileSync(envFile, 'utf8'))) return;
+  appendFileSync(envFile, `AUTH_SECRET=${randomBytes(32).toString('base64url')}\n`);
+  console.log('AUTH_SECRET ajouté à .env.');
+}
+
 function ensureEnv() {
-  if (existsSync(envFile)) return;
+  if (existsSync(envFile)) return addAuthSecret();
   const secret = () => randomBytes(24).toString('hex');
   const [superuser, owner, app] = [secret(), secret(), secret()];
   const url = (user, password, db) => `postgresql://${user}:${password}@127.0.0.1:${PORT}/${db}`;
@@ -42,6 +48,7 @@ function ensureEnv() {
     '',
   ].join('\n'), { mode: 0o600 });
   console.log('.env créé avec des mots de passe aléatoires.');
+  addAuthSecret();
 }
 
 function env(name) {
@@ -121,10 +128,19 @@ async function setup() {
   console.log('Rôles et bases prêts : smartcv_dev, smartcv_test.');
 }
 
+/* Applique les migrations à la base de développement puis à la base de test, avec le propriétaire du schéma. */
+function migrate() {
+  process.loadEnvFile(envFile);
+  for (const name of ['DATABASE_ADMIN_URL', 'TEST_DATABASE_ADMIN_URL']) {
+    const result = spawnSync(process.execPath, [at('node_modules/drizzle-kit/bin.cjs'), 'migrate'], { cwd: root, stdio: 'inherit', env: { ...process.env, DATABASE_ADMIN_URL: env(name) } });
+    if (result.status !== 0) process.exit(result.status ?? 1);
+  }
+}
+
 const commands = {
-  init, start, stop, setup,
+  init, start, stop, setup, migrate,
   status: () => console.log(isRunning() ? `En marche (port ${PORT}).` : 'Arrêté.'),
 };
 const command = commands[process.argv[2]];
-if (!command) fail('Usage : node scripts/db.mjs init | start | stop | status | setup');
+if (!command) fail('Usage : node scripts/db.mjs init | start | stop | status | setup | migrate');
 await command();

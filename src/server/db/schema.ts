@@ -1,2 +1,110 @@
-/* Les tables arrivent en phase 2 (comptes), avec leur sécurité par ligne. */
-export {};
+import { bigint, boolean, index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+
+const id = () => text('id').primaryKey();
+const at = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
+const moment = (name: string) => timestamp(name, { withTimezone: true });
+
+/* ---- Tables d'authentification : leur forme est imposée par Better Auth. ---- */
+
+export const user = pgTable('user', {
+  id: id(),
+  name: text('name').notNull(),
+  email: text('email').notNull().unique(),
+  emailVerified: boolean('email_verified').notNull().default(false),
+  image: text('image'),
+  createdAt: at('created_at'),
+  updatedAt: at('updated_at'),
+  twoFactorEnabled: boolean('two_factor_enabled').default(false),
+});
+
+const userId = () => text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' });
+
+export const session = pgTable('session', {
+  id: id(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  token: text('token').notNull().unique(),
+  createdAt: at('created_at'),
+  updatedAt: at('updated_at'),
+  ipAddress: text('ip_address'),
+  userAgent: text('user_agent'),
+  userId: userId(),
+}, (t) => [index('session_user_idx').on(t.userId)]);
+
+export const account = pgTable('account', {
+  id: id(),
+  accountId: text('account_id').notNull(),
+  providerId: text('provider_id').notNull(),
+  userId: userId(),
+  accessToken: text('access_token'),
+  refreshToken: text('refresh_token'),
+  idToken: text('id_token'),
+  accessTokenExpiresAt: moment('access_token_expires_at'),
+  refreshTokenExpiresAt: moment('refresh_token_expires_at'),
+  scope: text('scope'),
+  password: text('password'),
+  createdAt: at('created_at'),
+  updatedAt: at('updated_at'),
+}, (t) => [index('account_user_idx').on(t.userId)]);
+
+export const verification = pgTable('verification', {
+  id: id(),
+  identifier: text('identifier').notNull(),
+  value: text('value').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  createdAt: at('created_at'),
+  updatedAt: at('updated_at'),
+}, (t) => [index('verification_identifier_idx').on(t.identifier)]);
+
+export const twoFactor = pgTable('two_factor', {
+  id: id(),
+  secret: text('secret').notNull(),
+  backupCodes: text('backup_codes').notNull(),
+  userId: userId(),
+  verified: boolean('verified').default(true),
+  failedVerificationCount: integer('failed_verification_count').default(0),
+  lockedUntil: moment('locked_until'),
+}, (t) => [index('two_factor_secret_idx').on(t.secret), index('two_factor_user_idx').on(t.userId)]);
+
+export const rateLimit = pgTable('rate_limit', {
+  id: id(),
+  key: text('key').notNull().unique(),
+  count: integer('count').notNull(),
+  lastRequest: bigint('last_request', { mode: 'number' }).notNull(),
+});
+
+/* ---- Données de l'application : protégées en plus par la sécurité par ligne (voir drizzle/). ---- */
+
+export const profile = pgTable('profile', {
+  userId: userId().primaryKey(),
+  firstName: text('first_name').notNull().default(''),
+  lastName: text('last_name').notNull().default(''),
+  phone: text('phone').notNull().default(''),
+  jobTitle: text('job_title').notNull().default(''),
+  city: text('city').notNull().default(''),
+  theme: text('theme').notNull().default('dark'),
+  opaque: boolean('opaque').notNull().default(false),
+  exportFormat: text('export_format').notNull().default('pdf'),
+  notifyInterview: boolean('notify_interview').notNull().default(true),
+  notifyFollowUp: boolean('notify_follow_up').notNull().default(true),
+  notifyTips: boolean('notify_tips').notNull().default(false),
+  notifyNews: boolean('notify_news').notNull().default(false),
+  updatedAt: at('updated_at'),
+});
+
+/* Journal des accords : on ajoute une ligne à chaque changement, on ne réécrit jamais. */
+export const consent = pgTable('consent', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  userId: userId(),
+  kind: text('kind').notNull(),
+  granted: boolean('granted').notNull(),
+  version: text('version').notNull(),
+  createdAt: at('created_at'),
+}, (t) => [index('consent_user_idx').on(t.userId)]);
+
+/* Événements de sécurité, sans contenu personnel. Conservés anonymisés après suppression du compte. */
+export const auditLog = pgTable('audit_log', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
+  event: text('event').notNull(),
+  createdAt: at('created_at'),
+}, (t) => [index('audit_user_idx').on(t.userId, t.createdAt)]);

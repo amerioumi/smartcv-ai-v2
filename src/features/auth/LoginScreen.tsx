@@ -1,36 +1,53 @@
 'use client';
 
+import { reloadTo } from '@/lib/navigate';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { IconSpan } from '@/ui/icons';
 import { PasswordField } from '@/ui/PasswordField';
 import { Ring } from '@/ui/Ring';
 import { AuthShell } from '@/ui/shells';
+import { applyAccountPreferences } from '@/features/account/actions';
+import { authRequest, rememberEmail } from './request';
 import { isEmail } from './validation';
 
-export function LoginScreen() {
-  const router = useRouter();
+export function LoginScreen({ next }: { next: string }) {
   const [error, setError] = useState('');
-  function submit(e: FormEvent<HTMLFormElement>) {
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    if (!isEmail(String(data.get('email')))) return setError('Saisissez une adresse e-mail valide.');
-    if (!data.get('password')) return setError('Saisissez votre mot de passe.');
+    const email = String(data.get('email')).trim();
+    const password = String(data.get('password'));
+    if (!isEmail(email)) return setError('Saisissez une adresse e-mail valide.');
+    if (!password) return setError('Saisissez votre mot de passe.');
     setError('');
-    router.push('/tableau-de-bord');
+    setBusy(true);
+    const reply = await authRequest('/sign-in/email', { email, password, rememberMe: data.get('remember') === 'on' });
+    if (!reply.ok) {
+      if (reply.code === 'EMAIL_NOT_VERIFIED') {
+        rememberEmail(email);
+        return reloadTo('/verification-email');
+      }
+      setBusy(false);
+      return setError(reply.error);
+    }
+    if (reply.data.twoFactorRedirect) return reloadTo(`/double-authentification?suite=${encodeURIComponent(next)}`);
+    await applyAccountPreferences();
+    reloadTo(next);
   }
   return (
     <AuthShell>
       <section className="auth-card glass rise">
         <h1>Ravi de vous revoir</h1>
         <p className="muted">Reprenez votre CV là où vous l’aviez laissé.</p>
-        <form className="form" noValidate onSubmit={submit}>
-          <label className="field">Adresse e-mail<input name="email" type="email" autoComplete="off" defaultValue="camille.durand@example.com" /></label>
-          <PasswordField label="Mot de passe" name="password" placeholder="Saisissez n’importe quoi : rien n’est envoyé" />
-          <div className="row-between"><label className="check-line"><input type="checkbox" defaultChecked />Rester connecté</label><Link className="link" href="/mot-de-passe">Mot de passe oublié ?</Link></div>
+        <form className="form" method="post" noValidate onSubmit={submit}>
+          <label className="field">Adresse e-mail<input name="email" type="email" autoComplete="username" placeholder="vous@example.com" /></label>
+          <PasswordField label="Mot de passe" name="password" placeholder="Votre mot de passe" autoComplete="current-password" />
+          <div className="row-between"><label className="check-line"><input type="checkbox" name="remember" defaultChecked />Rester connecté</label><Link className="link" href="/mot-de-passe">Mot de passe oublié ?</Link></div>
           <p className="error" role="alert">{error}</p>
-          <button className="btn btn-primary" type="submit">Se connecter</button>
+          <button className="btn btn-primary" type="submit" disabled={busy}>Se connecter</button>
         </form>
         <p className="small muted mt">Pas encore de compte ? <Link className="link" href="/inscription">Créer un compte</Link></p>
       </section>

@@ -11,8 +11,10 @@ export default function Page() {
       <ul>
         <li><b>smartcv-theme</b> : mode clair ou sombre, 1 an.</li>
         <li><b>smartcv-opaque</b> : réduction de la transparence, 1 an.</li>
+        <li><b>smartcv.session_token</b> : garde votre connexion, 7 jours après la dernière activité, ou jusqu’à la fermeture du navigateur si « Rester connecté » est décoché.</li>
+        <li><b>smartcv.two_factor</b> : quelques minutes, pendant la double authentification.</li>
       </ul>
-      <p>La connexion au compte ajoutera un cookie de session. Toute mesure d’audience serait soumise à votre accord préalable.</p>
+      <p>Toute mesure d’audience serait soumise à votre accord préalable.</p>
     </LegalScreen>
   );
 }

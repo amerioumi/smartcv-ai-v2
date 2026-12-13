@@ -6,32 +6,43 @@ import { useState, type CSSProperties, type FormEvent } from 'react';
 import { steps } from '@/features/demo/data';
 import { PasswordField } from '@/ui/PasswordField';
 import { AuthShell } from '@/ui/shells';
+import { authRequest, rememberEmail } from './request';
 import { isEmail, passwordStrength, STRENGTH } from './validation';
 
 export function SignupScreen() {
   const router = useRouter();
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const level = passwordStrength(password);
-  function submit(e: FormEvent<HTMLFormElement>) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    if (!String(data.get('nom')).trim()) return setError('Indiquez votre nom.');
-    if (!isEmail(String(data.get('email')))) return setError('Saisissez une adresse e-mail valide.');
+    const name = String(data.get('nom')).trim();
+    const email = String(data.get('email')).trim();
+    if (!name) return setError('Indiquez votre nom.');
+    if (!isEmail(email)) return setError('Saisissez une adresse e-mail valide.');
     if (password.length < 8) return setError('Le mot de passe doit contenir au moins 8 caractères.');
     if (!data.get('cgu')) return setError('Acceptez les conditions pour continuer.');
     setError('');
-    router.push('/tableau-de-bord');
+    setBusy(true);
+    const reply = await authRequest('/sign-up/email', { name, email, password, acceptTerms: true });
+    if (!reply.ok) {
+      setBusy(false);
+      return setError(reply.error);
+    }
+    rememberEmail(email);
+    router.push('/verification-email');
   }
   return (
     <AuthShell>
       <section className="auth-card glass rise">
         <h1>Créez votre compte</h1>
         <p className="muted">Gratuit pour commencer, sans carte bancaire.</p>
-        <form className="form" noValidate onSubmit={submit}>
-          <label className="field">Prénom et nom<input name="nom" autoComplete="off" placeholder="Camille Durand" /></label>
-          <label className="field">Adresse e-mail<input name="email" type="email" autoComplete="off" placeholder="vous@example.com" /></label>
-          <PasswordField label="Mot de passe" name="password" placeholder="8 caractères minimum" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <form className="form" method="post" noValidate onSubmit={submit}>
+          <label className="field">Prénom et nom<input name="nom" autoComplete="name" placeholder="Camille Durand" /></label>
+          <label className="field">Adresse e-mail<input name="email" type="email" autoComplete="email" placeholder="vous@example.com" /></label>
+          <PasswordField label="Mot de passe" name="password" placeholder="8 caractères minimum" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           <div className="strength" aria-hidden="true">
             {[0, 1, 2, 3].map((i) => (<i key={i} style={i < level ? { background: level < 3 ? 'var(--warn)' : 'var(--good)' } : undefined} />))}
           </div>
@@ -42,7 +53,7 @@ export function SignupScreen() {
             <span>J’accepte les <Link href="/conditions-utilisation" target="_blank">conditions d’utilisation</Link> et la <Link href="/confidentialite" target="_blank">politique de confidentialité</Link>.</span>
           </label>
           <p className="error" role="alert">{error}</p>
-          <button className="btn btn-primary" type="submit">Créer mon compte</button>
+          <button className="btn btn-primary" type="submit" disabled={busy}>Créer mon compte</button>
         </form>
         <p className="small muted mt">Déjà inscrit ? <Link className="link" href="/connexion">Se connecter</Link></p>
       </section>

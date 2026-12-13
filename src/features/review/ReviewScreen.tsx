@@ -15,7 +15,7 @@ const GROUPS: [string, [string, string][]][] = [
   ]],
   ['Écrans ajoutés', [
     ['/verification-email', 'Vérification e-mail'], ['/double-authentification', 'Double authentification'], ['/mentions-legales', 'Mentions légales'],
-    ['/conditions-utilisation', 'Conditions d’utilisation'], ['/confidentialite', 'Confidentialité'], ['/cookies', 'Cookies'],
+    ['/conditions-utilisation', 'Conditions d’utilisation'], ['/confidentialite', 'Confidentialité'], ['/cookies', 'Cookies'], ['/dev/boite-mail', 'Boîte e-mail de développement'],
   ]],
   ['Pages d’erreur et de service', [
     ['/adresse-inexistante', 'Page introuvable (404)'], ['/acces-refuse', 'Accès refusé (403)'], ['/hors-ligne', 'Hors ligne'], ['/maintenance', 'Maintenance'],

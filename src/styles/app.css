@@ -23,3 +23,8 @@
 .consent{list-style:none;display:flex;flex-direction:column;gap:6px}
 .consent li{display:flex;align-items:center;gap:10px;font-size:14px}
 .review-links{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Double authentification */
+.qr{align-self:center;border-radius:14px;background:#fff;padding:6px}
+.secret{font-family:ui-monospace,Consolas,monospace;word-break:break-all;text-align:center}
+.codes{list-style:none;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-family:ui-monospace,Consolas,monospace;text-align:center}
