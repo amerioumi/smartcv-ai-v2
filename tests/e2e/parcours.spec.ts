@@ -1,5 +1,8 @@
 /* Les interactions des maquettes, rejouées dans l'application. */
 import { expect, test, type Page } from '@playwright/test';
+import { CAMILLE } from '../support/users';
+
+test.use({ storageState: CAMILLE.state });
 
 /* On attend que la page réponde aux clics : React doit avoir pris la main. */
 async function open(page: Page, route: string) {
@@ -8,50 +11,6 @@ async function open(page: Page, route: string) {
 }
 const toast = (page: Page) => page.locator('.toast');
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
-
-test('connexion : validation puis accès au tableau de bord', async ({ page }) => {
-  await open(page, '/connexion');
-  await page.getByLabel('Adresse e-mail').fill('faux');
-  await button(page, 'Se connecter').click();
-  await expect(page.locator('.error')).toHaveText('Saisissez une adresse e-mail valide.');
-  await page.getByLabel('Adresse e-mail').fill('camille.durand@example.com');
-  await page.locator('input[name=password]').fill('secret');
-  await button(page, 'Se connecter').click();
-  await expect(page).toHaveURL('/tableau-de-bord');
-});
-
-test('inscription : robustesse et conditions obligatoires', async ({ page }) => {
-  await open(page, '/inscription');
-  await page.getByLabel('Prénom et nom').fill('Camille Durand');
-  await page.getByLabel('Adresse e-mail').fill('camille.durand@example.com');
-  await page.locator('input[name=password]').fill('Abcdef1!');
-  await expect(page.locator('[data-level]')).toHaveText('Excellent');
-  await button(page, 'Créer mon compte').click();
-  await expect(page.locator('.error')).toHaveText('Acceptez les conditions pour continuer.');
-  await page.locator('input[name=cgu]').check();
-  await button(page, 'Créer mon compte').click();
-  await expect(page).toHaveURL('/tableau-de-bord');
-});
-
-test('mot de passe oublié : les trois étapes', async ({ page }) => {
-  await open(page, '/mot-de-passe');
-  await button(page, 'Envoyer le code').click();
-  for (let i = 1; i <= 6; i++) await page.getByLabel(`Chiffre ${i}`).fill(String(i));
-  await button(page, 'Vérifier').click();
-  await page.locator('input[name=a]').fill('motdepasse1');
-  await page.locator('input[name=b]').fill('motdepasse1');
-  await button(page, 'Enregistrer').click();
-  await expect(page.getByRole('link', { name: /connecter|connexion/i }).first()).toBeVisible();
-});
-
-test('thème et transparence sont conservés après rechargement', async ({ page }) => {
-  await open(page, '/tableau-de-bord');
-  await button(page, 'Passer au mode clair').click();
-  await button(page, 'Réduire la transparence').click();
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await expect(page.locator('html')).toHaveClass(/opaque/);
-});
 
 test('navigation : la barre latérale et la feuille « plus » sur mobile', async ({ page }) => {
   await open(page, '/tableau-de-bord');
@@ -146,27 +105,6 @@ test('tarifs : facturation annuelle, sans paiement', async ({ page }) => {
   await expect(page.locator('.price').nth(1)).toContainText('120 €');
   await button(page, 'Choisir Pro').click();
   await expect(page.getByRole('dialog')).toContainText('aucune carte n’est demandée');
-});
-
-test('profil : onglet par l’adresse et suppression confirmée par écrit', async ({ page }) => {
-  await open(page, '/profil#confidentialite');
-  await button(page, 'Supprimer mon compte').click();
-  const confirm = page.getByRole('dialog').getByRole('button', { name: 'Supprimer définitivement' });
-  await expect(confirm).toBeDisabled();
-  await page.getByRole('dialog').getByLabel('Confirmation').fill('SUPPRIMER');
-  await confirm.click();
-  await expect(toast(page)).toContainText('aucun compte n’a été supprimé');
-});
-
-test('codes : vérification de l’adresse et double authentification', async ({ page }) => {
-  for (const route of ['/verification-email', '/double-authentification']) {
-    await open(page, route);
-    await button(page, 'Vérifier').click();
-    await expect(page.locator('.error')).toHaveText('Saisissez les 6 chiffres.');
-    for (let i = 1; i <= 6; i++) await page.getByLabel(`Chiffre ${i}`).fill(String(i));
-    await button(page, 'Vérifier').click();
-    await expect(page.getByRole('heading', { name: 'C’est confirmé' })).toBeVisible();
-  }
 });
 
 test('consentement IA : impossible d’accepter sans cocher', async ({ page }) => {

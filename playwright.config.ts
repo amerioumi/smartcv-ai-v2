@@ -1,10 +1,15 @@
 import { defineConfig } from '@playwright/test';
+import { MAIL_DIR } from './tests/support/outbox';
+
+try { process.loadEnvFile(); } catch { /* variables déjà fournies par l'environnement */ }
 
 const PORT = 3100;
 const againstMockups = process.env.VISUAL_SOURCE === 'mockups';
 
 export default defineConfig({
   testDir: './tests',
+  /* Crée le compte d'exemple « Camille Durand », dont la session sert aux pages privées. */
+  globalSetup: './tests/support/setup.ts',
   snapshotPathTemplate: 'tests/visual/__references__/{arg}{ext}',
   /* Un seul navigateur à la fois : la machine de développement manque de mémoire en parallèle. */
   fullyParallel: false,
@@ -20,5 +25,10 @@ export default defineConfig({
   ],
   webServer: againstMockups
     ? undefined
-    : { command: `npm run start -- -p ${PORT}`, url: `http://localhost:${PORT}`, reuseExistingServer: false, timeout: 60_000 },
+    : {
+        command: `npm run start -- -p ${PORT}`,
+        url: `http://localhost:${PORT}`, reuseExistingServer: false, timeout: 60_000,
+        /* Toujours la base de test, des e-mails locaux, et pas de limitation : elle est testée à part. */
+        env: { APP_URL: `http://localhost:${PORT}`, DATABASE_URL: process.env.TEST_DATABASE_URL!, EMAIL_TRANSPORT: 'outbox', MAIL_DIR, AUTH_RATE_LIMIT: 'off' },
+      },
 });
