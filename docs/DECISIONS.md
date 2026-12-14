@@ -127,3 +127,11 @@ Un test échoue si une table nouvelle n'a ni isolement par ligne ni place dans c
 ## Correctif de l'éditeur (phase 3)
 
 L'ajout et le retrait de formations, les limites de saisie des champs et la nouvelle expérience vide avaient été annoncés mais n'étaient pas dans le code. Ils y sont, avec un parcours de test.
+
+## Fidélité de l'export Word (consolidation de la phase 3)
+
+- Le fichier reprend les marges, tailles et couleurs de la feuille pour chacun des six modèles (1 px = 0,75 point). Cela remplace la colonne unique de la phase 3.
+- « Latéral » et « Bandeau » utilisent un tableau pour leurs aplats ; les quatre autres restent en paragraphes. Pour un logiciel de recrutement, « Colonne » est le plus sûr.
+- Police : Calibri (Georgia pour « Classique »), la police de l'application n'étant pas installée chez le destinataire. Les retours à la ligne peuvent donc différer du PDF.
+- « Latéral » sur plusieurs pages : l'aplat de la colonne ne descend, après la première page, que jusqu'à la fin du texte.
+- Vérifié par la structure du fichier et un rendu avec `docx-preview` (outil de test). **Non vérifié dans Microsoft Word ni LibreOffice**, absents de ce poste.

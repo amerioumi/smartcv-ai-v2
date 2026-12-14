@@ -168,8 +168,8 @@ test('chaque modèle place la photo à sa façon, sans recouvrir le texte', asyn
     const meta = await sharp(await zip.file(media[0]!)!.async('nodebuffer')).metadata();
     expect([meta.format, meta.hasAlpha, meta.width! / meta.height!], `Word ${model}`).toEqual(['png', true, shapes[model]!.ratio]);
     const xml = await zip.file('word/document.xml')!.async('string');
-    /* Ancrée en marge, sauf « classique » où elle précède le nom. */
-    expect(xml.includes('<wp:anchor'), `Word ${model}`).toBe(model !== 'Classique');
+    /* Habillée par le texte, sauf quand elle a sa place à elle (au-dessus du nom ou dans un aplat de couleur). */
+    expect(xml.includes('<wp:anchor'), `Word ${model}`).toBe(['Colonne', 'Filet', 'Compact'].includes(model));
   }
 });
 

@@ -12,7 +12,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   let photo;
   if (doc.photo?.shown) {
     const image = await getPhotoImage((await getSession())!.user.id, doc.id);
-    photo = { ...(await shaped(image, PHOTO_SHAPES[doc.model])), model: doc.model };
+    photo = await shaped(image, PHOTO_SHAPES[doc.model]);
   }
-  return attachment(await cvToDocx(doc.content, doc.accent, doc.name, photo), doc.name, 'docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  return attachment(await cvToDocx(doc.content, doc.model, doc.accent, doc.name, photo), doc.name, 'docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 }
