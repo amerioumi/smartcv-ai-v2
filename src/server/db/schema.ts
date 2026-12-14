@@ -163,3 +163,55 @@ export const analysis = pgTable('analysis', {
   match: integer('match'),
   createdAt: at('created_at'),
 }, (t) => [index('analysis_user_idx').on(t.userId, t.createdAt)]);
+
+/* ---- Intelligence artificielle : consommation, plafond global, lettres et entretiens. ---- */
+
+/* Une ligne par demande. Les montants sont en millionièmes de dollar. `result` évite de payer deux fois
+   la même demande. */
+export const aiUsage = pgTable('ai_usage', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  userId: userId(),
+  task: text('task').notNull(),
+  provider: text('provider').notNull(),
+  model: text('model').notNull(),
+  inputTokens: integer('input_tokens').notNull().default(0),
+  outputTokens: integer('output_tokens').notNull().default(0),
+  costMicro: bigint('cost_micro', { mode: 'number' }).notNull().default(0),
+  status: text('status').notNull(),
+  inputHash: text('input_hash').notNull(),
+  result: jsonb('result'),
+  createdAt: at('created_at'),
+}, (t) => [index('ai_usage_user_idx').on(t.userId, t.createdAt)]);
+
+/* Dépense du mois, tous comptes confondus : aucune donnée personnelle. */
+export const aiBudget = pgTable('ai_budget', {
+  period: text('period').primaryKey(),
+  costMicro: bigint('cost_micro', { mode: 'number' }).notNull().default(0),
+});
+
+export const letter = pgTable('letter', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: userId(),
+  cvId: uuid('cv_id').references(() => cv.id, { onDelete: 'set null' }),
+  company: text('company').notNull(),
+  role: text('role').notNull(),
+  tone: text('tone').notNull(),
+  length: text('length').notNull(),
+  body: text('body').notNull(),
+  createdAt: at('created_at'),
+  updatedAt: at('updated_at'),
+}, (t) => [index('letter_user_idx').on(t.userId, t.updatedAt)]);
+
+export const interview = pgTable('interview', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: userId(),
+  role: text('role').notNull(),
+  company: text('company').notNull().default(''),
+  kind: text('kind').notNull(),
+  offer: text('offer').notNull().default(''),
+  /* Questions, réponses et retours. */
+  turns: jsonb('turns').notNull(),
+  report: jsonb('report'),
+  createdAt: at('created_at'),
+  updatedAt: at('updated_at'),
+}, (t) => [index('interview_user_idx').on(t.userId, t.createdAt)]);

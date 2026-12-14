@@ -17,14 +17,27 @@ export const envSchema = z
     EMAIL_FROM: z.string().default('SmartCV AI <ne-pas-repondre@localhost>'),
     /* La limitation des essais ne se coupe que pour les tests, sur la machine locale. */
     AUTH_RATE_LIMIT: z.enum(['on', 'off']).default('on'),
-    /* Seul le simulateur existe tant que la phase 5 n'est pas ouverte. */
     /* Navigateur qui produit les PDF : « msedge » en local ; vide pour le Chromium de Playwright en production. */
     PDF_BROWSER_CHANNEL: z.string().default('msedge'),
     PDF_BASE_URL: z.url().optional(),
-    AI_PROVIDER: z.enum(['mock']).default('mock'),
+    /* « mock » : le simulateur, sans frais. « claude » ne sert que si la clé est fournie ET les appels
+       payants explicitement autorisés ; sinon le simulateur reste en place. */
+    AI_PROVIDER: z.enum(['mock', 'claude']).default('mock'),
+    ANTHROPIC_API_KEY: z.string().optional(),
+    AI_ALLOW_PAID_CALLS: z.enum(['true', 'false']).default('false'),
+    AI_MODEL: z.enum(['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']).default('claude-opus-5-5'),
+    /* Pour les tests seulement : un faux service sur cette machine. */
+    AI_BASE_URL: z.url().optional(),
+    /* Limites, en dollars et en nombre de demandes. */
+    AI_USER_DAILY_CALLS: z.coerce.number().int().nonnegative().default(40),
+    AI_USER_DAILY_USD: z.coerce.number().nonnegative().default(0.5),
+    AI_USER_MONTHLY_USD: z.coerce.number().nonnegative().default(5),
+    AI_GLOBAL_MONTHLY_USD: z.coerce.number().nonnegative().default(20),
   })
   .superRefine((env, ctx) => {
     const refuse = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
+    /* La clé ne doit pouvoir partir que chez le fournisseur, ou vers un faux service local. */
+    if (env.AI_BASE_URL && !isLocalUrl(env.AI_BASE_URL)) refuse('AI_BASE_URL', 'réservé aux tests locaux');
     if (env.EMAIL_TRANSPORT === 'smtp' && !env.SMTP_URL) refuse('SMTP_URL', 'requis avec EMAIL_TRANSPORT=smtp');
     if (!isLocalUrl(env.APP_URL)) {
       if (env.EMAIL_TRANSPORT !== 'smtp') refuse('EMAIL_TRANSPORT', 'la boîte locale est réservée au développement');

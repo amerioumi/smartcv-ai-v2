@@ -1,0 +1,53 @@
+/* Garde-fous de l'IA : rien d'inventé, et pas de donnée d'identité envoyée. */
+import { describe, expect, it } from 'vitest';
+import { demoCv } from '../../src/features/demo/data';
+import { inventions, onlyKnownSkills } from '../../src/server/ai/guard';
+import { factsOf, profileOf, scrubber } from '../../src/server/ai/redact';
+import { TASKS } from '../../src/server/ai/tasks';
+
+const profile = profileOf(demoCv);
+const source = factsOf(profile);
+
+describe('rien d’inventé', () => {
+  it('accepte une reformulation fidèle', () => {
+    expect(inventions('Refonte du parcours d’inscription de l’application mobile.', source)).toEqual([]);
+  });
+  it.each([
+    ['un chiffre', 'Refonte du parcours d’inscription, avec 30 % d’abandons en moins', '30'],
+    ['un outil', 'Refonte du parcours d’inscription sur Kubernetes', 'Kubernetes'],
+    ['un employeur', 'Refonte du parcours d’inscription pour Lumina', 'Lumina'],
+    ['un diplôme', 'Refonte menée après un doctorat en design', 'doctorat'],
+    ['un rang', 'Refonte menée en tant que responsable du parcours', 'responsable'],
+  ])('relève %s absent du CV', (_, text, expected) => {
+    expect(inventions(text, source).join(' ').toLowerCase()).toContain(expected.toLowerCase());
+  });
+  it('n’accepte aucune compétence ajoutée', () => {
+    expect(onlyKnownSkills('Figma, Prototypage', demoCv.skills)).toBe(true);
+    expect(onlyKnownSkills('Figma, Webflow', demoCv.skills)).toBe(false);
+  });
+  it('écarte les propositions inventées et garde le texte d’origine du CV', () => {
+    const out = TASKS.improve.finish({ suggestions: [
+      { target: 'bullet', experience: 0, line: 0, after: 'Refonte complète du parcours d’inscription de l’application mobile', reason: 'Plus précis.' },
+      { target: 'bullet', experience: 0, line: 1, after: 'Design system adopté par 40 développeurs', reason: 'Chiffré.' },
+      { target: 'bullet', experience: 9, line: 0, after: 'Hors du CV', reason: '' },
+      { target: 'skills', experience: null, line: null, after: 'Figma, Python', reason: '' },
+    ] }, { profile });
+    expect(out.suggestions.map((s) => [s.id, s.before])).toEqual([['bullet:0:0', profile.experiences[0]!.bullets[0]]]);
+    expect(out.rejected).toBe(2);
+  });
+  it('retire d’une lettre les phrases qui affirment plus que le CV', () => {
+    const input = { profile, company: 'Studio Lumen', role: 'Product Designer', why: '', tone: 'sobre' as const, length: 'courte' as const, offer: '' };
+    const out = TASKS.letter.finish({ paragraphs: ['Votre offre de Product Designer chez Studio Lumen m’intéresse. J’ai dix ans d’expérience sur Webflow et Kubernetes.'] }, input);
+    expect(out).toEqual({ body: 'Votre offre de Product Designer chez Studio Lumen m’intéresse.', removed: 1 });
+  });
+});
+
+describe('données transmises', () => {
+  it('ne contient ni nom, ni adresse, ni téléphone, ni ville, ni établissement', () => {
+    const sent = JSON.stringify(profileOf({ ...demoCv, summary: `${demoCv.name} — joignable au 06 12 34 56 78, ${demoCv.email}, linkedin.com/in/camille. ${demoCv.summary}` }));
+    for (const secret of ['Camille', 'Durand', demoCv.email, '06 12', 'linkedin', demoCv.city, demoCv.education[0]!.school]) expect(sent).not.toContain(secret);
+  });
+  it('ne masque pas les dates', () => {
+    expect(scrubber('Ana Li')('De 2019 - 2023, 12 000 dossiers')).toBe('De 2019 - 2023, 12 000 dossiers');
+  });
+});
