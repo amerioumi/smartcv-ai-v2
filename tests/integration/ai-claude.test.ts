@@ -108,12 +108,15 @@ describe('fournisseur Claude', () => {
     ['surcharge', (res: ServerResponse) => json(res, 529, { type: 'error', error: { type: 'overloaded_error', message: 'x' } }), 'UNAVAILABLE'],
     ['trop de demandes', (res: ServerResponse) => json(res, 429, { type: 'error', error: { type: 'rate_limit_error', message: 'x' } }), 'BUSY'],
     ['clé refusée', (res: ServerResponse) => json(res, 401, { type: 'error', error: { type: 'authentication_error', message: 'x' } }), 'CONFIG'],
-  ])('traduit une panne (%s) sans rien compter', async (_, reply, expected) => {
+    ['panne interne', (res: ServerResponse) => json(res, 500, { type: 'error', error: { type: 'api_error', message: 'x' } }), 'UNAVAILABLE'],
+  ])('traduit une panne (%s) sans rien compter', async (name, reply, expected) => {
     const id = await user();
     answer = reply;
     await expect(ask(id)).rejects.toEqual(code(expected));
     expect((await service.spent(id)).month).toBe(0);
     expect(await globalSpend()).toBe(0);
+    /* Une seule reprise, et seulement quand la demande n'a sûrement pas été traitée. */
+    expect(seen).toHaveLength(name === 'surcharge' || name === 'trop de demandes' ? 2 : 1);
   }, 20_000);
 
   it('compte ce qui a été consommé par un refus ou une réponse inexploitable', async () => {

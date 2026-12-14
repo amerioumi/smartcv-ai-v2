@@ -23,14 +23,12 @@ const simulator: Provider = {
 
 function claude(apiKey: string, model: string, baseURL: string): Provider {
   /* Clé et adresse explicites : aucun identifiant ne vient de l'environnement de la machine. */
-  const client = new Anthropic({ apiKey, authToken: null, baseURL, maxRetries: 2, timeout: 60_000 });
+  const client = new Anthropic({ apiKey, authToken: null, baseURL, maxRetries: 0, timeout: 90_000 });
   return {
     id: 'claude',
     model,
     async call({ system, content, schema, maxTokens, effort }) {
-      let response;
-      try {
-        response = await client.beta.messages.create({
+      const send = () => client.beta.messages.create({
           model,
           max_tokens: maxTokens,
           system,
@@ -38,6 +36,15 @@ function claude(apiKey: string, model: string, baseURL: string): Provider {
           output_config: { effort, format: betaZodOutputFormat(schema) },
           /* Si le modèle refuse, le service réessaie avec un modèle de repli, facturé à son propre tarif. */
           ...(model === 'claude-haiku-5-5' ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }),
+        });
+      let response;
+      try {
+        /* Aucune reprise automatique après un délai dépassé ou une coupure : la demande a pu être traitée,
+           et serait facturée deux fois. Seul un refus d'entrée (trop de demandes, surcharge) est retenté. */
+        response = await send().catch(async (error: unknown) => {
+          if (!(error instanceof Anthropic.APIError && (error.status === 429 || error.status === 529))) throw error;
+          await new Promise((done) => setTimeout(done, 1500));
+          return send();
         });
       } catch (error) {
         if (error instanceof Anthropic.APIConnectionTimeoutError) throw new AiError('TIMEOUT');

@@ -162,3 +162,13 @@ L'ajout et le retrait de formations, les limites de saisie des champs et la nouv
 - **PDF numérisés** : reconnaissance par `tesseract.js` (Apache 2.0) dans le processus isolé, données françaises installées avec l'application, aucun appel réseau, 3 pages et 90 secondes au plus. L'analyse ATS les signale toujours comme illisibles par un logiciel.
 - **Photo à l'import** : proposée, jamais cochée d'avance ; recadrable ensuite. Celle d'un document numérisé n'est pas extraite.
 - **Références visuelles ATS** : `tests/approved/`, versionnées, mêmes seuils ; `npm run visual:approve` les refait après un changement accepté.
+
+## Phase 5 — assistant d'IA
+
+- Simulateur par défaut ; un appel payant exige à la fois `AI_PROVIDER=claude`, une clé et `AI_ALLOW_PAID_CALLS=true`.
+- `ai_budget` n'a pas d'isolement par ligne : elle ne contient que le total dépensé par mois, sans donnée personnelle.
+- Adaptation, lettres et entretiens ne sont plus comparés aux maquettes, qui montraient des résultats simulés
+  préremplis. Leurs références visuelles seront créées après validation de ces trois écrans.
+- Créateur : une carte « Assistant » est ajoutée au-dessus des conseils. Tableau de bord : le nombre de lettres
+  est réel. Les maquettes restent intactes ; ces deux changements sont appliqués en mémoire à la comparaison.
+- Détail : [IA.md](IA.md).
