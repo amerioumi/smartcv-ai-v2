@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { analyse, matchScore } from '@/features/adaptation/analyse';
+import { applySuggestion } from '@/features/ai/apply';
 import { isCode, isEmail, passwordStrength } from '@/features/auth/validation';
 import { score } from '@/features/cv/score';
 import { demoCv } from '@/features/demo/data';
 import { feedback, formatTime } from '@/features/interview/coach';
-import { countWords, writeLetter } from '@/features/letters/write';
+import { composeLetter, countWords } from '@/features/letters/compose';
 import { countReached, DEMO_JOBS } from '@/features/pipeline/jobs';
 
 describe('saisies', () => {
@@ -21,11 +21,7 @@ describe('saisies', () => {
   });
 });
 
-describe('analyses simulées', () => {
-  it('une offre sans terme reconnu garde un score de base', () => {
-    expect(analyse('Poste à pourvoir').base).toBe(40);
-    expect(matchScore(90, [0, 1, 2])).toBe(96);
-  });
+describe('règles simples', () => {
   it('le score du CV monte avec les compétences', () => {
     expect(score({ ...demoCv, skills: '' }).total).toBeLessThan(score(demoCv).total);
   });
@@ -35,13 +31,26 @@ describe('analyses simulées', () => {
   });
 });
 
+describe('propositions acceptées', () => {
+  const bullet = { id: 'bullet:0:1', target: 'bullet' as const, experience: 0, line: 1, before: demoCv.experiences[0]!.bullets.split('\n')[1]!, after: '', reason: '' };
+  it('remplace la seule ligne visée', () => {
+    const next = applySuggestion(demoCv, bullet, 'Nouvelle ligne')!;
+    expect(next.experiences[0]!.bullets.split('\n')).toEqual([demoCv.experiences[0]!.bullets.split('\n')[0], 'Nouvelle ligne']);
+    expect(next.experiences[1]).toBe(demoCv.experiences[1]);
+  });
+  it('n’écrase pas un texte modifié depuis la proposition', () => {
+    expect(applySuggestion(demoCv, { ...bullet, before: 'autre texte' }, 'Nouvelle ligne')).toBeNull();
+    expect(applySuggestion(demoCv, bullet, '  ')).toBeNull();
+  });
+});
+
 describe('lettres et candidatures', () => {
-  it('écrit une lettre plus longue en version complète', () => {
-    const values = { company: 'Acme', role: 'Designer', who: '', why: 'votre produit.' };
-    const short = writeLetter(values, 'sobre', 'courte');
-    expect(short).toContain('Madame, Monsieur,');
-    expect(short).toContain('c’est votre produit.');
-    expect(countWords(writeLetter(values, 'sobre', 'complete'))).toBeGreaterThan(countWords(short));
+  it('ajoute à la lettre l’en-tête, l’appel et la signature', () => {
+    const text = composeLetter(demoCv, { company: 'Acme', role: 'Designer', who: '' }, 'sobre', 'Corps de la lettre.');
+    expect(text).toContain(`${demoCv.name}\n${demoCv.email}`);
+    expect(text).toContain('Madame, Monsieur,\n\nCorps de la lettre.');
+    expect(text.endsWith(demoCv.name)).toBe(true);
+    expect(countWords('  deux mots ')).toBe(2);
   });
   it('compte l’entonnoir en cumulé', () => {
     expect([1, 2, 3, 4].map((lane) => countReached(DEMO_JOBS, lane))).toEqual([12, 7, 4, 1]);

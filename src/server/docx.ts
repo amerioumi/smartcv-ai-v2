@@ -207,3 +207,15 @@ export function cvToDocx(cv: Cv, model: Model, accentColor: string, title: strin
   });
   return Packer.toBuffer(document);
 }
+
+/* Lettre : des paragraphes simples, aux mêmes marges et au même interligne que le PDF. */
+export function letterToDocx(body: string, title: string): Promise<Buffer> {
+  return Packer.toBuffer(new Document({
+    title, creator: 'SmartCV AI',
+    styles: { default: { document: { run: { font: 'Calibri', size: 22, color: TEXT, language: { value: 'fr-FR' } }, paragraph: { spacing: { after: 0, line: 276, lineRule: LineRuleType.AUTO } } } } },
+    sections: [{
+      properties: { page: { size: { width: PAGE.width, height: PAGE.height }, margin: { top: 1134, bottom: 1134, left: 1247, right: 1247 } } },
+      children: body.replace(/\r/g, '').split('\n').map((line) => new Paragraph({ children: [new TextRun(line)] })),
+    }],
+  }));
+}

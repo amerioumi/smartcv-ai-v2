@@ -67,7 +67,7 @@ describe('fournisseur Claude', () => {
     expect(headers.authorization).toBe('Bearer cle-de-test-inutilisable');
     expect(headers['anthropic-beta']).toContain('server-side-fallback-2026-07-01');
     expect(body).toMatchObject({ model: 'claude-opus-5-5', fallbacks: 'default', output_config: { effort: 'low', format: { type: 'json_schema' } } });
-    const sent = body.messages[0].content as string;
+    const sent = body.messages[0]!.content;
     for (const secret of ['Camille', 'Durand', demoCv.email, demoCv.phone]) expect(sent).not.toContain(secret);
     /* L'annonce ne peut pas refermer la balise des données. */
     expect(sent.match(/<\/donnees>/g)).toHaveLength(1);

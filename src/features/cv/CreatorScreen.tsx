@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { CvAssistant } from '@/features/ai/CvAssistant';
 import { EmptyState } from '@/features/states/EmptyState';
 import { useApp } from '@/ui/AppProvider';
 import { Icon, IconSpan } from '@/ui/icons';
@@ -30,9 +31,9 @@ const STATUS: Record<SaveState, string> = {
 
 type Choice = { model: Model; accent: string };
 /* `choice` : modèle demandé depuis la bibliothèque. `fresh` : « Nouveau CV ». */
-type Props = { doc: CvDoc | null; choice?: Choice; fresh: boolean; exportFormat: string };
+type Props = { doc: CvDoc | null; choice?: Choice; fresh: boolean; exportFormat: string; simulated: boolean };
 
-export function CreatorScreen({ doc, choice, fresh, exportFormat }: Props) {
+export function CreatorScreen({ doc, choice, fresh, exportFormat, simulated }: Props) {
   const router = useRouter();
   const { toast } = useApp();
   const started = useRef(false);
@@ -62,10 +63,10 @@ export function CreatorScreen({ doc, choice, fresh, exportFormat }: Props) {
       </AppShell>
     );
   }
-  return <CvEditor key={doc.id} doc={doc} choice={choice} exportFormat={exportFormat} onCreate={create} />;
+  return <CvEditor key={doc.id} doc={doc} choice={choice} exportFormat={exportFormat} simulated={simulated} onCreate={create} />;
 }
 
-function CvEditor({ doc, choice, exportFormat, onCreate }: { doc: CvDoc; choice?: Choice; exportFormat: string; onCreate: (from: Choice) => void }) {
+function CvEditor({ doc, choice, exportFormat, simulated, onCreate }: { doc: CvDoc; choice?: Choice; exportFormat: string; simulated: boolean; onCreate: (from: Choice) => void }) {
   const router = useRouter();
   const { toast } = useApp();
   const { value, change, state, message, flush, adopt, resolve, recovered, recover } = useAutosave(doc);
@@ -164,6 +165,7 @@ function CvEditor({ doc, choice, exportFormat, onCreate }: { doc: CvDoc; choice?
               </div>
             </div>
           </section>
+          <CvAssistant cvId={doc.id} cv={cv} simulated={simulated} flush={flush} onChange={(content) => change({ ...value, content })} />
           <section className="glass rise" style={{ '--d': '.2s' } as CSSProperties}>
             <div className="card-head"><h3>Conseils</h3><span className="muted small">par règles</span></div>
             <div className="sugg">

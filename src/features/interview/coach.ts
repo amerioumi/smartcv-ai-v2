@@ -1,4 +1,4 @@
-/* Retour de démonstration fondé sur quelques règles. L'IA le complétera en phase 5. */
+/* Questions de réserve et retour par règles : ce que répond le simulateur quand aucun modèle n’est appelé. */
 export type Kind = 'rh' | 'metier';
 export type Feedback = [ok: boolean, label: string, text: string];
 
@@ -6,8 +6,6 @@ export const BANK: Record<Kind, string[]> = {
   rh: ['Présentez-vous en deux minutes.', 'Pourquoi souhaitez-vous rejoindre Studio Lumen ?', 'Parlez-moi d’un désaccord avec un collègue et de sa résolution.', 'Quel est votre principal axe de progrès ?'],
   metier: ['Racontez une refonte dont vous êtes fier.', 'Comment préparez-vous un test utilisateur ?', 'Comment faites-vous vivre un design system ?', 'Comment intégrez-vous l’accessibilité à vos projets ?'],
 };
-
-export const MIN_ANSWER = 20;
 
 export function feedback(text: string): Feedback[] {
   const words = text.trim().split(/\s+/).length;

@@ -99,3 +99,11 @@ button.chip{cursor:pointer;border:0;font:inherit;font-size:12.5px}
 .a-crit .wide-labels .hbar{grid-template-columns:92px 1fr 26px}
 /* Mes documents : quatre boutons ne tiennent pas sur une ligne sans se toucher. */
 .doc .wrapline:last-child{display:grid;grid-template-columns:1fr 1fr}
+.compare-cvs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.compare-cvs figure{margin:0;min-width:0}
+.compare-cvs figcaption{margin-bottom:8px}
+@media(max-width:700px){.compare-cvs{grid-template-columns:1fr}}
+.sheet[data-placeholder]:empty::before{content:attr(data-placeholder);color:#5b6575}
+/* Lettre imprimée : les marges sont celles de la page, le texte se répartit sur autant de pages qu'il faut. */
+@page letter{size:A4;margin:20mm 22mm}
+.print-letter{page:letter;white-space:pre-wrap;font-size:14px;line-height:1.65;color:#1c2430;overflow-wrap:anywhere}
