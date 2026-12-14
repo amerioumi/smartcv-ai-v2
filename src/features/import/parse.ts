@@ -5,7 +5,7 @@ import { emptyExperience, type Cv, type Education, type Experience } from '@/fea
 import { LIMITS } from '@/features/cv/validation';
 import type { Line } from './types';
 
-export type SectionId = 'header' | 'summary' | 'experiences' | 'education' | 'skills' | 'other';
+export type SectionId = 'header' | 'summary' | 'experiences' | 'education' | 'skills' | 'languages' | 'certifications' | 'other';
 export type Parsed = {
   cv: Cv;
   /* Rubriques dont le titre a été reconnu. */
@@ -18,9 +18,11 @@ const HEADINGS: Record<Exclude<SectionId, 'header' | 'other'> | 'contact' | 'oth
   summary: 'profil|profil professionnel|resume|a propos|a propos de moi|presentation|objectif|objectif professionnel|summary|profile|about|about me|professional summary',
   experiences: 'experience|experiences|experience professionnelle|experiences professionnelles|parcours professionnel|parcours|work experience|professional experience|employment|employment history|emplois',
   education: 'formation|formations|formation et diplomes|diplomes|etudes|parcours academique|education|education and training',
-  skills: 'competences|competences cles|competences techniques|competences professionnelles|savoir faire|expertise|skills|technical skills|outils|competences et outils',
+  skills: 'competences|competences cles|competences techniques|competences professionnelles|savoir faire|expertise|skills|technical skills|outils|competences et outils|logiciels|informatique|competences informatiques',
+  languages: 'langues|languages|langue|langues etrangeres|competences linguistiques',
+  certifications: 'certifications|certification|certificats|habilitations|licences et certifications|formations complementaires',
   contact: 'contact|contacts|coordonnees',
-  other: 'langues|languages|centres d interet|centre d interet|interets|loisirs|hobbies|certifications|certificats|projets|projects|references|benevolat|volunteering|publications|distinctions|activites|informations complementaires|divers',
+  other: 'centres d interet|centre d interet|interets|loisirs|hobbies|projets|projects|references|benevolat|volunteering|publications|distinctions|activites|informations complementaires|divers|passions|realisations|associations|engagements',
 };
 const HEADING_OF = new Map(Object.entries(HEADINGS).flatMap(([id, names]) => names.split('|').map((n) => [n, id] as const)));
 
@@ -148,6 +150,29 @@ function skills(lines: Line[]): string {
 const paragraph = (lines: Line[]) => lines.map((l) => l.text.replace(/\t/g, ' ').trim()).filter(Boolean)
   .reduce((text, line) => (!text ? line : `${text}${/[.!?]$/.test(text) && !continues(line) ? '\n' : ' '}${line}`), '');
 
+/* ---------- Langues, certifications, autres rubriques ---------- */
+
+const LANGUAGE = /^(fran[cç]ais|anglais|espagnol|allemand|italien|portugais|arabe|berb[èe]re|amazigh|chinois|mandarin|japonais|cor[ée]en|russe|n[ée]erlandais|turc|polonais|english|french|spanish|german)\b/i;
+const plain = (line: Line) => toItem(line).text.replace(/\t+/g, ' — ').trim();
+
+/* « Anglais courant, espagnol scolaire » : une ligne par langue quand chaque partie en nomme une. */
+function languageLines(lines: Line[]): string {
+  return lines.flatMap((l) => {
+    const text = toItem(l).text;
+    const parts = text.split(/\t|[,;|•·]|\s{2,}/).map((p) => p.trim()).filter(Boolean);
+    return parts.length > 1 && parts.every((p) => LANGUAGE.test(p)) ? parts : [plain(l)];
+  }).filter(Boolean).join('\n');
+}
+
+const listed = (lines: Line[]) => lines.map(plain).filter(Boolean)
+  .reduce<string[]>((all, text) => (all.length && continues(text) ? [...all.slice(0, -1), `${all.at(-1)} ${text}`] : [...all, text]), []).join('\n');
+
+/* Un titre tout en capitales est remis en casse de phrase ; le mot lui-même ne change pas. */
+const titleOf = (text: string) => { const clean = text.replace(/[\s:]+$/, '').trim(); return clean === clean.toUpperCase() ? clean.charAt(0) + clean.slice(1).toLowerCase() : clean; };
+
+/* « Langues : anglais, arabe » écrit en une ligne, hors de toute rubrique titrée. */
+const INLINE = /^([\p{L}’' ]{3,30}?)\s*:\s*(\S.*)$/u;
+
 /* ---------- Identité ---------- */
 
 const EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.\p{L}{2,}/u;
@@ -204,7 +229,8 @@ function identity(header: Line[], everywhere: Line[], unplaced: string[]) {
 /* ---------- Assemblage ---------- */
 
 export function parseCv(lines: Line[], margins: string[] = []): Parsed {
-  const sections: Record<SectionId, Line[]> = { header: [], summary: [], experiences: [], education: [], skills: [], other: [] };
+  const sections: Record<Exclude<SectionId, 'other'>, Line[]> = { header: [], summary: [], experiences: [], education: [], skills: [], languages: [], certifications: [] };
+  const others: { title: string; lines: Line[] }[] = [];
   const headings = new Set<SectionId>();
   const unplaced: string[] = [];
   const warnings: string[] = [];
@@ -216,8 +242,15 @@ export function parseCv(lines: Line[], margins: string[] = []): Parsed {
     if (found) {
       current = found === 'contact' ? 'header' : (found as SectionId);
       if (current !== 'header') headings.add(current);
-      if (current === 'other') sections.other.push(line);
-    } else sections[current].push(line);
+      if (current === 'other') others.push({ title: titleOf(line.text), lines: [] });
+      continue;
+    }
+    const inline = INLINE.exec(toItem(line).text);
+    const label = inline ? headingOf(inline[1]!) : undefined;
+    if (label === 'languages' || label === 'certifications') { sections[label].push({ ...line, text: inline![2]! }); headings.add(label); }
+    else if (label === 'other') others.push({ title: titleOf(inline![1]!), lines: [{ ...line, text: inline![2]! }] });
+    else if (current === 'other') others.at(-1)!.lines.push(line);
+    else sections[current].push(line);
   }
 
   const who = identity([...sections.header, ...margins.map((text) => ({ text }))], lines, unplaced);
@@ -228,7 +261,12 @@ export function parseCv(lines: Line[], margins: string[] = []): Parsed {
     education: education(sections.education, unplaced),
     skills: skills(sections.skills),
   };
-  unplaced.push(...sections.other.map((l) => l.text.replace(/\t/g, ' ')));
+  /* Ajoutés seulement s'ils existent. */
+  const spoken = languageLines(sections.languages), certified = listed(sections.certifications);
+  const extras = others.map((o) => ({ title: o.title, text: listed(o.lines) })).filter((o) => o.text);
+  if (spoken) cv.languages = spoken;
+  if (certified) cv.certifications = certified;
+  if (extras.length) cv.extras = extras;
 
   if (!headings.has('experiences')) warnings.push('Aucune rubrique « Expériences » reconnue.');
   if (!headings.has('education')) warnings.push('Aucune rubrique « Formation » reconnue.');
@@ -250,6 +288,10 @@ function fit(cv: Cv, warnings: string[]): Cv {
     education: cv.education.slice(0, LIMITS.education).map((x) => ({ degree: line(x.degree), school: line(x.school), period: line(x.period) })),
     skills: max(cv.skills, LIMITS.skills),
   };
+  if (cv.languages) result.languages = max(cv.languages, LIMITS.languages);
+  if (cv.certifications) result.certifications = max(cv.certifications, LIMITS.certifications);
+  if (cv.extras) result.extras = cv.extras.slice(0, LIMITS.extras).map((e) => ({ title: line(e.title), text: max(e.text, LIMITS.extra) }));
+  if ((cv.extras?.length ?? 0) > LIMITS.extras) cut = true;
   if (!result.experiences.length) result.experiences = [emptyExperience()];
   if (cut) warnings.push('Certains textes dépassaient les limites de l’éditeur et ont été raccourcis.');
   return result;

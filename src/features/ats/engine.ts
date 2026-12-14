@@ -4,7 +4,7 @@
    L'adéquation à une offre est une troisième mesure (keywords.ts). Chaque règle a un poids, rend
    « acquis » (tous les points), « à surveiller » (la moitié) ou « à corriger » (aucun), et dit ce qu'elle
    a observé. Ce ne sont que des estimations : aucun logiciel de recrutement n'est simulé. */
-import { lines, skillList, type Cv, type Model } from '@/features/cv/model';
+import { extraList, lines, skillList, type Cv, type Model } from '@/features/cv/model';
 import { fold, periodOf, type SectionId } from '@/features/import/parse';
 import { plainText, type Extraction } from '@/features/import/types';
 
@@ -46,13 +46,14 @@ export function rules({ file, cv, headings, own }: Subject): Rule[] {
   const jobs = cv.experiences.filter((x) => x.role.trim() || x.company.trim() || x.bullets.trim());
 
   /* ---- Lecture ---- */
-  const readable = chars >= 200 * Math.max(1, file.pages ?? 1) || (Boolean(own) && chars > 0);
-  add('lecture', 'texte', 20, readable ? 'ok' : chars > 60 ? 'warn' : 'fail', 'Texte sélectionnable',
-    readable ? `${chars} caractères lus.` : `Seulement ${chars} caractères lus.`,
+  /* Un texte retrouvé par reconnaissance optique n'est pas lisible par un logiciel de tri. */
+  const readable = !file.ocr && (chars >= 200 * Math.max(1, file.pages ?? 1) || (Boolean(own) && chars > 0));
+  add('lecture', 'texte', 20, readable ? 'ok' : chars > 60 && !file.ocr ? 'warn' : 'fail', 'Texte sélectionnable',
+    file.ocr ? 'Document numérisé : il ne contient pas de texte, seulement des images.' : readable ? `${chars} caractères lus.` : `Seulement ${chars} caractères lus.`,
     'Le document est peut-être une image (scan). Exportez-le depuis un traitement de texte, ou recréez-le ici.');
   if (own) {
     const found = squash(text);
-    const entered = [cv.name, cv.title, cv.email, cv.phone, cv.city, ...cv.summary.split('\n'), ...jobs.flatMap((x) => [x.role, x.company, x.period, ...lines(x.bullets)]), ...cv.education.flatMap((x) => [x.degree, x.school, x.period]), ...skillList(cv.skills)].map(squash).filter(Boolean);
+    const entered = [cv.name, cv.title, cv.email, cv.phone, cv.city, ...cv.summary.split('\n'), ...jobs.flatMap((x) => [x.role, x.company, x.period, ...lines(x.bullets)]), ...cv.education.flatMap((x) => [x.degree, x.school, x.period]), ...skillList(cv.skills), ...lines(cv.languages ?? ''), ...lines(cv.certifications ?? ''), ...extraList(cv).flatMap((e) => lines(e.text))].map(squash).filter(Boolean);
     const missing = entered.filter((v) => !found.includes(v)).length;
     add('lecture', 'complet', 10, missing === 0 ? 'ok' : missing <= entered.length * 0.1 ? 'warn' : 'fail', 'Tout le contenu est lu',
       missing ? `${plural(missing, 'élément')} saisi${missing > 1 ? 's' : ''} ne se retrouve${missing > 1 ? 'nt' : ''} pas à l’identique dans le texte lu.` : 'Tout ce que vous avez saisi se retrouve dans le fichier.',

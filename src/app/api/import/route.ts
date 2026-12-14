@@ -17,10 +17,15 @@ export async function POST(request: Request) {
   if (upload === 'TOO_BIG') return refuse(...EXTRACT_ERRORS.TOO_BIG);
   if (!upload) return refuse(400, 'Aucun fichier reçu.');
   try {
-    const file = await extract(Buffer.from(await upload.file.arrayBuffer()));
+    const file = await extract(Buffer.from(await upload.file.arrayBuffer()), { ocr: true, photo: true });
     const parsed = parseCv(file.lines, file.margins);
     const report = buildReport({ file, cv: parsed.cv, headings: parsed.headings });
-    return Response.json({ ok: true, data: { name: upload.file.name, kind: file.kind, cv: parsed.cv, unplaced: parsed.unplaced, warnings: parsed.warnings, report } });
+    const warnings = [
+      ...(file.ocr ? ['Document numérisé : le texte a été reconnu sur cet appareil à partir de l’image. Relisez chaque champ, des erreurs sont probables.'] : []),
+      ...(file.truncated ? ['Seules les trois premières pages ont été reconnues.'] : []),
+      ...parsed.warnings,
+    ];
+    return Response.json({ ok: true, data: { name: upload.file.name, kind: file.kind, cv: parsed.cv, unplaced: parsed.unplaced, warnings, report, photo: file.photo ?? null } });
   } catch (error) {
     if (error instanceof ExtractError) return refuse(...EXTRACT_ERRORS[error.code]);
     console.error('Import :', error instanceof Error ? error.message : error);

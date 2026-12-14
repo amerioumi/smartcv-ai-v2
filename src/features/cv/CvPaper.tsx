@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { PAGE } from './paginate';
-import { lines, skillList, type Cv, type Template, type Variant } from './model';
+import { extraList, lines, skillList, type Cv, type Template, type Variant } from './model';
 
 /* `page` : les blocs à montrer sur cette page ; sans lui, le CV entier. */
 /* `photo` : adresse de l'image, absente si le CV n'en a pas ou si elle est masquée. */
@@ -58,12 +58,27 @@ export function CvPaper({ cv, template, accent, variant, photo, page }: PaperPro
   const tags = skillList(cv.skills);
   const skills = tags.length > 0 && has('skills') && (<><h4 data-u="skills">Compétences</h4><div className="tags" data-u="skills">{tags.map((s, i) => (<span key={i}>{s}</span>))}</div></>);
 
+  /* Une ligne par bloc ; le titre reste avec la première. */
+  const listed = (key: string, title: string, text: string) => {
+    const all = lines(text);
+    const visible = all.map((_, j) => j).filter((j) => has(`${key}:${j}`));
+    return visible.length > 0 && (
+      <div key={key}>
+        {visible[0] === 0 && <h4 data-u={`${key}:0`}>{title}</h4>}
+        <ul>{visible.map((j) => (<li key={j} data-u={`${key}:${j}`}>{all[j]}</li>))}</ul>
+      </div>
+    );
+  };
+  const languages = listed('lang', 'Langues', cv.languages ?? '');
+  const certifications = listed('cert', 'Certifications', cv.certifications ?? '');
+  const extras = extraList(cv).map((e, i) => listed(`o${i}`, e.title || 'Autres informations', e.text));
+
   return (
     <div className={`cv t-${template}${variant ? ` v-${variant}` : ''}`} style={{ '--cv': accent } as CSSProperties}>
       {template === 'lateral' ? (
-        <><aside>{head}{skills}</aside><main>{profile}{experiences}{education}</main></>
+        <><aside>{head}{skills}{languages}</aside><main>{profile}{experiences}{education}{certifications}{extras}</main></>
       ) : (
-        <>{head && <div className={photo ? 'head has-photo' : 'head'}>{head}</div>}{profile}{experiences}{education}{skills}</>
+        <>{head && <div className={photo ? 'head has-photo' : 'head'}>{head}</div>}{profile}{experiences}{education}{skills}{languages}{certifications}{extras}</>
       )}
     </div>
   );

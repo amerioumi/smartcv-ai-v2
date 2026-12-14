@@ -154,3 +154,11 @@ L'ajout et le retrait de formations, les limites de saisie des champs et la nouv
 - L'écran « Analyse ATS » montrait une analyse simulée avec un bouton « Corriger ». Rien ne corrige le CV à la place de la personne : la structure a changé, et **cet écran n'est plus comparé au pixel** à sa maquette.
 - Tableau de bord : score, progression, critères et recommandations viennent des analyses enregistrées ; la comparaison avec la maquette porte sur l'état sans analyse.
 - Page d'accueil : l'import n'est plus annoncé « Bientôt ».
+
+## Consolidation de la phase 4
+
+- **Mots-clés** : lexique séparé (`lexicon.ts`) avec logiciels, acronymes et équivalences ; les listes après « maîtrise de », « logiciels : »… sont lues pour les outils inconnus. L'expression la plus longue l'emporte.
+- **Rubriques** : « Langues », « Certifications » et rubriques libres sont des champs du CV, facultatifs (les CV existants restent valides).
+- **PDF numérisés** : reconnaissance par `tesseract.js` (Apache 2.0) dans le processus isolé, données françaises installées avec l'application, aucun appel réseau, 3 pages et 90 secondes au plus. L'analyse ATS les signale toujours comme illisibles par un logiciel.
+- **Photo à l'import** : proposée, jamais cochée d'avance ; recadrable ensuite. Celle d'un document numérisé n'est pas extraite.
+- **Références visuelles ATS** : `tests/approved/`, versionnées, mêmes seuils ; `npm run visual:approve` les refait après un changement accepté.

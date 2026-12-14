@@ -7,7 +7,7 @@ import type { Cv } from '@/features/cv/model';
 import { Icon } from '@/ui/icons';
 import { FILE } from './types';
 
-export type Imported = { name: string; kind: 'pdf' | 'docx'; cv: Cv; unplaced: string[]; warnings: string[]; report: Report };
+export type Imported = { name: string; kind: 'pdf' | 'docx'; cv: Cv; unplaced: string[]; warnings: string[]; report: Report; photo: string | null };
 
 export function ImportPanel({ onRead }: { onRead: (data: Imported) => void }) {
   const input = useRef<HTMLInputElement>(null);
@@ -36,7 +36,7 @@ export function ImportPanel({ onRead }: { onRead: (data: Imported) => void }) {
   return (
     <div>
       {reading ? (
-        <div className="well" role="status"><b>{reading}</b><p className="small muted">Lecture du fichier…</p></div>
+        <div className="well" role="status"><b>{reading}</b><p className="small muted">Lecture du fichier… Un document numérisé peut demander une minute.</p></div>
       ) : (
         <button
           className={`drop${over ? ' over' : ''}`} type="button" style={{ width: '100%' }} onClick={() => input.current?.click()}

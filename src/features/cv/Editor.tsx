@@ -17,12 +17,15 @@ const Field = ({ label, value, rows, max = LIMITS.line, onChange }: FieldProps) 
 
 /* `photo` : le bloc photo, enregistré à part du texte. */
 export function Editor({ cv, onChange, photo, openAll }: { cv: Cv; onChange: (cv: Cv) => void; photo: React.ReactNode; openAll?: boolean }) {
-  const [open, setOpen] = useState<ReadonlySet<string>>(new Set(openAll ? ['identite', 'profil', 'experiences', 'formation', 'competences'] : ['identite', 'experiences']));
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set(openAll ? ['identite', 'profil', 'experiences', 'formation', 'competences', 'langues', 'certifications', 'autres'] : ['identite', 'experiences']));
   const set = <K extends keyof Cv>(key: K, value: Cv[K]) => onChange({ ...cv, [key]: value });
   const experience = (i: number, key: keyof Cv['experiences'][number], value: string) =>
     set('experiences', cv.experiences.map((x, j) => (j === i ? { ...x, [key]: value } : x)));
   const education = (i: number, key: keyof Cv['education'][number], value: string) =>
     set('education', cv.education.map((x, j) => (j === i ? { ...x, [key]: value } : x)));
+
+  const extras = cv.extras ?? [];
+  const extra = (i: number, key: 'title' | 'text', value: string) => set('extras', extras.map((x, j) => (j === i ? { ...x, [key]: value } : x)));
 
   const sections: { id: string; icon: IconName; name: string; body: React.ReactNode }[] = [
     {
@@ -70,6 +73,24 @@ export function Editor({ cv, onChange, photo, openAll }: { cv: Cv; onChange: (cv
       ),
     },
     { id: 'competences', icon: 'grid', name: 'Compétences', body: <Field label="Séparées par des virgules" rows={3} max={LIMITS.skills} value={cv.skills} onChange={(v) => set('skills', v)} /> },
+    { id: 'langues', icon: 'target', name: 'Langues', body: <Field label="Une langue par ligne, avec le niveau" rows={3} max={LIMITS.languages} value={cv.languages ?? ''} onChange={(v) => set('languages', v)} /> },
+    { id: 'certifications', icon: 'check', name: 'Certifications', body: <Field label="Une certification par ligne" rows={3} max={LIMITS.certifications} value={cv.certifications ?? ''} onChange={(v) => set('certifications', v)} /> },
+    {
+      id: 'autres', icon: 'plus', name: 'Autres rubriques', body: (
+        <>
+          {extras.map((x, i) => (
+            <div key={i} className="entry">
+              <Field label="Titre de la rubrique" value={x.title} onChange={(v) => extra(i, 'title', v)} />
+              <Field label="Contenu (une ligne par élément)" rows={3} max={LIMITS.extra} value={x.text} onChange={(v) => extra(i, 'text', v)} />
+              <button className="btn btn-ghost btn-sm" type="button" style={{ alignSelf: 'flex-start' }} onClick={() => set('extras', extras.filter((_, j) => j !== i))}>Retirer</button>
+            </div>
+          ))}
+          <button className="btn btn-ghost btn-sm" type="button" disabled={extras.length >= LIMITS.extras} onClick={() => set('extras', [...extras, { title: '', text: '' }])}>
+            <Icon name="plus" />Ajouter une rubrique
+          </button>
+        </>
+      ),
+    },
   ];
 
   return (

@@ -26,3 +26,17 @@ export const OTHER_LAYOUT = `
   <h2>Formation</h2><p>DCG, Lycée Ozenne (2016)</p>
   <h2>Compétences</h2><p>Sage 100, Excel, Fiscalité, Consolidation</p>
   <h2>Langues</h2><p>Arabe courant, anglais professionnel</p>`;
+
+/* Un document numérisé : la page est photographiée, le PDF ne contient que cette image. */
+export async function scannedPdf(html: string): Promise<Buffer> {
+  const browser = await chromium.launch({ channel: 'msedge' });
+  let image: Buffer;
+  try {
+    const page = await browser.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 2 });
+    await page.setContent(`<!doctype html><meta charset="utf-8"><body style="font:12pt Arial;margin:50px;background:#fff;color:#111">${html}</body>`);
+    image = await page.screenshot();
+  } finally {
+    await browser.close();
+  }
+  return pdfFrom(`<img style="width:100%" src="data:image/png;base64,${image.toString('base64')}">`);
+}

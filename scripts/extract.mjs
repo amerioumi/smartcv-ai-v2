@@ -1,8 +1,16 @@
 /* Lecture d'un CV PDF ou Word envoyé par un inconnu. Ce programme est lancé à part par l'application :
    mémoire et durée limitées, aucune variable d'environnement (donc aucun secret), rien écrit sur le
-   disque. Il lit le fichier sur son entrée et rend du JSON sur sa sortie. */
+   disque. Il lit le fichier sur son entrée et rend du JSON sur sa sortie.
+   --ocr : reconnaître le texte d'un PDF numérisé, sur cette machine, sans aucun service extérieur.
+   --photo : proposer l'image qui ressemble à une photo d'identité. */
+import { createRequire } from 'node:module';
+import path from 'node:path';
 import { inflateRawSync } from 'node:zlib';
-import { getDocumentProxy, getResolvedPDFJS } from 'unpdf';
+import sharp from 'sharp';
+import { extractImages, getDocumentProxy, getResolvedPDFJS } from 'unpdf';
+
+const options = new Set(process.argv.slice(2));
+const OCR_PAGES = 3;
 
 const MAX_PAGES = 15;
 const MAX_LINES = 3000;
@@ -33,7 +41,7 @@ function unzip(data) {
   let total = 0;
   return {
     names: [...entries.keys()],
-    read(name) {
+    read(name, raw8 = false) {
       const e = entries.get(name);
       if (!e) return null;
       if (e.flags & 1) throw new Refused('ENCRYPTED');
@@ -43,7 +51,7 @@ function unzip(data) {
       const out = e.method === 8 ? inflateRawSync(raw, { maxOutputLength: MAX_PART }) : raw;
       total += out.length;
       if (out.length > MAX_PART || total > 2 * MAX_PART) throw new Refused('UNREADABLE');
-      return out.toString('utf8');
+      return raw8 ? out : out.toString('utf8');
     },
   };
 }
@@ -100,6 +108,62 @@ function docx(data) {
     .flatMap((n) => paragraphs(zip.read(n), { tables: 0, textboxes: 0, images: 0 }));
   /* Word ne connaît ses pages qu'à l'affichage : le nombre n'est pas annoncé. */
   return { kind: 'docx', pages: null, lines: body.flatMap((l) => l.text.split('\n').map((text) => ({ ...l, text })).filter((x) => x.text.trim())), margins: margins.map((l) => l.text), ...stats };
+}
+
+/* ---------- Images ---------- */
+
+/* Une photo d'identité : ni bandeau, ni pictogramme, ni page entière numérisée. */
+const portraitLike = (width, height) => width >= 120 && height >= 120 && width / height >= 0.55 && width / height <= 1.25 && width * height <= 16_000_000;
+
+const jpeg = async (image) => (await image.rotate().flatten({ background: '#ffffff' }).resize(1000, 1000, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer()).toString('base64');
+const raster = (i) => sharp(Buffer.from(i.data.buffer, i.data.byteOffset, i.data.byteLength), { raw: { width: i.width, height: i.height, channels: i.data.length / (i.width * i.height) } });
+
+async function docxPhoto(zip) {
+  let best;
+  for (const name of zip.names.filter((n) => /^word\/media\/[^/]+\.(png|jpe?g)$/i.test(n)).slice(0, 8)) {
+    try {
+      const data = zip.read(name, true);
+      const { width = 0, height = 0 } = await sharp(data, { limitInputPixels: 16_000_000 }).metadata();
+      if (portraitLike(width, height) && (!best || width * height > best.area)) best = { data, area: width * height };
+    } catch { /* une image abîmée ne doit pas faire échouer la lecture */ }
+  }
+  return best && jpeg(sharp(best.data));
+}
+
+async function pdfPhoto(doc) {
+  try {
+    const found = (await extractImages(doc, 1)).filter((i) => portraitLike(i.width, i.height));
+    found.sort((a, b) => b.width * b.height - a.width * a.height);
+    return found[0] && await jpeg(raster(found[0]));
+  } catch { return undefined; }
+}
+
+/* ---------- Reconnaissance de caractères ---------- */
+
+async function recognise(doc) {
+  const { createWorker } = await import('tesseract.js');
+  const data = path.dirname(createRequire(import.meta.url).resolve('@tesseract.js-data/fra/package.json'));
+  /* Données lues sur le disque : rien n'est téléchargé ni mis en cache. */
+  const worker = await createWorker('fra', 1, { langPath: path.join(data, '4.0.0_best_int'), cacheMethod: 'none', gzip: true });
+  const lines = [];
+  try {
+    for (let number = 1; number <= Math.min(OCR_PAGES, doc.numPages); number++) {
+      const images = await extractImages(doc, number);
+      images.sort((a, b) => b.width * b.height - a.width * a.height);
+      /* La page numérisée est la plus grande image. */
+      if (!images[0] || images[0].width < 600) continue;
+      const png = await raster(images[0]).png().toBuffer();
+      const { data: read } = await worker.recognize(png);
+      for (const row of read.text.split('\n')) {
+        /* Les puces sont souvent lues « e » ou « ° ». */
+        const text = row.trim().replace(/^[e°¢»«+*]\s+(?=\p{Lu}|\d)/u, '• ');
+        if (text) lines.push({ text, page: number });
+      }
+    }
+  } finally {
+    await worker.terminate();
+  }
+  return lines;
 }
 
 /* ---------- PDF ---------- */
@@ -168,7 +232,15 @@ async function pdf(data) {
     for (const part of x === null ? [items] : [items.filter((i) => i.x + i.w <= x), items.filter((i) => i.x + i.w > x)]) lines.push(...toLines(part, number));
     images += (await page.getOperatorList()).fnArray.filter((f) => paint.has(f)).length;
   }
-  return { kind: 'pdf', pages: doc.numPages, lines, margins: [], tables: 0, textboxes: 0, images, columns };
+  const result = { kind: 'pdf', pages: doc.numPages, lines, margins: [], tables: 0, textboxes: 0, images, columns };
+  /* Presque aucun texte mais des images : une numérisation. */
+  const scanned = images > 0 && lines.reduce((n, l) => n + l.text.length, 0) < 40 * doc.numPages;
+  if (scanned && options.has('--ocr')) {
+    const read = await recognise(doc);
+    if (read.length) return { ...result, lines: read, columns: false, ocr: true, truncated: doc.numPages > OCR_PAGES };
+  }
+  if (!scanned && options.has('--photo')) result.photo = await pdfPhoto(doc);
+  return result;
 }
 
 /* ---------- Entrée et sortie ---------- */
@@ -180,7 +252,10 @@ const data = Buffer.concat(chunks);
 let result;
 try {
   if (data.subarray(0, 5).toString('latin1') === '%PDF-') result = await pdf(data);
-  else if (data.length > 22 && data.readUInt32LE(0) === 0x04034b50) result = docx(data);
+  else if (data.length > 22 && data.readUInt32LE(0) === 0x04034b50) {
+    result = docx(data);
+    if (options.has('--photo')) result.photo = await docxPhoto(unzip(data));
+  }
   else throw new Refused('FORMAT');
   result.lines = result.lines.slice(0, MAX_LINES).map((l) => ({ ...l, text: l.text.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').slice(0, 2000) }));
 } catch (error) {

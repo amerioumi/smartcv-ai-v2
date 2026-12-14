@@ -21,6 +21,9 @@ export function ImportReview({ data, onCancel }: { data: Imported; onCancel: () 
   const [view, setView] = useState<'edit' | 'preview'>('edit');
   const [raw, setRaw] = useState(false);
   const [busy, setBusy] = useState(false);
+  /* La photo n'est reprise que si la personne le demande. */
+  const [keepPhoto, setKeepPhoto] = useState(false);
+  const photo = data.photo ? `data:image/jpeg;base64,${data.photo}` : null;
   const done = useRef(false);
   const issues = data.report.rules.filter((r) => r.group !== 'contenu' && r.status !== 'ok').sort((a, b) => b.weight - a.weight);
 
@@ -36,6 +39,18 @@ export function ImportReview({ data, onCancel }: { data: Imported; onCancel: () 
     setBusy(true);
     const reply = await createImportedCv({ name, content: cv });
     if (!reply.ok) { setBusy(false); return toast(reply.error); }
+    if (photo && keepPhoto) {
+      try {
+        const body = new FormData();
+        /* Décodée ici : la politique de sécurité interdit de charger une adresse « data: » par fetch. */
+        body.set('file', new Blob([Uint8Array.from(atob(data.photo!), (c) => c.charCodeAt(0))], { type: 'image/jpeg' }), 'photo.jpg');
+        for (const [key, value] of [['cx', '0.5'], ['cy', '0.5'], ['zoom', '1']] as const) body.set(key, value);
+        const sent = await (await fetch(`/api/cv/${reply.data.id}/photo`, { method: 'POST', body })).json();
+        if (!sent.ok) toast(`Le CV est créé, sans la photo. ${sent.error}`);
+      } catch {
+        toast('Le CV est créé, mais la photo n’a pas pu être envoyée.');
+      }
+    }
     done.current = true;
     router.push(`/createur?cv=${reply.data.id}`);
   }
@@ -55,7 +70,17 @@ export function ImportReview({ data, onCancel }: { data: Imported; onCancel: () 
       <div className="creator" data-view={view}>
         <section className="pane-edit glass rise">
           <label className="field" style={{ padding: '4px 14px 12px' }}>Nom du document<input value={name} maxLength={LIMITS.docName} onChange={(e) => setName(e.target.value)} /></label>
-          <Editor cv={cv} onChange={setCv} openAll photo={<p className="small muted">La photo du fichier n’est pas reprise : vous pourrez l’ajouter ensuite.</p>} />
+          <Editor cv={cv} onChange={setCv} openAll photo={photo ? (
+            <div className="photo-field">
+              {/* eslint-disable-next-line @next/next/no-img-element -- image reçue en mémoire, pas encore enregistrée */}
+              <div className="photo-thumb"><img src={photo} alt="Photo trouvée dans le fichier" /></div>
+              <div className="photo-body">
+                <b>Photo trouvée dans le fichier</b>
+                <label className="check-line"><input type="checkbox" checked={keepPhoto} onChange={(e) => setKeepPhoto(e.target.checked)} />Reprendre cette photo sur le CV</label>
+                <span className="muted small">Vous pourrez la recadrer ensuite. Sans accord, elle n’est pas enregistrée.</span>
+              </div>
+            </div>
+          ) : <p className="small muted">Aucune photo n’a été reprise : vous pourrez en ajouter une ensuite.</p>} />
         </section>
         <section className="pane-preview">
           <div className="stage">

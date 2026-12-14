@@ -1,8 +1,12 @@
 export type Experience = { role: string; company: string; period: string; bullets: string };
 export type Education = { degree: string; school: string; period: string };
+/* Rubrique libre (projets, centres d'intérêt…), avec son propre titre. */
+export type Extra = { title: string; text: string };
+/* Les trois derniers champs sont facultatifs : les CV enregistrés avant leur ajout restent valides. */
 export type Cv = {
   name: string; title: string; email: string; phone: string; city: string; summary: string;
   experiences: Experience[]; education: Education[]; skills: string;
+  languages?: string; certifications?: string; extras?: Extra[];
 };
 
 export const TEMPLATES = ['colonne', 'classique', 'lateral'] as const;
@@ -13,6 +17,7 @@ export type Variant = (typeof VARIANTS)[number];
 export const ACCENTS = [['#1f5fd6', 'Bleu'], ['#243043', 'Ardoise'], ['#0f6b5c', 'Sapin'], ['#8a2f4a', 'Grenat']] as const;
 
 export const lines = (value: string) => value.split('\n').filter((l) => l.trim());
+export const extraList = (cv: Cv) => (cv.extras ?? []).filter((e) => e.text.trim());
 export const skillList = (value: string) => value.split(',').map((s) => s.trim()).filter(Boolean);
 
 export type Model = Template | Variant;

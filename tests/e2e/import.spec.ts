@@ -1,7 +1,8 @@
 /* Import d'un CV et analyse ATS dans le navigateur, avec un compte neuf. */
 import { readFileSync } from 'node:fs';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { OTHER_LAYOUT, pdfFrom } from '../support/cvfile';
+import { OTHER_LAYOUT, pdfFrom, scannedPdf } from '../support/cvfile';
+import { portrait } from '../support/images';
 import { codeIn, waitForMail } from '../support/outbox';
 
 test.describe.configure({ mode: 'serial' });
@@ -83,7 +84,7 @@ test('importer un PDF, vérifier, corriger, créer', async () => {
   await expect(field('Nom complet')).toHaveValue('Nadia Benali');
   await expect(field('Adresse e-mail')).toHaveValue('nadia.benali@example.org');
   await expect(field('Poste').first()).toHaveValue('Comptable générale');
-  await expect(page.getByRole('region', { name: 'Éléments non placés' })).toContainText('Arabe courant');
+  await expect(field('Une langue par ligne, avec le niveau')).toHaveValue('Arabe courant\nanglais professionnel');
   await field('Poste visé').fill('Responsable comptable');
   await expect(page.locator('[data-cv-live] .cv-fit > .cv .role').first()).toHaveText('Responsable comptable');
   await field('Nom du document').fill('CV de Nadia');
@@ -168,4 +169,36 @@ test('les envois exigent une session, la bonne origine et un CV qui nous apparti
   await open('/analyse-ats', theirs);
   await expect(theirs.locator('.history li')).toHaveCount(0);
   await expect(theirs.getByText('Nadia')).toHaveCount(0);
+});
+
+test('un PDF numérisé est reconnu sur place, et la photo n’est reprise qu’avec l’accord', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const fresh = await account(browser, 'import-image');
+  const tab = await fresh.newPage();
+  const send = async (name: string, buffer: Buffer) => {
+    await open('/documents', tab);
+    await tab.getByLabel('Choisir un CV à importer').setInputFiles({ name, mimeType: 'application/pdf', buffer });
+    await expect(tab.getByRole('heading', { name: 'Vérifier le CV importé' })).toBeVisible({ timeout: 90_000 });
+  };
+  const create = async () => {
+    await tab.getByRole('button', { name: 'Créer ce CV' }).click();
+    await expect(tab).toHaveURL(/\/createur\?cv=/);
+  };
+
+  await send('scan.pdf', await scannedPdf(OTHER_LAYOUT));
+  await expect(tab.getByRole('region', { name: 'À vérifier' })).toContainText('Document numérisé');
+  await expect(tab.getByRole('textbox', { name: 'Nom complet', exact: true })).toHaveValue('Nadia Benali');
+
+  const face = (await portrait(600, 800)).toString('base64');
+  const withPhoto = await pdfFrom(`<img width="150" src="data:image/jpeg;base64,${face}">${OTHER_LAYOUT}`);
+  const sheetPhoto = tab.locator('[data-cv-live] .cv-fit > .cv .ph');
+  await send('sans-accord.pdf', withPhoto);
+  await expect(tab.getByRole('checkbox', { name: 'Reprendre cette photo sur le CV' })).not.toBeChecked();
+  await create();
+  await expect(sheetPhoto).toHaveCount(0);
+  await send('avec-accord.pdf', withPhoto);
+  await tab.getByRole('checkbox', { name: 'Reprendre cette photo sur le CV' }).check();
+  await create();
+  await expect(sheetPhoto.first()).toBeVisible();
+  await fresh.close();
 });

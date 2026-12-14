@@ -68,6 +68,14 @@ for (const viewport of viewports) {
         await page.mouse.move(0, 0);
         return { page, close: () => browser.close() };
       });
+      /* Même précaution que pour les maquettes : tout faire repeindre avant la capture. */
+      await page.evaluate(async () => {
+        const frames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        document.body.style.display = 'none';
+        await frames();
+        document.body.style.display = '';
+        await frames();
+      });
       await expect(page).toHaveScreenshot(`analyse-ats-${viewport.name}-${theme}.png`, { fullPage: true, timeout: 20_000 });
       await close();
     });

@@ -45,3 +45,21 @@ describe('reconnaissance d’un CV', () => {
     expect(unplaced.join(' ')).toContain('Liste de courses');
   });
 });
+
+describe('langues, certifications et autres rubriques', () => {
+  const read = (...texts: string[]) => parseCv(texts.map((text) => ({ text }))).cv;
+  it('les range sans rien ajouter', () => {
+    const cv = read('Nadia Benali', 'Langues', 'Anglais courant, espagnol scolaire', 'Arabe : langue maternelle', 'CERTIFICATIONS', '• TOEIC 905 (2022)', '• Certification Scrum Master', 'Centres d’intérêt', 'Randonnée, photographie', 'Projets', 'Refonte du site d’une association');
+    expect(cv.languages).toBe('Anglais courant\nespagnol scolaire\nArabe : langue maternelle');
+    expect(cv.certifications).toBe('TOEIC 905 (2022)\nCertification Scrum Master');
+    expect(cv.extras).toEqual([{ title: 'Centres d’intérêt', text: 'Randonnée, photographie' }, { title: 'Projets', text: 'Refonte du site d’une association' }]);
+  });
+  it('reconnaît les rubriques écrites sur une seule ligne', () => {
+    const cv = read('Nadia Benali', 'Compétences', 'Excel, Sage', 'Langues : anglais, arabe', 'Loisirs : échecs');
+    expect([cv.skills, cv.languages, cv.extras]).toEqual(['Excel, Sage', 'anglais\narabe', [{ title: 'Loisirs', text: 'échecs' }]]);
+  });
+  it('n’ajoute pas de champ quand le CV n’en a pas', () => {
+    const cv = read('Nadia Benali', 'Compétences', 'Excel');
+    expect('languages' in cv || 'certifications' in cv || 'extras' in cv).toBe(false);
+  });
+});

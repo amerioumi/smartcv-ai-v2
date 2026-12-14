@@ -13,8 +13,8 @@ export async function approvedChanges(page: Page, mockup: string) {
   /* Les valeurs calculées viennent du même code que l'application. */
   const real = { tips: advice(demoCv), parts: score(demoCv).parts, cvs: EXAMPLE_CVS.map((c) => ({ name: c.name, meta: c.meta })) };
   /* Le bloc ajouté aux maquettes reprend les règles de l'application, lues à la source. */
-  const photoCss = readFileSync('src/styles/app.css', 'utf8').split(/\r?\n/).filter((line) => /^\.photo-(field|thumb|body)\b/.test(line)).join('\n');
-  await page.addInitScript(({ name, tips, parts, cvs, photoCss, landing, steps, faq }) => document.addEventListener('DOMContentLoaded', () => {
+  const appCss = readFileSync('src/styles/app.css', 'utf8').split(/\r?\n/).filter((line) => /^\.(photo-(field|thumb|body)|doc \.wrapline)\b/.test(line)).join('\n');
+  await page.addInitScript(({ name, tips, parts, cvs, appCss, landing, steps, faq }) => document.addEventListener('DOMContentLoaded', () => {
     /* Phase 2 : les valeurs fictives préremplies disparaissent, les comptes sont réels. */
     const field = (selector: string, placeholder: string) => {
       const input = document.querySelector<HTMLInputElement>(selector);
@@ -81,8 +81,11 @@ export async function approvedChanges(page: Page, mockup: string) {
     const text = (selector: string, value: string) => { one(selector)!.textContent = value; };
     if (name === 'createur') {
       /* Phase 3 bis : bloc photo à la fin de la section Identité. */
-      document.head.insertAdjacentHTML('beforeend', '<style>' + photoCss + '</style>');
+      document.head.insertAdjacentHTML('beforeend', '<style>' + appCss + '</style>');
       one('.editor .acc-body')!.insertAdjacentHTML('beforeend', '<div class="photo-field"><div class="photo-thumb">' + one('.editor summary svg')!.outerHTML + '</div><div class="photo-body"><b>Photo <span class="muted small">facultative</span></b><span class="muted small">JPEG, PNG ou WebP, 8 Mo au maximum. Pour un logiciel de recrutement (ATS), mieux vaut un CV sans photo.</span><div class="wrapline"><button class="btn btn-ghost btn-sm" type="button">Ajouter une photo</button></div></div></div>');
+      /* Consolidation de la phase 4 : trois rubriques de plus, fermées. */
+      const icon = (window as unknown as { UI: { icon: (name: string, cls?: string) => string } }).UI.icon;
+      one('.editor')!.insertAdjacentHTML('beforeend', [['target', 'Langues'], ['check', 'Certifications'], ['plus', 'Autres rubriques']].map(([glyph, label]) => '<details class="acc"><summary>' + icon(glyph!) + label + icon('chev', 'chev') + '</summary></details>').join(''));
       text('.hello .muted', 'Enregistré');
       one('[data-export]')!.insertAdjacentHTML('beforebegin', '<button class="btn btn-ghost btn-sm">Versions</button>');
       text('[data-ats-ring] .ring-label span', 'Complétude');
@@ -96,6 +99,8 @@ export async function approvedChanges(page: Page, mockup: string) {
       list.innerHTML = tips.map((t) => `<article class="inner"><h4>${t.title}</h4><p style="margin:0">${t.text}</p></article>`).join('');
     }
     if (name === 'documents') {
+      /* Consolidation de la phase 4 : les boutons passent sur deux lignes. */
+      document.head.insertAdjacentHTML('beforeend', '<style>' + appCss + '</style>');
       one('header .muted')!.textContent = 'Enregistrés dans votre compte';
       /* Phase 4 : la zone de dépôt de la maquette fonctionne ; seule sa note change. */
       text('[data-import] p', 'Le fichier n’est pas conservé. Vous vérifiez les champs avant que quoi que ce soit soit enregistré.');
@@ -142,5 +147,5 @@ export async function approvedChanges(page: Page, mockup: string) {
         icon.innerHTML = rows[0]!.querySelector('.tile-ico')!.innerHTML;
       });
     }
-  }), { name: mockup, photoCss, landing: LANDING, steps, faq, ...real });
+  }), { name: mockup, appCss, landing: LANDING, steps, faq, ...real });
 }

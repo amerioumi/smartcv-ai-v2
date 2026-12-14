@@ -54,7 +54,7 @@ export const deleteAnalysis = (userId: string, id: unknown): Promise<void> =>
 /* Termes écartés par la personne : l'adéquation est recalculée, les autres notes ne changent pas. */
 export const ignoreTerms = (userId: string, id: unknown, ignored: unknown): Promise<Analysis> =>
   withUser(userId, async (tx) => {
-    const list = z.array(z.string().max(80)).max(40).safeParse(ignored);
+    const list = z.array(z.string().max(80)).max(60).safeParse(ignored);
     if (!list.success) throw new CvError('INVALID');
     const [row] = await tx.select().from(analysis).where(own(userId, idOf(id))).for('update');
     if (!row) throw new CvError('NOT_FOUND');

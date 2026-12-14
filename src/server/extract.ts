@@ -1,5 +1,5 @@
 /* Lance la lecture d'un fichier importé à l'écart de l'application (voir scripts/extract.mjs). Un seul
-   à la fois, avec 256 Mo et 20 secondes au plus : un fichier piégé n'atteint ni le serveur ni ses secrets. */
+   à la fois, avec 256 Mo et 20 secondes au plus (90 pour une reconnaissance de caractères) : un fichier piégé n'atteint ni le serveur ni ses secrets. */
 import 'server-only';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
@@ -10,20 +10,25 @@ export class ExtractError extends Error {
 }
 
 const TIMEOUT = 20_000;
+const OCR_TIMEOUT = 90_000;
+
+/* `ocr` : lire aussi les PDF numérisés. `photo` : proposer la photo du fichier. */
+export type ExtractOptions = { ocr?: boolean; photo?: boolean };
 const MAX_OUTPUT = 4 * 1024 * 1024;
 let queue: Promise<unknown> = Promise.resolve();
 let waiting = 0;
 
-function run(data: Buffer): Promise<Extraction> {
+function run(data: Buffer, options: ExtractOptions): Promise<Extraction> {
   return new Promise((resolve, reject) => {
     const script = path.join(process.cwd(), 'scripts', 'extract.mjs');
     /* Aucune variable de l'application n'est transmise ; Windows a besoin de SystemRoot. */
     const env = { NODE_ENV: 'production' as const, ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}) };
-    const child = spawn(process.execPath, ['--max-old-space-size=256', script], { env, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+    const flags = [options.ocr ? '--ocr' : '', options.photo ? '--photo' : ''].filter(Boolean);
+    const child = spawn(process.execPath, ['--max-old-space-size=256', script, ...flags], { env, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
     const chunks: Buffer[] = [];
     let size = 0;
     const fail = () => { child.kill('SIGKILL'); reject(new ExtractError('UNREADABLE')); };
-    const timer = setTimeout(fail, TIMEOUT);
+    const timer = setTimeout(fail, options.ocr ? OCR_TIMEOUT : TIMEOUT);
     child.stdout.on('data', (chunk: Buffer) => { size += chunk.length; if (size > MAX_OUTPUT) fail(); else chunks.push(chunk); });
     child.on('error', fail);
     child.stdin.on('error', () => {});
@@ -40,11 +45,11 @@ function run(data: Buffer): Promise<Extraction> {
   });
 }
 
-export function extract(data: Buffer): Promise<Extraction> {
+export function extract(data: Buffer, options: ExtractOptions = {}): Promise<Extraction> {
   if (data.length > FILE.maxBytes) return Promise.reject(new ExtractError('TOO_BIG'));
   if (waiting >= 5) return Promise.reject(new ExtractError('BUSY'));
   waiting++;
-  const job = queue.then(() => run(data)).finally(() => { waiting--; });
+  const job = queue.then(() => run(data, options)).finally(() => { waiting--; });
   queue = job.catch(() => undefined);
   return job;
 }

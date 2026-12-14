@@ -14,6 +14,11 @@ export type Extraction = {
   tables: number;
   textboxes: number;
   images: number;
+  /* Texte reconnu à partir d'images (document numérisé) ; `truncated` : toutes les pages n'ont pas été lues. */
+  ocr?: boolean;
+  truncated?: boolean;
+  /* Photo proposée, en JPEG encodé en base 64. */
+  photo?: string;
 };
 
 export const plainText = (file: Extraction) => [...file.margins, ...file.lines.map((l) => l.text.replace(/\t/g, '    '))].join('\n');

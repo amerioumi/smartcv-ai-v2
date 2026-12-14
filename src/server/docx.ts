@@ -8,7 +8,7 @@ import {
   LineRuleType, Packer, PageBorderOffsetFrom, Paragraph, ShadingType, Table, TableCell, TableLayoutType, TableRow, TabStopType, TextRun,
   TextWrappingSide, TextWrappingType, VerticalAlign, VerticalPositionRelativeFrom, WidthType, type IRunOptions,
 } from 'docx';
-import { lines, skillList, type Cv, type Model } from '@/features/cv/model';
+import { extraList, lines, skillList, type Cv, type Model } from '@/features/cv/model';
 
 /* La feuille de l'application mesure 794 px pour 210 mm : 1 px vaut 0,75 point. */
 const twips = (px: number) => Math.round(px * 15);
@@ -88,7 +88,12 @@ function sections(cv: Cv, style: Layout, ink: Ink, width: number) {
   const tags = skillList(cv.skills);
   const run = (options: IRunOptions) => new TextRun({ color: ink.text, ...options });
 
+  const listed = (title: string, text: string) => (lines(text).length ? [heading(title), ...lines(text).map((l) => new Paragraph({ numbering: { reference: 'puces', level: 0 }, children: [run({ text: l })] }))] : []);
+
   return {
+    languages: listed('Langues', cv.languages ?? ''),
+    certifications: listed('Certifications', cv.certifications ?? ''),
+    extras: extraList(cv).flatMap((e) => listed(e.title || 'Autres informations', e.text)),
     profile: cv.summary.trim() ? [heading('Profil'), ...cv.summary.split('\n').map((l) => new Paragraph({ children: [run({ text: l })] }))] : [],
     experiences: jobs.length ? [heading('Expériences'), ...jobs.flatMap((x) => [...entry(x.role, x.period, x.company), ...lines(x.bullets).map((l) => new Paragraph({ numbering: { reference: 'puces', level: 0 }, children: [run({ text: l })] }))])] : [],
     education: schools.length ? [heading('Formation'), ...schools.flatMap((x) => entry(x.degree, x.period, x.school))] : [],
@@ -141,9 +146,9 @@ export function cvToDocx(cv: Cv, model: Model, accentColor: string, title: strin
       table([side, main], [
         cell(side, [
           ...(photo ? [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: twips(20) }, children: [picture(model, photo)] })] : []),
-          ...identity(cv, style, ink, { stacked: true }), ...aside.skills,
+          ...identity(cv, style, ink, { stacked: true }), ...aside.skills, ...aside.languages,
         ], { top: 52, bottom: 30, left: 26, right: 26 }, dark),
-        cell(main, [...body.profile, ...body.experiences, ...body.education], { top: 30, bottom: 30, left: 36, right: 36 }),
+        cell(main, [...body.profile, ...body.experiences, ...body.education, ...body.certifications, ...body.extras], { top: 30, bottom: 30, left: 36, right: 36 }),
       ], { height: PAGE.height - 500 }),
       closing(),
     ];
@@ -159,7 +164,7 @@ export function cvToDocx(cv: Cv, model: Model, accentColor: string, title: strin
         ...(photo ? [cell(side, [new Paragraph({ alignment: AlignmentType.RIGHT, children: [picture(model, photo)] })], { top: 30, bottom: 20, left: 0, right: x }, accent)] : []),
       ], { indent: -twips(x) }),
       closing(),
-      ...body.profile, ...body.experiences, ...body.education, ...body.skills,
+      ...body.profile, ...body.experiences, ...body.education, ...body.skills, ...body.languages, ...body.certifications, ...body.extras,
     ];
   } else {
     const body = sections(cv, style, style.paper, textWidth);
@@ -169,7 +174,7 @@ export function cvToDocx(cv: Cv, model: Model, accentColor: string, title: strin
       ...(photo && style.centered ? [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: twips(10) }, children: [picture(model, photo)] })] : []),
       ...head,
       ...(style.centered ? [new Paragraph({ spacing: { after: 0 }, border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: accent, space: 8 } }, children: [] })] : []),
-      ...body.profile, ...body.experiences, ...body.education, ...body.skills,
+      ...body.profile, ...body.experiences, ...body.education, ...body.skills, ...body.languages, ...body.certifications, ...body.extras,
     ];
   }
 
