@@ -74,7 +74,8 @@ function suggestions(raw: unknown, profile: Profile): Suggestions {
 const ACCENTS: [RegExp, string][] = [[/\bexperiences?\b/gi, 'expérience'], [/\bequipes?\b/gi, 'équipe'], [/\bgerer\b/gi, 'gérer'], [/\bresultats?\b/gi, 'résultat'], [/\breseaux?\b/gi, 'réseau'], [/\bclientele\b/gi, 'clientèle'], [/\bdeveloppement\b/gi, 'développement'], [/\bcreation\b/gi, 'création']];
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const typo = (text: string) => capital(ACCENTS.reduce((t, [from, to]) => t.replace(from, (w) => (w.endsWith('s') ? `${to}s` : to)), text.replace(/ {2,}/g, ' ').trim()));
-const impersonal = (text: string) => capital(typo(text).replace(/^(j[’']ai|je)\s+/i, ''));
+/* « J'ai mené » se raccourcit sans risque ; retirer « je » devant un autre temps casserait la phrase. */
+const impersonal = (text: string) => capital(typo(text).replace(/^j[’']ai\s+/i, ''));
 
 const bullets = (profile: Profile, change: (text: string) => string, reason: string): Raw[] =>
   profile.experiences.flatMap((x, i) => x.bullets.flatMap((b, j) => (change(b) === b ? [] : [{ target: 'bullet' as const, experience: i, line: j, after: change(b), reason }])));
@@ -146,13 +147,13 @@ export const QUESTIONS = 5;
 
 export const TASKS: { [K in AiTask]: Task<K> } = {
   improve: cvTask('Propose une meilleure formulation des réalisations : commence par l’action, sois précis et concis, sans « je ». Ne change pas le sens.', 'medium',
-    ({ profile }) => bullets(profile, impersonal, 'Formulation directe, sans « je ».')),
+    ({ profile }) => bullets(profile, impersonal, 'Tournure plus directe.')),
   correct: cvTask('Corrige uniquement l’orthographe, la grammaire, la typographie et la ponctuation du titre, du résumé et des réalisations. Ne reformule pas.', 'low',
     ({ profile }) => [...bullets(profile, typo, 'Orthographe et typographie.'), ...(profile.summary && typo(profile.summary) !== profile.summary ? [{ target: 'summary' as const, experience: null, line: null, after: typo(profile.summary), reason: 'Orthographe et typographie.' }] : [])]),
   summary: cvTask('Propose un résumé professionnel de deux à quatre phrases (target « summary »), tiré uniquement du parcours donné.', 'medium',
     ({ profile }) => newSummary(profile)),
   adapt: cvTask('Adapte le CV à l’annonce : mets en avant ce qui, dans le parcours, répond à l’annonce. Tu peux reformuler le résumé et des réalisations, et reclasser les compétences existantes (target « skills », séparées par des virgules). Une exigence absente du parcours reste absente.', 'medium',
-    ({ profile, offer }) => [...newSummary(profile), ...reordered(profile, offer), ...bullets(profile, impersonal, 'Formulation directe.')]),
+    ({ profile, offer }) => [...newSummary(profile), ...reordered(profile, offer), ...bullets(profile, impersonal, 'Tournure plus directe.')]),
   letter: {
     system: `${COMMON}\n\nRédige le corps d'une lettre de motivation, en paragraphes, sans en-tête, sans formule d'appel ni signature (l'application les ajoute). Respecte le ton et la longueur demandés (« courte » : environ 150 mots ; « complete » : environ 280 mots). Appuie-toi sur le parcours ; n'attribue au candidat aucune exigence de l'annonce que son parcours ne montre pas.`,
     schema: rawLetter, maxTokens: 6000, effort: 'medium', finish: letterDraft, simulate: simulatedLetter,

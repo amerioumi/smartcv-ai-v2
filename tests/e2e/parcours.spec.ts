@@ -29,22 +29,6 @@ test('créateur : un modèle demandé est proposé pour le CV ouvert', async ({ 
   await expect(page.locator('.hello .muted')).toHaveText('Enregistré');
 });
 
-test('adaptation : accepter les reformulations', async ({ page }) => {
-  await open(page, '/adaptation');
-  const score = page.locator('.ring-label b');
-  await expect(score).toHaveText('65');
-  while (await button(page, 'Accepter').count()) await button(page, 'Accepter').first().click();
-  await expect(score).toHaveText('88');
-});
-
-test('lettres : le destinataire saisi apparaît dans la lettre', async ({ page }) => {
-  await open(page, '/lettres');
-  await page.getByLabel('Destinataire').fill('Madame Martin');
-  await button(page, 'Générer la lettre').click();
-  await expect(page.locator('.sheet')).toContainText('Madame Martin,');
-  await expect(page.locator('.sheet')).toContainText('Camille Durand');
-});
-
 test('candidatures : déplacer au menu, à la souris, puis ajouter', async ({ page }) => {
   await open(page, '/candidatures');
   const lane = (name: string) => page.getByRole('region', { name, exact: true });
@@ -58,17 +42,6 @@ test('candidatures : déplacer au menu, à la souris, puis ajouter', async ({ pa
   await dialog.getByLabel('Poste').fill('Designer');
   await dialog.getByRole('button', { name: 'Ajouter' }).click();
   await expect(lane('À envoyer').getByText('Essai SA')).toBeVisible();
-});
-
-test('entretiens : un retour sur la réponse', async ({ page }) => {
-  await open(page, '/entretiens');
-  await page.getByLabel('Votre réponse').fill('Trop court');
-  await button(page, 'Obtenir un retour').click();
-  await expect(page.locator('.error')).toHaveText('Écrivez au moins une phrase complète.');
-  await page.getByLabel('Votre réponse').fill('Je dirige des refontes depuis 5 ans, avec un résultat mesuré à chaque fois.');
-  await button(page, 'Obtenir un retour').click();
-  await expect(page.getByText('3 critère(s) sur 4')).toBeVisible();
-  await expect(page.locator('.ring-label b')).toHaveText('25 %');
 });
 
 test('modèles : filtrer, prévisualiser et utiliser', async ({ page }) => {

@@ -42,6 +42,6 @@ export default defineConfig({
         command: `npm run start -- -p ${PORT}`,
         url: `http://localhost:${PORT}`, reuseExistingServer: false, timeout: 60_000,
         /* Toujours la base de test, des e-mails locaux, et pas de limitation : elle est testée à part. */
-        env: { APP_URL: `http://localhost:${PORT}`, DATABASE_URL: process.env.TEST_DATABASE_URL!, EMAIL_TRANSPORT: 'outbox', MAIL_DIR, AUTH_RATE_LIMIT: 'off' },
+        env: { APP_URL: `http://localhost:${PORT}`, DATABASE_URL: process.env.TEST_DATABASE_URL!, EMAIL_TRANSPORT: 'outbox', MAIL_DIR, AUTH_RATE_LIMIT: 'off', AI_PROVIDER: 'mock', AI_ALLOW_PAID_CALLS: 'false' },
       },
 });

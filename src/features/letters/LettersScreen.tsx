@@ -113,7 +113,6 @@ export function LettersScreen({ docs, letters, openId, simulated }: { docs: CvDo
     <AppShell page="lettres">
       <AppHeader title="Lettres de motivation" sub="Un brouillon fondé sur votre parcours">
         <button className="btn btn-ghost btn-sm" type="button" disabled={!text.trim()} onClick={copy}><IconSpan name="file" />Copier</button>
-        <button className="btn btn-ghost btn-sm" type="button" disabled={!text.trim() || saving} onClick={() => void save().then((saved) => saved && toast('Lettre enregistrée.'))}><IconSpan name="check" />{saving ? 'Enregistrement…' : 'Enregistrer'}</button>
         <button className="btn btn-primary btn-sm" type="button" disabled={!text.trim()} onClick={() => setDialog('export')}><IconSpan name="down" />Exporter</button>
       </AppHeader>
       {!docs.length && !letters.length ? (
@@ -172,10 +171,13 @@ export function LettersScreen({ docs, letters, openId, simulated }: { docs: CvDo
             >
               {initial}
             </div>
-            <div className="glass wrapline mt" style={{ padding: '10px 16px', borderRadius: 999, justifyContent: 'space-between' }}>
+            <div className="glass wrapline mt" style={{ padding: '10px 16px', borderRadius: 24, justifyContent: 'space-between' }}>
               <span className="small muted">{countWords(text)} mots{dirty && text.trim() ? ' · non enregistrée' : ''}</span>
               <span className="small muted">{simulated ? 'Assistant en simulation' : 'Rédigé avec Claude'} · relisez avant d’envoyer</span>
-              {id && <button className="btn btn-ghost btn-sm" type="button" onClick={() => setDialog('delete')}>Supprimer</button>}
+              <div className="wrapline">
+                <button className="btn btn-ghost btn-sm" type="button" disabled={!text.trim() || saving} onClick={() => void save().then((saved) => saved && toast('Lettre enregistrée.'))}><IconSpan name="check" />{saving ? 'Enregistrement…' : 'Enregistrer'}</button>
+                {id && <button className="btn btn-ghost btn-sm" type="button" onClick={() => setDialog('delete')}>Supprimer</button>}
+              </div>
             </div>
           </section>
         </div>

@@ -96,6 +96,9 @@ export async function approvedChanges(page: Page, mockup: string) {
       const head = list.closest('section')!;
       head.querySelector('h3')!.textContent = 'Conseils';
       head.querySelector('.card-head span')!.textContent = 'par règles';
+      /* Phase 5 : la carte de l'assistant, au-dessus des conseils. */
+      const wand = (window as unknown as { UI: { icon: (name: string) => string } }).UI.icon('wand');
+      head.insertAdjacentHTML('beforebegin', '<section class="glass rise" style="--d:.18s"><div class="card-head"><h3>Assistant</h3><span class="muted small">simulation</span></div><div class="stack-v" style="gap:8px">' + ['Améliorer les descriptions', 'Corriger l’orthographe', 'Proposer un résumé'].map((label) => '<button class="btn btn-ghost btn-sm" type="button"><span data-icon="wand">' + wand + '</span>' + label + '</button>').join('') + '</div><p class="error"></p></section>');
       list.innerHTML = tips.map((t) => `<article class="inner"><h4>${t.title}</h4><p style="margin:0">${t.text}</p></article>`).join('');
     }
     if (name === 'documents') {
