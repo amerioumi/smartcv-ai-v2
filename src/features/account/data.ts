@@ -2,8 +2,10 @@ import 'server-only';
 import { desc, eq } from 'drizzle-orm';
 import { exportAnalyses } from '@/features/ats/store';
 import { exportCvs } from '@/features/cv/store';
+import { listInterviews } from '@/features/interview/store';
+import { listLetters } from '@/features/letters/store';
 import { getDb, withUser } from '@/server/db/client';
-import { auditLog, consent, profile, session, user } from '@/server/db/schema';
+import { aiUsage, auditLog, consent, profile, session, user } from '@/server/db/schema';
 
 /* Lectures du compte. L'identifiant vient toujours de la session, jamais du navigateur. */
 export async function getAccount(userId: string) {
@@ -25,6 +27,7 @@ export async function exportData(userId: string) {
     profile: (await tx.select().from(profile).where(eq(profile.userId, userId)))[0],
     consents: await tx.select({ kind: consent.kind, granted: consent.granted, version: consent.version, createdAt: consent.createdAt }).from(consent).where(eq(consent.userId, userId)),
     securityEvents: await tx.select({ event: auditLog.event, createdAt: auditLog.createdAt }).from(auditLog).where(eq(auditLog.userId, userId)),
+    aiRequests: await tx.select({ task: aiUsage.task, provider: aiUsage.provider, model: aiUsage.model, inputTokens: aiUsage.inputTokens, outputTokens: aiUsage.outputTokens, costMicroUsd: aiUsage.costMicro, status: aiUsage.status, result: aiUsage.result, createdAt: aiUsage.createdAt }).from(aiUsage).where(eq(aiUsage.userId, userId)),
   }));
-  return { exportedAt: new Date().toISOString(), account: identity, sessions, ...own, cvs: await exportCvs(userId), analyses: await exportAnalyses(userId) };
+  return { exportedAt: new Date().toISOString(), account: identity, sessions, ...own, cvs: await exportCvs(userId), analyses: await exportAnalyses(userId), letters: await listLetters(userId), interviews: await listInterviews(userId) };
 }

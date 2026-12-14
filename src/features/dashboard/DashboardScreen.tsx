@@ -13,12 +13,12 @@ import { Actions, Breakdown, Pipeline, RecentDocs, Recos } from './widgets';
 
 const delay = (d: string) => ({ '--d': d }) as CSSProperties;
 const contents = { display: 'contents' } as const;
-/* CV et analyses sont réels ; candidatures, entretiens et lettres arrivent dans les phases suivantes. */
-const kpis = (count: number): [IconName, number, string, string][] => [['arrow', 12, 'candidatures (exemple)', '.1s'], ['user', 4, 'entretiens (exemple)', '.13s'], ['file', count, 'CV enregistrés', '.16s'], ['mail', 1, 'lettre (exemple)', '.19s']];
+/* CV, analyses et lettres sont réels ; les candidatures et leurs entretiens arrivent dans la phase suivante. */
+const kpis = (count: number, letters: number): [IconName, number, string, string][] => [['arrow', 12, 'candidatures (exemple)', '.1s'], ['user', 4, 'entretiens (exemple)', '.13s'], ['file', count, 'CV enregistrés', '.16s'], ['mail', letters, letters > 1 ? 'lettres enregistrées' : 'lettre enregistrée', '.19s']];
 
 type Recent = { id: string; name: string; meta: string };
 
-export function DashboardScreen({ firstName, recent, count, ats }: { firstName: string; recent: Recent[]; count: number; ats: DashboardAts | null }) {
+export function DashboardScreen({ firstName, recent, count, letters, ats }: { firstName: string; recent: Recent[]; count: number; letters: number; ats: DashboardAts | null }) {
   const router = useRouter();
   return (
     <AppShell page="dashboard">
@@ -40,7 +40,7 @@ export function DashboardScreen({ firstName, recent, count, ats }: { firstName: 
         </section>
 
         <div className="kpis">
-          {kpis(count).map(([icon, value, label, d]) => (
+          {kpis(count, letters).map(([icon, value, label, d]) => (
             <article key={label} className="kpi glass spot rise" style={delay(d)}><IconSpan name={icon} className="tile-ico" /><CountUp value={value} /><span>{label}</span></article>
           ))}
         </div>

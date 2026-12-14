@@ -7,6 +7,8 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { deleteAccount, savePreferences, saveProfile, setAiConsent } from '@/features/account/actions';
 import type { Account } from '@/features/account/data';
+import { TASK_LABELS, type AiTask } from '@/features/ai/types';
+import type { UsageSummary } from '@/server/ai/service';
 import { authRequest } from '@/features/auth/request';
 import { useApp } from '@/ui/AppProvider';
 import { Icon, type IconName } from '@/ui/icons';
@@ -29,7 +31,7 @@ const subscribe = (notify: () => void) => {
   return () => window.removeEventListener('hashchange', notify);
 };
 
-type Props = { account: Account; email: string; twoFactor: boolean; sessions: Device[] };
+type Props = { account: Account; email: string; twoFactor: boolean; sessions: Device[]; usage: UsageSummary };
 
 function Field({ label, name, value, type, readOnly }: { label: string; name?: string; value: string; type?: string; readOnly?: boolean }) {
   return <label className="field">{label}<input name={name} type={type} defaultValue={value} readOnly={readOnly} /></label>;
@@ -113,7 +115,26 @@ function Notifications({ account }: Props) {
   );
 }
 
-function Privacy({ account }: Props) {
+/* Montants en millionièmes de dollar. */
+const dollars = (micro: number) => `${(micro / 1_000_000).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} $`;
+
+function Usage({ usage }: { usage: UsageSummary }) {
+  return (
+    <Card title="Consommation de l’assistant" delay=".02s">
+      <p className="muted small">{usage.simulated ? 'Assistant en simulation : rien n’est envoyé à un prestataire et rien n’est facturé.' : 'Coûts estimés à partir des tarifs publics du modèle.'}</p>
+      <p className="small mt" data-usage="">Aujourd’hui : {usage.calls} demande(s) sur {usage.maxCalls}, {dollars(usage.day)} sur {dollars(usage.maxDay)}. Ce mois-ci : {dollars(usage.month)} sur {dollars(usage.maxMonth)}.</p>
+      {usage.tasks.length > 0 && (
+        <ul className="list mt" aria-label="Détail du mois par fonction">
+          {usage.tasks.map((t) => (
+            <li key={t.task} className="small row-between"><span>{TASK_LABELS[t.task as AiTask] ?? t.task} · {t.requests}</span><span className="muted">{(t.input + t.output).toLocaleString('fr-FR')} tokens · {dollars(t.cost)}</span></li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
+function Privacy({ account, usage }: Props) {
   const { toast } = useApp();
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
@@ -141,10 +162,11 @@ function Privacy({ account }: Props) {
   return (
     <>
       <Card title="Assistant IA">
-        <Toggle title="Autoriser l’envoi de mes textes à l’assistant IA" text="Désactivé par défaut. L’assistant n’est pas encore branché : rien n’est envoyé." defaultChecked={account.aiConsent} onChange={consent} />
+        <Toggle title="Autoriser l’envoi de mes textes à l’assistant IA" text="Désactivé par défaut. Votre nom et vos coordonnées ne sont jamais transmis. Retirer l’accord efface les réponses gardées." defaultChecked={account.aiConsent} onChange={consent} />
       </Card>
+      <Usage usage={usage} />
       <Card title="Vos données" delay=".04s">
-        <p className="muted small">Un fichier avec votre compte, votre profil, vos accords, vos sessions et le journal de sécurité. Voir la <Link className="link" href="/confidentialite">politique de confidentialité</Link>.</p>
+        <p className="muted small">Un fichier avec votre compte, votre profil, vos documents, vos accords, vos sessions et le journal de sécurité. Voir la <Link className="link" href="/confidentialite">politique de confidentialité</Link>.</p>
         <div className="wrapline mt"><a className="btn btn-ghost" href="/api/compte/export" download><Icon name="down" />Exporter mes données</a></div>
       </Card>
       <Card title="Zone sensible" delay=".08s">

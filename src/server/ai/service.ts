@@ -2,7 +2,7 @@
    dépense, appel, contrôle de la réponse, comptabilité. */
 import 'server-only';
 import { createHash } from 'node:crypto';
-import { and, desc, eq, gte, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, isNotNull, lt, sql } from 'drizzle-orm';
 import type { AiMeta, AiTask } from '@/features/ai/types';
 import { getDb, withUser } from '@/server/db/client';
 import { aiBudget, aiUsage, consent } from '@/server/db/schema';
@@ -45,6 +45,21 @@ export async function spent(userId: string) {
   return row ?? { calls: 0, day: 0, month: 0 };
 }
 
+/* Ce que la personne voit de sa consommation, avec ses limites. Montants en millionièmes de dollar. */
+export async function usageSummary(userId: string) {
+  const env = getEnv();
+  const total = await spent(userId);
+  const tasks = await withUser(userId, (tx) => tx.select({
+    task: aiUsage.task,
+    requests: sql<number>`count(*)::int`,
+    input: sql<number>`coalesce(sum(${aiUsage.inputTokens}), 0)::int`,
+    output: sql<number>`coalesce(sum(${aiUsage.outputTokens}), 0)::int`,
+    cost: sql<number>`coalesce(sum(${aiUsage.costMicro}), 0)::float8`,
+  }).from(aiUsage).where(and(eq(aiUsage.userId, userId), gte(aiUsage.createdAt, startOfMonth()))).groupBy(aiUsage.task).orderBy(aiUsage.task));
+  return { ...total, tasks, simulated: getProvider().id === 'mock', maxCalls: env.AI_USER_DAILY_CALLS, maxDay: env.AI_USER_DAILY_USD * MICRO, maxMonth: env.AI_USER_MONTHLY_USD * MICRO };
+}
+export type UsageSummary = Awaited<ReturnType<typeof usageSummary>>;
+
 export async function runTask<K extends AiTask>(userId: string, name: K, input: Inputs[K]): Promise<{ data: Outputs[K]; meta: AiMeta }> {
   if (!(await hasConsent(userId))) throw new AiError('CONSENT');
   const env = getEnv();
@@ -61,8 +76,10 @@ export async function runTask<K extends AiTask>(userId: string, name: K, input: 
   const reserved = await withUser(userId, async (tx) => {
     /* Une demande à la fois par compte pour ces vérifications. */
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
+    /* Les réponses ne servent qu'à ne pas refaire la même demande pendant un jour. */
+    await tx.update(aiUsage).set({ result: null }).where(and(eq(aiUsage.userId, userId), isNotNull(aiUsage.result), lt(aiUsage.createdAt, new Date(Date.now() - 24 * 3600_000))));
     const same = await tx.select().from(aiUsage).where(and(eq(aiUsage.userId, userId), eq(aiUsage.inputHash, hash), gte(aiUsage.createdAt, new Date(Date.now() - 24 * 3600_000)))).orderBy(desc(aiUsage.id));
-    const done = same.find((r) => r.status === 'ok');
+    const done = same.find((r) => r.status === 'ok' && r.result !== null);
     if (done) return { cached: done.result };
     if (same.some((r) => r.status === 'pending' && r.createdAt.getTime() > Date.now() - 90_000)) throw new AiError('PENDING');
 

@@ -10,7 +10,7 @@ import { audit } from '@/server/audit';
 import { getAuth } from '@/server/auth/auth';
 import { getSession } from '@/server/auth/session';
 import { getDb, withUser } from '@/server/db/client';
-import { auditLog, consent, profile, session as sessionTable, user as userTable } from '@/server/db/schema';
+import { aiUsage, auditLog, consent, profile, session as sessionTable, user as userTable } from '@/server/db/schema';
 import { noticeMail } from '@/server/email/messages';
 import { sendMail } from '@/server/email/send';
 import { TERMS_VERSION } from '@/server/legal';
@@ -97,7 +97,10 @@ export async function applyAccountPreferences(): Promise<Result> {
 export async function setAiConsent(granted: boolean): Promise<Result> {
   const ctx = await context();
   if (!ctx) return failed(EXPIRED);
-  await withUser(ctx.userId, (tx) => tx.insert(consent).values({ userId: ctx.userId, kind: 'ai', granted: granted === true, version: TERMS_VERSION }));
+  await withUser(ctx.userId, async (tx) => {
+    await tx.insert(consent).values({ userId: ctx.userId, kind: 'ai', granted: granted === true, version: TERMS_VERSION });
+    if (granted !== true) await tx.update(aiUsage).set({ result: null }).where(eq(aiUsage.userId, ctx.userId));
+  });
   return done();
 }
 

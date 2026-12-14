@@ -134,7 +134,9 @@ export async function approvedChanges(page: Page, mockup: string) {
       one('.a-reco [data-list]')!.innerHTML = empty('Lancez une analyse pour recevoir des recommandations.');
       text('.a-pipe .card-head .muted', 'exemple');
       const labels = all('.kpi > span:not(.tile-ico)');
-      ['candidatures (exemple)', 'entretiens (exemple)', 'CV enregistrés', 'lettre (exemple)'].forEach((label, i) => { labels[i]!.textContent = label; });
+      ['candidatures (exemple)', 'entretiens (exemple)', 'CV enregistrés', 'lettre enregistrée'].forEach((label, i) => { labels[i]!.textContent = label; });
+      /* Phase 5 : le nombre de lettres est réel, et le compte d’exemple n’en a pas. */
+      all('.kpi b')[3]!.textContent = '0';
       const rows = all('.a-docs li');
       rows[1]!.remove();
       rows.filter((row) => row.isConnected).forEach((row, i) => {
