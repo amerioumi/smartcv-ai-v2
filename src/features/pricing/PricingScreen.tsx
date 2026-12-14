@@ -68,7 +68,7 @@ export function PricingScreen() {
       {chosen !== null && (
         <Modal title={`Plan ${plans[chosen]!.name}`} onClose={() => setChosen(null)}>
           <div className="well row-between"><span>{cycle === 'month' ? 'Abonnement mensuel' : 'Abonnement annuel'}</span><b>{PRICES[cycle][chosen]}</b></div>
-          <p className="muted small mt">Le paiement ne fait pas partie de la maquette : aucune carte n’est demandée.</p>
+          <p className="muted small mt">Le paiement n’est pas encore disponible : aucune carte n’est demandée.</p>
           <div className="wrapline mt"><button className="btn btn-primary" type="button" onClick={() => setChosen(null)}>J’ai compris</button></div>
         </Modal>
       )}

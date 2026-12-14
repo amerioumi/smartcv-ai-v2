@@ -39,13 +39,13 @@ export const plans = [
 
 export const steps = [
   ['Importez ou démarrez', 'Déposez un CV existant ou partez d’une page blanche guidée, section par section.'],
-  ['Analysez', 'Le score ATS montre ce que les logiciels de recrutement lisent, et ce qu’ils manquent.'],
-  ['Adaptez et envoyez', 'Collez une offre : SmartCV propose les ajustements, vous gardez la main sur chaque mot.'],
+  ['Relisez', 'L’aperçu et des conseils par règles signalent ce qui manque, sans rien écrire à votre place.'],
+  ['Exportez et envoyez', 'PDF ou Word, au modèle choisi : vous gardez la main sur chaque mot.'],
 ] as const;
 
 export const faq = [
   ['Qu’est-ce qu’un score ATS ?', 'Une estimation de la facilité avec laquelle un logiciel de tri de candidatures lit votre CV. Ce n’est pas une garantie d’entretien.'],
-  ['L’IA invente-t-elle des expériences ?', 'Non. Elle reformule et structure ce que vous avez saisi, et vous validez chaque proposition.'],
-  ['Puis-je importer mon CV actuel ?', 'Oui, aux formats PDF et Word. Vous vérifiez les champs reconnus avant de continuer.'],
+  ['L’IA invente-t-elle des expériences ?', 'Aucune IA n’est active aujourd’hui. Quand elle le sera, elle reformulera ce que vous avez saisi, et vous validerez chaque proposition.'],
+  ['Puis-je importer mon CV actuel ?', 'Pas encore. L’import des fichiers PDF et Word est en préparation.'],
   ['Mes données sont-elles privées ?', 'Le principe du produit : vos documents vous appartiennent et sont supprimables à tout moment.'],
 ] as const;

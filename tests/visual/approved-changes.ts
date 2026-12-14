@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { advice } from '../../src/features/cv/advice';
 import { score } from '../../src/features/cv/score';
-import { demoCv } from '../../src/features/demo/data';
+import { demoCv, faq, steps } from '../../src/features/demo/data';
+import { LANDING } from '../../src/features/marketing/content';
 import { EXAMPLE_CVS } from '../support/cvs';
 
 /* Changements approuvés par rapport aux maquettes (docs/DECISIONS.md). Ils sont appliqués en mémoire
@@ -13,7 +14,7 @@ export async function approvedChanges(page: Page, mockup: string) {
   const real = { tips: advice(demoCv), parts: score(demoCv).parts, cvs: EXAMPLE_CVS.map((c) => ({ name: c.name, meta: c.meta })) };
   /* Le bloc ajouté aux maquettes reprend les règles de l'application, lues à la source. */
   const photoCss = readFileSync('src/styles/app.css', 'utf8').split(/\r?\n/).filter((line) => /^\.photo-(field|thumb|body)\b/.test(line)).join('\n');
-  await page.addInitScript(({ name, tips, parts, cvs, photoCss }) => document.addEventListener('DOMContentLoaded', () => {
+  await page.addInitScript(({ name, tips, parts, cvs, photoCss, landing, steps, faq }) => document.addEventListener('DOMContentLoaded', () => {
     /* Phase 2 : les valeurs fictives préremplies disparaissent, les comptes sont réels. */
     const field = (selector: string, placeholder: string) => {
       const input = document.querySelector<HTMLInputElement>(selector);
@@ -47,6 +48,31 @@ export async function approvedChanges(page: Page, mockup: string) {
     if (name === 'index') {
       one('#modeles h2')!.textContent = 'Des modèles clairs et soignés';
       one('.foot .demo-tag')!.textContent = 'Mentions légales · Conditions d’utilisation · Confidentialité · Cookies';
+      /* La page n'annonce que ce qui fonctionne ; le reste porte « Bientôt ». */
+      one('.hero-copy p')!.textContent = landing.hero;
+      one('#modeles .title p')!.textContent = landing.modelsNote;
+      one('#tarifs .title p')!.textContent = landing.plansNote;
+      const features = [...document.querySelectorAll<HTMLElement>('#fonctions .feature')];
+      const soon = '<span class="chip self-start">' + landing.soon + '</span>';
+      [landing.adapt, landing.applications, landing.importCv, landing.letters].forEach((value, i) => {
+        const paragraph = features[i]!.querySelector('p')!;
+        paragraph.textContent = value;
+        paragraph.insertAdjacentHTML('afterend', soon);
+      });
+      features[4]!.querySelector('p')!.textContent = landing.versionsText;
+      features[4]!.querySelectorAll('.chip').forEach((chip, i) => { chip.textContent = landing.versionsChips[i]!; });
+      document.querySelectorAll<HTMLElement>('.plan').forEach((plan, i) => { plan.querySelector('.btn')!.textContent = i ? landing.soon : landing.freeCta; });
+      document.querySelectorAll<HTMLElement>('.faq details p').forEach((p, i) => { p.textContent = faq[i]![1]; });
+      document.querySelectorAll<HTMLElement>('.step').forEach((step, i) => {
+        step.querySelector('h3')!.textContent = steps[i]![0];
+        step.querySelector('p')!.textContent = steps[i]![1];
+      });
+    }
+    if (name === 'inscription') {
+      document.querySelectorAll<HTMLElement>('.auth-side .list .grow').forEach((row, i) => {
+        row.querySelector('b')!.textContent = steps[i]![0];
+        row.querySelector('span')!.textContent = steps[i]![1];
+      });
     }
 
     /* Phase 3 : CV réels. Ce qui reste fictif est annoncé comme exemple. */
@@ -102,5 +128,5 @@ export async function approvedChanges(page: Page, mockup: string) {
         icon.innerHTML = rows[0]!.querySelector('.tile-ico')!.innerHTML;
       });
     }
-  }), { name: mockup, photoCss, ...real });
+  }), { name: mockup, photoCss, landing: LANDING, steps, faq, ...real });
 }

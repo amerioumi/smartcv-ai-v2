@@ -13,7 +13,9 @@ import { LineChart } from '@/ui/LineChart';
 import { Ring } from '@/ui/Ring';
 import { Brand, Env } from '@/ui/shells';
 import { ToolButtons } from '@/ui/ToolButtons';
+import { LANDING } from './content';
 
+const Soon = () => <span className="chip self-start">{LANDING.soon}</span>;
 const delay = (d: string) => ({ '--d': d }) as CSSProperties;
 const TEMPLATES: [Template, string, string][] = [['colonne', 'Colonne', '#1f5fd6'], ['classique', 'Classique', '#243043'], ['lateral', 'Latéral', '#243043']];
 const LEGAL = [['/mentions-legales', 'Mentions légales'], ['/conditions-utilisation', 'Conditions d’utilisation'], ['/confidentialite', 'Confidentialité'], ['/cookies', 'Cookies']] as const;
@@ -35,7 +37,7 @@ export function LandingScreen() {
         <section className="hero">
           <div className="hero-copy glass rise">
             <h1>Votre parcours,<br />en pleine lumière.</h1>
-            <p>Écrivez, mesurez et adaptez votre CV à chaque offre. SmartCV AI propose, vous gardez le dernier mot.</p>
+            <p>{LANDING.hero}</p>
             <div className="hero-cta">
               <Link className="btn btn-primary" href="/createur">Créer mon CV <IconSpan name="arrow" /></Link>
               <Link className="btn btn-ghost" href="/tableau-de-bord">Voir le tableau de bord</Link>
@@ -68,12 +70,12 @@ export function LandingScreen() {
         <section className="section" id="fonctions">
           <div className="title glass"><h2>Un seul espace, de la page blanche à l’envoi</h2><p className="muted">Chaque outil reste à portée de regard.</p></div>
           <div className="bento">
-            <article className="feature glass spot c8"><h3>Adaptation à l’offre</h3><p>Collez une annonce : les écarts apparaissent, avec une reformulation proposée pour chacun.</p>
+            <article className="feature glass spot c8"><h3>Adaptation à l’offre</h3><p>{LANDING.adapt}</p><Soon />
               <div className="compare"><div className="inner"><span className="chip">Avant</span><p style={{ margin: '10px 0 0' }}>« Refonte du parcours d’inscription. »</p></div><div className="inner" style={{ boxShadow: 'inset 0 0 0 1.5px var(--accent)' }}><span className="chip">Proposé</span><p style={{ margin: '10px 0 0', color: 'var(--text)' }}>« Refonte du parcours d’inscription mobile, validée par des tests utilisateurs. »</p></div></div></article>
-            <article className="feature glass spot c4"><h3>Candidatures</h3><p>Chaque envoi, jusqu’à la réponse.</p><div data-list="pipeline"><Pipeline /></div></article>
-            <article className="feature glass spot c4"><h3>Import</h3><p>Déposez un PDF ou un document Word, vérifiez, c’est repris.</p><button className="btn btn-ghost" type="button" onClick={() => router.push('/documents#import')}><IconSpan name="upload" />Importer un CV</button></article>
-            <article className="feature glass spot c4"><h3>Lettres de motivation</h3><p>Un brouillon fondé sur votre parcours, dans le ton choisi.</p><div className="chips"><span className="chip">Sobre</span><span className="chip">Chaleureux</span><span className="chip">Direct</span></div></article>
-            <article className="feature glass spot c4"><h3>Versions</h3><p>Une version par offre, toutes retrouvables.</p><div className="chips"><span className="chip">Studio Lumen</span><span className="chip">Anglais</span><span className="chip">Senior</span></div></article>
+            <article className="feature glass spot c4"><h3>Candidatures</h3><p>{LANDING.applications}</p><Soon /><div data-list="pipeline"><Pipeline /></div></article>
+            <article className="feature glass spot c4"><h3>Import</h3><p>{LANDING.importCv}</p><Soon /><button className="btn btn-ghost" type="button" onClick={() => router.push('/documents#import')}><IconSpan name="upload" />Importer un CV</button></article>
+            <article className="feature glass spot c4"><h3>Lettres de motivation</h3><p>{LANDING.letters}</p><Soon /><div className="chips"><span className="chip">Sobre</span><span className="chip">Chaleureux</span><span className="chip">Direct</span></div></article>
+            <article className="feature glass spot c4"><h3>Versions</h3><p>{LANDING.versionsText}</p><div className="chips">{LANDING.versionsChips.map((c) => (<span key={c} className="chip">{c}</span>))}</div></article>
           </div>
         </section>
 
@@ -83,7 +85,7 @@ export function LandingScreen() {
         </section>
 
         <section className="section" id="modeles">
-          <div className="title glass"><h2>Des modèles clairs et soignés</h2><p className="muted">Sobres à l’impression, lisibles par les logiciels.</p></div>
+          <div className="title glass"><h2>Des modèles clairs et soignés</h2><p className="muted">{LANDING.modelsNote}</p></div>
           <div className="tpl-grid">
             {TEMPLATES.map(([id, label, accent]) => (
               <article key={id} className="tpl glass spot"><CvFit cv={demoCv} template={id} accent={accent} /><footer><span>{label}</span><Link className="btn btn-ghost btn-sm" href={`/createur?modele=${id}`}>Utiliser</Link></footer></article>
@@ -92,7 +94,7 @@ export function LandingScreen() {
         </section>
 
         <section className="section" id="tarifs">
-          <div className="title glass"><h2>Commencez gratuitement</h2><p className="muted">Tarifs provisoires, à confirmer avant lancement.</p></div>
+          <div className="title glass"><h2>Commencez gratuitement</h2><p className="muted">{LANDING.plansNote}</p></div>
           <div data-list="plans">
             <div className="plans">
               {plans.map((p) => (
@@ -100,7 +102,7 @@ export function LandingScreen() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><h3>{p.name}</h3>{p.featured && <span className="chip">Recommandé</span>}</div>
                   <div className="price">{p.price} <small>{p.per}</small></div>
                   <ul>{p.items.map((item) => (<li key={item}><Icon name="check" />{item}</li>))}</ul>
-                  <Link className={`btn ${p.featured ? 'btn-primary' : 'btn-ghost'}`} href="/tableau-de-bord">{p.cta}</Link>
+                  <Link className={`btn ${p.featured ? 'btn-primary' : 'btn-ghost'}`} href="/inscription">{p.featured || p.price !== '0 €' ? LANDING.soon : LANDING.freeCta}</Link>
                 </article>
               ))}
             </div>
