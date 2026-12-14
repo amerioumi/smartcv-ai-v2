@@ -178,6 +178,8 @@ export const aiUsage = pgTable('ai_usage', {
   outputTokens: integer('output_tokens').notNull().default(0),
   costMicro: bigint('cost_micro', { mode: 'number' }).notNull().default(0),
   status: text('status').notNull(),
+  /* Envois faits au fournisseur, reprise comprise. */
+  attempts: integer('attempts').notNull().default(0),
   inputHash: text('input_hash').notNull(),
   result: jsonb('result'),
   createdAt: at('created_at'),
@@ -187,6 +189,7 @@ export const aiUsage = pgTable('ai_usage', {
 export const aiBudget = pgTable('ai_budget', {
   period: text('period').primaryKey(),
   costMicro: bigint('cost_micro', { mode: 'number' }).notNull().default(0),
+  calls: integer('calls').notNull().default(0),
 });
 
 export const letter = pgTable('letter', {

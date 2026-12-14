@@ -4,7 +4,7 @@ import { getAccount } from '@/features/account/data';
 import { CreatorScreen } from '@/features/cv/CreatorScreen';
 import { ACCENTS, toAccent, toModel } from '@/features/cv/model';
 import { listCvs } from '@/features/cv/store';
-import { getProvider } from '@/server/ai/provider';
+import { isSimulated } from '@/server/ai/provider';
 import { requireUser } from '@/server/auth/session';
 
 export const metadata: Metadata = { title: 'Créateur de CV' };
@@ -20,5 +20,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   if (cv && !doc) redirect('/documents');
   const model = toModel(modele);
   const choice = model ? { model, accent: toAccent(accent) ?? ACCENTS[0][0] } : undefined;
-  return <CreatorScreen doc={doc ?? null} choice={choice} fresh={nouveau !== undefined} exportFormat={account.exportFormat} simulated={getProvider().id === 'mock'} />;
+  return <CreatorScreen doc={doc ?? null} choice={choice} fresh={nouveau !== undefined} exportFormat={account.exportFormat} simulated={isSimulated()} />;
 }

@@ -1,5 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
+import { parseOverrides, TIER_MODELS } from './ai/routing';
 
 export const isLocalUrl = (url: string) => ['localhost', '127.0.0.1'].includes(new URL(url).hostname);
 
@@ -25,7 +26,12 @@ export const envSchema = z
     AI_PROVIDER: z.enum(['mock', 'claude']).default('mock'),
     ANTHROPIC_API_KEY: z.string().optional(),
     AI_ALLOW_PAID_CALLS: z.enum(['true', 'false']).default('false'),
-    AI_MODEL: z.enum(['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']).default('claude-opus-5-5'),
+    /* « fonction=modèle », pour s'écarter de l'attribution de src/server/ai/routing.ts. */
+    AI_TASK_MODELS: z.string().default(''),
+    /* Sans cet accord écrit, aucune fonction ne peut être confiée au modèle le plus cher. */
+    AI_ALLOW_PREMIUM: z.enum(['true', 'false']).default('false'),
+    /* Plafond d'essai : la dépense cumulée depuis le début ne le dépasse jamais. */
+    AI_TOTAL_CAP_USD: z.coerce.number().nonnegative().default(1),
     /* Pour les tests seulement : un faux service sur cette machine. */
     AI_BASE_URL: z.url().optional(),
     /* Limites, en dollars et en nombre de demandes. */
@@ -36,6 +42,9 @@ export const envSchema = z
   })
   .superRefine((env, ctx) => {
     const refuse = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
+    const overrides = parseOverrides(env.AI_TASK_MODELS);
+    if (!overrides) refuse('AI_TASK_MODELS', 'fonction ou modèle inconnu');
+    else if (env.AI_ALLOW_PREMIUM !== 'true' && Object.values(overrides).includes(TIER_MODELS.premium)) refuse('AI_ALLOW_PREMIUM', 'requis pour confier une fonction au modèle premium');
     /* La clé ne doit pouvoir partir que chez le fournisseur, ou vers un faux service local. */
     if (env.AI_BASE_URL && !isLocalUrl(env.AI_BASE_URL)) refuse('AI_BASE_URL', 'réservé aux tests locaux');
     if (env.EMAIL_TRANSPORT === 'smtp' && !env.SMTP_URL) refuse('SMTP_URL', 'requis avec EMAIL_TRANSPORT=smtp');

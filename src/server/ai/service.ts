@@ -5,11 +5,12 @@ import { createHash } from 'node:crypto';
 import { and, desc, eq, gte, isNotNull, lt, sql } from 'drizzle-orm';
 import type { AiMeta, AiTask } from '@/features/ai/types';
 import { getDb, withUser } from '@/server/db/client';
-import { aiBudget, aiUsage, consent } from '@/server/db/schema';
+import { aiUsage, consent } from '@/server/db/schema';
 import { getEnv } from '@/server/env';
+import { reserve, settle } from './budget';
 import { AiError } from './errors';
 import { costMicro } from './pricing';
-import { getProvider } from './provider';
+import { getProvider, inputBound, isSimulated } from './provider';
 import { TASKS, type Inputs, type Outputs } from './tasks';
 
 const MICRO = 1_000_000;
@@ -17,24 +18,11 @@ const MAX_INPUT = 40_000;
 
 const startOfDay = () => new Date(new Date().toISOString().slice(0, 10));
 const startOfMonth = () => new Date(`${new Date().toISOString().slice(0, 7)}-01`);
-export const period = () => new Date().toISOString().slice(0, 7);
 
 export async function hasConsent(userId: string): Promise<boolean> {
   const [last] = await withUser(userId, (tx) => tx.select({ granted: consent.granted }).from(consent).where(and(eq(consent.userId, userId), eq(consent.kind, 'ai'))).orderBy(desc(consent.id)).limit(1));
   return last?.granted ?? false;
 }
-
-/* Ajoute au total du mois, seulement si le plafond n'est pas dépassé : une seule instruction, donc
-   deux demandes simultanées ne peuvent pas passer ensemble. */
-async function reserveGlobal(amount: number, cap: number): Promise<boolean> {
-  if (amount === 0) return true;
-  if (amount > cap) return false;
-  const rows = await getDb().insert(aiBudget).values({ period: period(), costMicro: amount })
-    .onConflictDoUpdate({ target: aiBudget.period, set: { costMicro: sql`${aiBudget.costMicro} + ${amount}` }, setWhere: sql`${aiBudget.costMicro} + ${amount} <= ${cap}` })
-    .returning({ total: aiBudget.costMicro });
-  return rows.length > 0;
-}
-const adjustGlobal = (delta: number) => (delta === 0 ? Promise.resolve() : getDb().update(aiBudget).set({ costMicro: sql`greatest(0, ${aiBudget.costMicro} + ${delta})` }).where(eq(aiBudget.period, period())));
 
 export async function spent(userId: string) {
   const [row] = await withUser(userId, (tx) => tx.select({
@@ -56,7 +44,7 @@ export async function usageSummary(userId: string) {
     output: sql<number>`coalesce(sum(${aiUsage.outputTokens}), 0)::int`,
     cost: sql<number>`coalesce(sum(${aiUsage.costMicro}), 0)::float8`,
   }).from(aiUsage).where(and(eq(aiUsage.userId, userId), gte(aiUsage.createdAt, startOfMonth()))).groupBy(aiUsage.task).orderBy(aiUsage.task));
-  return { ...total, tasks, simulated: getProvider().id === 'mock', maxCalls: env.AI_USER_DAILY_CALLS, maxDay: env.AI_USER_DAILY_USD * MICRO, maxMonth: env.AI_USER_MONTHLY_USD * MICRO };
+  return { ...total, tasks, simulated: isSimulated(), maxCalls: env.AI_USER_DAILY_CALLS, maxDay: env.AI_USER_DAILY_USD * MICRO, maxMonth: env.AI_USER_MONTHLY_USD * MICRO };
 }
 export type UsageSummary = Awaited<ReturnType<typeof usageSummary>>;
 
@@ -64,14 +52,14 @@ export async function runTask<K extends AiTask>(userId: string, name: K, input: 
   if (!(await hasConsent(userId))) throw new AiError('CONSENT');
   const env = getEnv();
   const task = TASKS[name];
-  const provider = getProvider();
+  const provider = getProvider(name);
   /* « < » est échappé : une annonce ne peut pas refermer la balise des données. */
   const content = `<donnees>\n${JSON.stringify(input).replace(/</g, '\\u003c')}\n</donnees>`;
   if (content.length > MAX_INPUT) throw new AiError('TOO_LONG');
   const hash = createHash('sha256').update(`${provider.id}\n${provider.model}\n${name}\n${content}`).digest('hex');
   const meta = { simulated: provider.id === 'mock', cached: false };
   /* Ce que coûterait la réponse la plus longue : réservé avant l'appel. */
-  const estimate = provider.id === 'mock' ? 0 : costMicro(provider.model, { input: Math.ceil((task.system.length + content.length) / 2.5), output: task.maxTokens, cacheRead: 0, cacheWrite: 0 });
+  const estimate = provider.id === 'mock' ? 0 : costMicro(provider.model, { input: inputBound({ system: task.system, content, schema: task.schema }), output: task.maxTokens, cacheRead: 0, cacheWrite: 0 });
 
   const reserved = await withUser(userId, async (tx) => {
     /* Une demande à la fois par compte pour ces vérifications. */
@@ -97,9 +85,11 @@ export async function runTask<K extends AiTask>(userId: string, name: K, input: 
   if ('cached' in reserved) return { data: task.finish(reserved.cached, input), meta: { ...meta, cached: true } };
 
   const close = (values: Partial<typeof aiUsage.$inferInsert>) => withUser(userId, (tx) => tx.update(aiUsage).set(values).where(eq(aiUsage.id, reserved.id)));
-  if (!(await reserveGlobal(estimate, env.AI_GLOBAL_MONTHLY_USD * MICRO))) {
+  try {
+    await reserve(estimate);
+  } catch (error) {
     await withUser(userId, (tx) => tx.delete(aiUsage).where(eq(aiUsage.id, reserved.id)));
-    throw new AiError('BUDGET_GLOBAL');
+    throw error;
   }
 
   try {
@@ -109,20 +99,22 @@ export async function runTask<K extends AiTask>(userId: string, name: K, input: 
     try {
       data = task.finish(reply.raw, input);
     } catch {
-      await close({ status: 'failed', inputTokens: reply.usage.input, outputTokens: reply.usage.output, costMicro: cost, model: reply.model });
-      await adjustGlobal(cost - estimate);
+      await close({ status: 'failed', inputTokens: reply.usage.input, outputTokens: reply.usage.output, costMicro: cost, model: reply.model, attempts: reply.attempts });
+      await settle(estimate, cost, provider.id === 'mock' ? 0 : reply.attempts);
+      /* Déjà compté : l'erreur ne porte pas d'envoi. */
       throw new AiError('INVALID_OUTPUT');
     }
-    await close({ status: 'ok', inputTokens: reply.usage.input + reply.usage.cacheRead + reply.usage.cacheWrite, outputTokens: reply.usage.output, costMicro: cost, model: reply.model, result: reply.raw });
-    await adjustGlobal(cost - estimate);
+    await close({ status: 'ok', inputTokens: reply.usage.input + reply.usage.cacheRead + reply.usage.cacheWrite, outputTokens: reply.usage.output, costMicro: cost, model: reply.model, attempts: reply.attempts, result: reply.raw });
+    await settle(estimate, cost, provider.id === 'mock' ? 0 : reply.attempts);
     return { data, meta };
   } catch (error) {
     if (error instanceof AiError && error.code === 'INVALID_OUTPUT' && !error.usage) throw error;
+    const attempts = error instanceof AiError ? error.attempts : 1;
     /* Sans réponse, on ignore si la demande a été facturée : après un délai dépassé, l'estimation reste. */
     const usage = error instanceof AiError ? error.usage : undefined;
     const cost = usage ? costMicro(usage.model, usage) : error instanceof AiError && error.code === 'TIMEOUT' ? estimate : 0;
-    await close({ status: 'failed', costMicro: cost, inputTokens: usage?.input ?? 0, outputTokens: usage?.output ?? 0 });
-    await adjustGlobal(cost - estimate);
+    await close({ status: 'failed', costMicro: cost, attempts, inputTokens: usage?.input ?? 0, outputTokens: usage?.output ?? 0 });
+    await settle(estimate, cost, provider.id === 'mock' ? 0 : attempts);
     if (error instanceof AiError) throw error;
     console.error('IA :', error instanceof Error ? error.message : error);
     throw new AiError('UNAVAILABLE');

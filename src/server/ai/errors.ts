@@ -1,10 +1,11 @@
-export type AiCode = 'CONSENT' | 'CALLS' | 'BUDGET_DAY' | 'BUDGET_MONTH' | 'BUDGET_GLOBAL' | 'PENDING' | 'BUSY' | 'TIMEOUT' | 'UNAVAILABLE' | 'CONFIG' | 'REFUSED' | 'INVALID_OUTPUT' | 'TOO_LONG';
+export type AiCode = 'CONSENT' | 'CALLS' | 'BUDGET_DAY' | 'BUDGET_MONTH' | 'BUDGET_GLOBAL' | 'BUDGET_TOTAL' | 'PENDING' | 'BUSY' | 'TIMEOUT' | 'UNAVAILABLE' | 'CONFIG' | 'REFUSED' | 'INVALID_OUTPUT' | 'TOO_LONG';
 
 export const AI_ERRORS: Record<AiCode, string> = {
   CONSENT: 'Autorisez d’abord l’envoi de vos textes à l’assistant.',
   CALLS: 'Vous avez atteint le nombre de demandes d’aujourd’hui. Revenez demain.',
   BUDGET_DAY: 'La limite de dépense du jour est atteinte. Revenez demain.',
   BUDGET_MONTH: 'La limite de dépense du mois est atteinte.',
+  BUDGET_TOTAL: 'Le plafond d’essai de l’assistant est atteint. L’administrateur doit le relever.',
   BUDGET_GLOBAL: 'Le plafond de dépense de l’application est atteint. L’assistant reprendra le mois prochain.',
   PENDING: 'La même demande est déjà en cours.',
   BUSY: 'Le service d’IA est très sollicité. Réessayez dans un instant.',
@@ -18,5 +19,5 @@ export const AI_ERRORS: Record<AiCode, string> = {
 
 /* `usage` : ce qui a tout de même été consommé, à compter. */
 export class AiError extends Error {
-  constructor(public code: AiCode, public usage?: { input: number; output: number; cacheRead: number; cacheWrite: number; model: string }) { super(code); }
+  constructor(public code: AiCode, public usage?: { input: number; output: number; cacheRead: number; cacheWrite: number; model: string }, public attempts = 0) { super(code); }
 }
