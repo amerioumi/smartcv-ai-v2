@@ -33,6 +33,8 @@ export default defineConfig({
   projects: [
     { name: 'e2e', testMatch: 'e2e/**/*.spec.ts' },
     { name: 'visual', testMatch: 'visual/**/*.spec.ts', use: { launchOptions: { args: STABLE_RENDERING } } },
+    /* Écrans validés qui n'ont pas de maquette fidèle : références versionnées, mêmes seuils. */
+    { name: 'approved', testMatch: 'approved/**/*.spec.ts', snapshotPathTemplate: 'tests/approved/__screens__/{arg}{ext}', use: { launchOptions: { args: STABLE_RENDERING } } },
   ],
   webServer: againstMockups
     ? undefined

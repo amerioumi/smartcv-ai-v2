@@ -24,6 +24,7 @@
     "visual:reference": "node scripts/visual.mjs reference",
     "visual:stability": "node scripts/visual.mjs stability",
     "visual:check": "node scripts/visual.mjs check",
+    "visual:approve": "node scripts/visual.mjs approve",
     "verify:maquettes": "node scripts/verify-maquettes.mjs",
     "check": "npm run verify:maquettes && npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e"
   },

@@ -1,0 +1,282 @@
+{
+ "offer": "Nous recherchons un Product Designer maîtrisant Figma, le design system, la recherche utilisateur, le prototypage et Jira. Figma au quotidien.",
+ "result": {
+  "technical": 100,
+  "content": 74,
+  "groups": [
+   [
+    "lecture",
+    100
+   ],
+   [
+    "structure",
+    100
+   ],
+   [
+    "coordonnees",
+    100
+   ],
+   [
+    "forme",
+    100
+   ]
+  ],
+  "rules": [
+   {
+    "id": "texte",
+    "group": "lecture",
+    "weight": 20,
+    "status": "ok",
+    "title": "Texte sélectionnable",
+    "detail": "614 caractères lus."
+   },
+   {
+    "id": "complet",
+    "group": "lecture",
+    "weight": 10,
+    "status": "ok",
+    "title": "Tout le contenu est lu",
+    "detail": "Tout ce que vous avez saisi se retrouve dans le fichier."
+   },
+   {
+    "id": "caracteres",
+    "group": "lecture",
+    "weight": 5,
+    "status": "ok",
+    "title": "Caractères lisibles",
+    "detail": "Aucun caractère abîmé détecté."
+   },
+   {
+    "id": "experiences",
+    "group": "structure",
+    "weight": 10,
+    "status": "ok",
+    "title": "Rubrique « Expériences » reconnue",
+    "detail": "Titre reconnu dans le texte."
+   },
+   {
+    "id": "education",
+    "group": "structure",
+    "weight": 6,
+    "status": "ok",
+    "title": "Rubrique « Formation » reconnue",
+    "detail": "Titre reconnu dans le texte."
+   },
+   {
+    "id": "skills",
+    "group": "structure",
+    "weight": 6,
+    "status": "ok",
+    "title": "Rubrique « Compétences » reconnue",
+    "detail": "Titre reconnu dans le texte."
+   },
+   {
+    "id": "poste",
+    "group": "structure",
+    "weight": 5,
+    "status": "ok",
+    "title": "Poste visé indiqué",
+    "detail": "« Designer produit »"
+   },
+   {
+    "id": "dates",
+    "group": "structure",
+    "weight": 8,
+    "status": "ok",
+    "title": "Expériences datées",
+    "detail": "Chaque expérience a une période."
+   },
+   {
+    "id": "format-dates",
+    "group": "structure",
+    "weight": 4,
+    "status": "ok",
+    "title": "Dates écrites de la même façon",
+    "detail": "Un seul format."
+   },
+   {
+    "id": "email",
+    "group": "coordonnees",
+    "weight": 10,
+    "status": "ok",
+    "title": "Adresse e-mail lue",
+    "detail": "camille.durand@example.com"
+   },
+   {
+    "id": "telephone",
+    "group": "coordonnees",
+    "weight": 6,
+    "status": "ok",
+    "title": "Téléphone lu",
+    "detail": "06 00 00 00 00"
+   },
+   {
+    "id": "ville",
+    "group": "coordonnees",
+    "weight": 3,
+    "status": "ok",
+    "title": "Ville indiquée",
+    "detail": "Lyon"
+   },
+   {
+    "id": "colonnes",
+    "group": "forme",
+    "weight": 10,
+    "status": "ok",
+    "title": "Une seule colonne",
+    "detail": "Lecture de haut en bas."
+   },
+   {
+    "id": "images",
+    "group": "forme",
+    "weight": 5,
+    "status": "ok",
+    "title": "Sans image ni photo",
+    "detail": "Aucune image."
+   },
+   {
+    "id": "pages",
+    "group": "forme",
+    "weight": 6,
+    "status": "ok",
+    "title": "Longueur raisonnable",
+    "detail": "1 page."
+   },
+   {
+    "id": "profil",
+    "group": "contenu",
+    "weight": 15,
+    "status": "warn",
+    "title": "Profil de quelques phrases",
+    "detail": "142 caractères : c’est court.",
+    "advice": "Deux à quatre phrases sur votre parcours et ce que vous visez, sans rien ajouter que vous ne puissiez défendre."
+   },
+   {
+    "id": "decrites",
+    "group": "contenu",
+    "weight": 15,
+    "status": "ok",
+    "title": "Expériences décrites",
+    "detail": "Chaque expérience est décrite."
+   },
+   {
+    "id": "chiffres",
+    "group": "contenu",
+    "weight": 20,
+    "status": "warn",
+    "title": "Résultats chiffrés",
+    "detail": "1 ligne sur 4 contient un chiffre.",
+    "advice": "Ajoutez des chiffres (volume, délai, effectif, pourcentage) uniquement s’ils sont exacts."
+   },
+   {
+    "id": "longueur",
+    "group": "contenu",
+    "weight": 8,
+    "status": "ok",
+    "title": "Lignes courtes",
+    "detail": "Aucune ligne trop longue."
+   },
+   {
+    "id": "style",
+    "group": "contenu",
+    "weight": 5,
+    "status": "ok",
+    "title": "Style direct",
+    "detail": "Pas de « je » dans les réalisations."
+   },
+   {
+    "id": "repetitions",
+    "group": "contenu",
+    "weight": 5,
+    "status": "ok",
+    "title": "Pas de répétition",
+    "detail": "Aucune ligne en double."
+   },
+   {
+    "id": "competences",
+    "group": "contenu",
+    "weight": 12,
+    "status": "warn",
+    "title": "Compétences listées",
+    "detail": "4 compétences.",
+    "advice": "Citez de 5 à 25 savoir-faire et outils que vous pratiquez réellement."
+   },
+   {
+    "id": "formation",
+    "group": "contenu",
+    "weight": 10,
+    "status": "ok",
+    "title": "Formation renseignée",
+    "detail": "Au moins un diplôme ou une formation."
+   }
+  ],
+  "match": {
+   "terms": [
+    {
+     "term": "Figma",
+     "weight": 3,
+     "found": [
+      "Compétences"
+     ],
+     "ignored": false
+    },
+    {
+     "term": "design system",
+     "weight": 2,
+     "found": [
+      "Expériences",
+      "Compétences"
+     ],
+     "ignored": false
+    },
+    {
+     "term": "Jira",
+     "weight": 2,
+     "found": [],
+     "ignored": false
+    },
+    {
+     "term": "prototypage",
+     "weight": 2,
+     "found": [
+      "Compétences"
+     ],
+     "ignored": false
+    },
+    {
+     "term": "recherche utilisateur",
+     "weight": 2,
+     "found": [
+      "Compétences"
+     ],
+     "ignored": false
+    }
+   ],
+   "score": 82
+  },
+  "text": "Camille Durand\nDesigner produit\ncamille.durand@example.com\n06 00 00 00 00\nLyon\nProfil\nDesigner produit avec 5 ans d'expérience sur des applications web et mobiles. J'aime transformer des parcours complexes en interfaces claires.\nExpériences\nDesigner produit\n2023 – aujourd’hui\nStudio Méridienne\nRefonte du parcours d'inscription de l'application mobile\nMise en place d'un design system partagé avec les développeurs\nUI designer\n2021 – 2023\nAgence Boréale\nConception de 14 sites et applications pour des clients variés\nAnimation d’ateliers de co-conception\nFormation\nMaster Design d’interaction\n2019 – 2021\nÉcole des Arts Numériques (fictive)\nCompétences\nRecherche utilisateur, Prototypage, Design system, Figma",
+  "pages": 1,
+  "parts": [
+   [
+    "Poste visé",
+    "Designer produit"
+   ],
+   [
+    "Profil",
+    "Designer produit avec 5 ans d'expérience sur des applications web et mobiles. J'aime transformer des parcours complexes en interfaces claires."
+   ],
+   [
+    "Expériences",
+    "Designer produit\nStudio Méridienne\nRefonte du parcours d'inscription de l'application mobile\nMise en place d'un design system partagé avec les développeurs\nUI designer\nAgence Boréale\nConception de 14 sites et applications pour des clients variés\nAnimation d’ateliers de co-conception"
+   ],
+   [
+    "Formation",
+    "Master Design d’interaction\nÉcole des Arts Numériques (fictive)"
+   ],
+   [
+    "Compétences",
+    "Recherche utilisateur, Prototypage, Design system, Figma"
+   ]
+  ]
+ }
+}
