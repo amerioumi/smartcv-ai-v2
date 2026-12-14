@@ -162,6 +162,16 @@ L'ajout et le retrait de formations, les limites de saisie des champs et la nouv
 - **PDF numérisés** : reconnaissance par `tesseract.js` (Apache 2.0) dans le processus isolé, données françaises installées avec l'application, aucun appel réseau, 3 pages et 90 secondes au plus. L'analyse ATS les signale toujours comme illisibles par un logiciel.
 - **Photo à l'import** : proposée, jamais cochée d'avance ; recadrable ensuite. Celle d'un document numérisé n'est pas extraite.
 - **Références visuelles ATS** : `tests/approved/`, versionnées, mêmes seuils ; `npm run visual:approve` les refait après un changement accepté.
+- **« Mes documents »** : les quatre boutons d'une carte sont disposés sur deux colonnes ; un test vérifie qu'ils ne se touchent ni ne débordent à 390, 820 et 1280 px.
+
+### Limites restantes de la phase 4
+
+- Mots-clés : un synonyme absent du lexique n'est pas reconnu, un outil inconnu écrit en minuscules non plus.
+- Import : lecture par des règles ; une mise en page inhabituelle laisse des champs vides ou mal rangés, à corriger à la vérification.
+- OCR : français seulement, 3 premières pages, 90 secondes ; des erreurs de lecture sont possibles.
+- Fichiers PDF de plus de 15 pages refusés.
+- Photo : non extraite d'un document numérisé.
+- ATS : des règles techniques, pas la simulation d'un logiciel de recrutement donné.
 
 ## Phase 5 — assistant d'IA
 
@@ -171,4 +181,11 @@ L'ajout et le retrait de formations, les limites de saisie des champs et la nouv
   préremplis. Leurs références visuelles seront créées après validation de ces trois écrans.
 - Créateur : une carte « Assistant » est ajoutée au-dessus des conseils. Tableau de bord : le nombre de lettres
   est réel. Les maquettes restent intactes ; ces deux changements sont appliqués en mémoire à la comparaison.
+- Un modèle par fonction (Haiku simple, Sonnet complexe, Opus seulement sur autorisation), sans repli
+  automatique ; plafond d'essai de 1 $ au total, réservé avant chaque appel.
+- Contrôle renforcé contre l'exagération des responsabilités, par familles de mots : il écarte plutôt trop que
+  pas assez.
+- Comparaison des modèles : protocole et règle de décision fixés avant l'essai ([PROTOCOLE-IA.md](PROTOCOLE-IA.md)).
+- Références visuelles des trois écrans préparées (`tests/approved/ai.spec.ts`), comparées seulement après
+  validation : `npm run visual:approve -- ai.spec`.
 - Détail : [IA.md](IA.md).

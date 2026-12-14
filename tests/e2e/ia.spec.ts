@@ -139,6 +139,19 @@ test('adaptation : écarts repérés, choix, comparaison, copie et scores recalc
   await expect(dialog().getByRole('status')).toContainText(/Score ATS technique : \d+ avant, \d+ après/, { timeout: 90_000 });
   await open('/documents');
   await expect(page.locator('article.doc')).toHaveCount(2);
+  /* Point de consolidation de la phase 4 : les boutons d'une carte ne se touchent ni ne débordent. */
+  for (const width of [390, 820, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const gap = await page.locator('article.doc').first().evaluate((card) => {
+      const edge = card.getBoundingClientRect();
+      const boxes = [...card.querySelectorAll('.wrapline:last-child > *')].map((b) => b.getBoundingClientRect());
+      const gaps = boxes.flatMap((a, i) => boxes.slice(i + 1).map((b) => Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom)));
+      return boxes.every((b) => b.left >= edge.left && b.right <= edge.right) ? Math.min(...gaps) : -1;
+    });
+    expect(gap, `largeur ${width}`).toBeGreaterThanOrEqual(4);
+    await shot(`documents-${width}`);
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
 });
 
 test('lettre : générée, corrigée, enregistrée, exportée en PDF et Word', async () => {
