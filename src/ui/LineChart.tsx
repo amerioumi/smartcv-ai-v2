@@ -31,9 +31,12 @@ export function LineChart({ data, height = 200 }: { data: readonly Point[]; heig
   }, []);
 
   const W = width, H = height;
-  const m = { l: 28, r: 34, t: 14, b: 24 }, min = 40, max = 80;
+  const m = { l: 28, r: 34, t: 14, b: 24 };
+  /* L'échelle de la maquette (40 à 80), élargie si une note en sort. */
+  const wide = data.some((d) => d.v < 40 || d.v > 80);
+  const min = wide ? 0 : 40, max = wide ? 100 : 80;
   const last = data.length - 1;
-  const x = (i: number) => m.l + (i * (W - m.l - m.r)) / last;
+  const x = (i: number) => m.l + (i * (W - m.l - m.r)) / Math.max(1, last);
   const y = (v: number) => m.t + ((max - v) / (max - min)) * (H - m.t - m.b);
   const line = data.map((d, i) => `${i ? 'L' : 'M'}${x(i)} ${y(d.v)}`).join('');
   const current = hover ?? last;
@@ -46,12 +49,12 @@ export function LineChart({ data, height = 200 }: { data: readonly Point[]; heig
           <svg
             viewBox={`0 0 ${W} ${H}`}
             role="img"
-            aria-label={`Score ATS sur 8 semaines, de ${first.v} à ${end.v}`}
+            aria-label={`Note de compatibilité, de ${first.v} à ${end.v}`}
             onPointerMove={(e) => {
               const box = e.currentTarget.getBoundingClientRect();
               const k = box.width / W;
               setScale(k);
-              setHover(Math.max(0, Math.min(last, Math.round(((e.clientX - box.left) / k - m.l) / ((W - m.l - m.r) / last)))));
+              setHover(Math.max(0, Math.min(last, Math.round(((e.clientX - box.left) / k - m.l) / ((W - m.l - m.r) / Math.max(1, last))))));
             }}
             onPointerLeave={() => setHover(null)}
           >
@@ -61,13 +64,13 @@ export function LineChart({ data, height = 200 }: { data: readonly Point[]; heig
                 <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
               </linearGradient>
             </defs>
-            {[40, 60, 80].map((v) => (
+            {[min, (min + max) / 2, max].map((v) => (
               <g key={v}>
                 <line x1={m.l} x2={W - m.r} y1={y(v)} y2={y(v)} stroke="var(--grid)" />
                 <text x="0" y={y(v) + 4}>{v}</text>
               </g>
             ))}
-            {data.map((d, i) => (W > 440 || i % 2 === 1 ? <text key={d.l} x={x(i)} y={H - 4} textAnchor="middle">{d.l}</text> : null))}
+            {data.map((d, i) => (W > 440 || i % 2 === 1 ? <text key={i} x={x(i)} y={H - 4} textAnchor="middle">{d.l}</text> : null))}
             <path d={`${line}L${x(last)} ${H - m.b}L${x(0)} ${H - m.b}Z`} fill="url(#chart-fill)" />
             <path d={line} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" />
             <line className="cross" x1={x(current)} x2={x(current)} y1={m.t} y2={H - m.b} stroke="var(--silver)" strokeDasharray="3 3" opacity={hover === null ? 0 : 1} />
@@ -81,8 +84,8 @@ export function LineChart({ data, height = 200 }: { data: readonly Point[]; heig
             <summary>Voir les données</summary>
             <table className="data">
               <tbody>
-                <tr><th>Semaine</th><th>Score</th></tr>
-                {data.map((d) => (<tr key={d.l}><td>{d.l}</td><td>{d.v}</td></tr>))}
+                <tr><th>Analyse</th><th>Note</th></tr>
+                {data.map((d, i) => (<tr key={i}><td>{d.l}</td><td>{d.v}</td></tr>))}
               </tbody>
             </table>
           </details>

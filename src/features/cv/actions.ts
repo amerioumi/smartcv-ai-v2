@@ -32,6 +32,9 @@ export async function createCv(input: { model?: string; accent?: string } = {}) 
     return store.createCv(userId, { model: input.model, accent: input.accent }, prefill);
   });
 }
+export async function createImportedCv(input: { name: string; content: unknown }) {
+  return run((userId) => store.createCv(userId, { name: input.name, content: input.content }));
+}
 export async function saveCv(input: store.SaveInput) { return run((userId) => store.saveCv(userId, input)); }
 export async function loadCv(id: string) { return run((userId) => store.getCv(userId, id)); }
 export async function renameCv(id: string, name: string) { return run((userId) => store.renameCv(userId, id, name)); }

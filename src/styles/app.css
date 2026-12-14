@@ -83,3 +83,17 @@ body:has(.print-root) #grain{display:none}
 .crop-guide.rounded{border-radius:14%}
 .crop-guide.portrait{inset:0 10%;border-radius:4%}
 .field input[type=range]{padding:0;background:none;border:0;accent-color:var(--accent)}
+
+/* Import et analyse. */
+.plain{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px;overflow-wrap:anywhere}
+.plain li{padding-left:10px;border-left:2px solid var(--line)}
+.wide-tile{grid-column:1/-1}
+.launch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px;align-items:start}
+@media (max-width:700px){.launch{grid-template-columns:minmax(0,1fr)}}
+button.chip{cursor:pointer;border:0;font:inherit;font-size:12.5px}
+.chip.off{opacity:.55;text-decoration:line-through}
+.history{list-style:none;display:flex;flex-direction:column;gap:8px}
+.history li{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.history .grow{flex:1 1 240px;min-width:0;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}
+.history [aria-current=true]{font-weight:700}
+.a-crit .wide-labels .hbar{grid-template-columns:92px 1fr 26px}

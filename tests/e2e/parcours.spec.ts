@@ -29,15 +29,6 @@ test('créateur : un modèle demandé est proposé pour le CV ouvert', async ({ 
   await expect(page.locator('.hello .muted')).toHaveText('Enregistré');
 });
 
-test('analyse ATS : les corrections font monter le score', async ({ page }) => {
-  await open(page, '/analyse-ats');
-  const score = page.locator('.ring-label b');
-  await expect(score).toHaveText('72');
-  while (await button(page, 'Corriger').count()) await button(page, 'Corriger').first().click();
-  await expect(score).toHaveText('92');
-  await expect(page.getByText('Très lisible')).toBeVisible();
-});
-
 test('adaptation : accepter les reformulations', async ({ page }) => {
   await open(page, '/adaptation');
   const score = page.locator('.ring-label b');

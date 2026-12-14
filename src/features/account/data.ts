@@ -1,5 +1,6 @@
 import 'server-only';
 import { desc, eq } from 'drizzle-orm';
+import { exportAnalyses } from '@/features/ats/store';
 import { exportCvs } from '@/features/cv/store';
 import { getDb, withUser } from '@/server/db/client';
 import { auditLog, consent, profile, session, user } from '@/server/db/schema';
@@ -25,5 +26,5 @@ export async function exportData(userId: string) {
     consents: await tx.select({ kind: consent.kind, granted: consent.granted, version: consent.version, createdAt: consent.createdAt }).from(consent).where(eq(consent.userId, userId)),
     securityEvents: await tx.select({ event: auditLog.event, createdAt: auditLog.createdAt }).from(auditLog).where(eq(auditLog.userId, userId)),
   }));
-  return { exportedAt: new Date().toISOString(), account: identity, sessions, ...own, cvs: await exportCvs(userId) };
+  return { exportedAt: new Date().toISOString(), account: identity, sessions, ...own, cvs: await exportCvs(userId), analyses: await exportAnalyses(userId) };
 }

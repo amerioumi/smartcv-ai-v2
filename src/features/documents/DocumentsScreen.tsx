@@ -5,6 +5,8 @@ import { useState, type CSSProperties, type FormEvent } from 'react';
 import { deleteCv, duplicateCv, renameCv } from '@/features/cv/actions';
 import { CvFit } from '@/features/cv/CvPaper';
 import { shownPhoto } from '@/features/cv/photo';
+import { ImportPanel, type Imported } from '@/features/import/ImportPanel';
+import { ImportReview } from '@/features/import/ImportReview';
 import { clearDraft } from '@/features/cv/draft';
 import { layoutOf } from '@/features/cv/model';
 import type { CvDoc } from '@/features/cv/store';
@@ -12,7 +14,7 @@ import { ago } from '@/features/cv/time';
 import { LIMITS } from '@/features/cv/validation';
 import { EmptyState } from '@/features/states/EmptyState';
 import { useApp } from '@/ui/AppProvider';
-import { Icon, IconSpan } from '@/ui/icons';
+import { IconSpan } from '@/ui/icons';
 import { Modal } from '@/ui/Modal';
 import { AppHeader, AppShell } from '@/ui/shells';
 
@@ -23,6 +25,7 @@ type Dialog = { kind: 'rename' | 'delete'; doc: CvDoc };
 const plain = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 export function DocumentsScreen({ initial }: { initial: CvDoc[] }) {
+  const [imported, setImported] = useState<Imported | null>(null);
   const { toast } = useApp();
   const [docs, setDocs] = useState(initial);
   const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>('all');
@@ -68,6 +71,8 @@ export function DocumentsScreen({ initial }: { initial: CvDoc[] }) {
     toast('CV supprimé.');
   });
 
+  if (imported) return <ImportReview data={imported} onCancel={() => setImported(null)} />;
+
   return (
     <AppShell page="documents">
       <AppHeader title="Mes documents" sub="Enregistrés dans votre compte">
@@ -76,12 +81,8 @@ export function DocumentsScreen({ initial }: { initial: CvDoc[] }) {
       </AppHeader>
       <div className="bento">
         <section className="tile glass rise c4 self-start" id="import">
-          <div className="card-head"><h3>Importer un CV</h3><span className="chip">Bientôt</span></div>
-          <div className="drop" style={{ width: '100%' }}>
-            <Icon name="upload" className="big" /><b>Import PDF et Word</b><span className="small muted">Cette fonction n’est pas encore disponible.</span>
-          </div>
-          <p className="small muted mt">En attendant, créez votre CV dans l’éditeur : vos coordonnées sont reprises de votre profil.</p>
-          <Link className="btn btn-ghost btn-sm mt" href="/createur?nouveau=1">Créer un CV</Link>
+          <div className="card-head"><h3>Importer un CV</h3><span className="chip">PDF ou Word</span></div>
+          <ImportPanel onRead={setImported} />
         </section>
         <section className="tile glass rise c8" style={{ '--d': '.08s' } as CSSProperties}>
           <div className="row-between" style={{ marginBottom: 14 }}>

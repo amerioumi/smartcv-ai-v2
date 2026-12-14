@@ -7,7 +7,9 @@ export const screens = [
   { name: 'tableau-de-bord', mockup: 'dashboard', route: '/tableau-de-bord', ready: true },
   { name: 'createur', mockup: 'createur', route: '/createur', ready: true },
   { name: 'documents', mockup: 'documents', route: '/documents', ready: true },
-  { name: 'analyse-ats', mockup: 'ats', route: '/analyse-ats', ready: true },
+  /* Phase 4 : la maquette montrait une analyse simulée (score unique, bouton « Corriger »). L’écran réel a une
+     autre structure : il n’est plus comparé au pixel, mais contrôlé par les tests de parcours et à l’œil. */
+  { name: 'analyse-ats', mockup: 'ats', route: '/analyse-ats', ready: false },
   { name: 'adaptation', mockup: 'adaptation', route: '/adaptation', ready: true },
   { name: 'lettres', mockup: 'lettres', route: '/lettres', ready: true },
   { name: 'candidatures', mockup: 'candidatures', route: '/candidatures', ready: true },

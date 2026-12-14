@@ -16,8 +16,8 @@ const Field = ({ label, value, rows, max = LIMITS.line, onChange }: FieldProps) 
 );
 
 /* `photo` : le bloc photo, enregistré à part du texte. */
-export function Editor({ cv, onChange, photo }: { cv: Cv; onChange: (cv: Cv) => void; photo: React.ReactNode }) {
-  const [open, setOpen] = useState<ReadonlySet<string>>(new Set(['identite', 'experiences']));
+export function Editor({ cv, onChange, photo, openAll }: { cv: Cv; onChange: (cv: Cv) => void; photo: React.ReactNode; openAll?: boolean }) {
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set(openAll ? ['identite', 'profil', 'experiences', 'formation', 'competences'] : ['identite', 'experiences']));
   const set = <K extends keyof Cv>(key: K, value: Cv[K]) => onChange({ ...cv, [key]: value });
   const experience = (i: number, key: keyof Cv['experiences'][number], value: string) =>
     set('experiences', cv.experiences.map((x, j) => (j === i ? { ...x, [key]: value } : x)));

@@ -57,7 +57,8 @@ export async function approvedChanges(page: Page, mockup: string) {
       [landing.adapt, landing.applications, landing.importCv, landing.letters].forEach((value, i) => {
         const paragraph = features[i]!.querySelector('p')!;
         paragraph.textContent = value;
-        paragraph.insertAdjacentHTML('afterend', soon);
+        /* Phase 4 : l’import fonctionne, il ne porte plus « Bientôt ». */
+        if (i !== 2) paragraph.insertAdjacentHTML('afterend', soon);
       });
       features[4]!.querySelector('p')!.textContent = landing.versionsText;
       features[4]!.querySelectorAll('.chip').forEach((chip, i) => { chip.textContent = landing.versionsChips[i]!; });
@@ -96,9 +97,9 @@ export async function approvedChanges(page: Page, mockup: string) {
     }
     if (name === 'documents') {
       one('header .muted')!.textContent = 'Enregistrés dans votre compte';
-      text('#import .chip', 'Bientôt');
-      const upload = one('[data-import] svg')!.outerHTML;
-      one('[data-import]')!.outerHTML = '<div class="drop" style="width:100%">' + upload + '<b>Import PDF et Word</b><span class="small muted">Cette fonction n’est pas encore disponible.</span></div><p class="small muted mt">En attendant, créez votre CV dans l’éditeur : vos coordonnées sont reprises de votre profil.</p><a class="btn btn-ghost btn-sm mt" href="createur.html">Créer un CV</a>';
+      /* Phase 4 : la zone de dépôt de la maquette fonctionne ; seule sa note change. */
+      text('[data-import] p', 'Le fichier n’est pas conservé. Vous vérifiez les champs avant que quoi que ce soit soit enregistré.');
+      one('[data-demo]')!.remove();
       const cards = all('article.doc');
       cards.find((card) => card.querySelector('.letter'))!.remove();
       cards.filter((card) => card.isConnected).forEach((card, i) => {
@@ -109,10 +110,23 @@ export async function approvedChanges(page: Page, mockup: string) {
     }
     if (name === 'dashboard') {
       text('.hello .muted', `${cvs.length} CV enregistrés dans votre compte.`);
-      text('.a-score > .muted', 'Exemple : l’analyse ATS n’est pas encore disponible');
-      text('.a-prog .chip', 'Exemple');
-      text('.a-crit .card-head .muted', 'exemple');
-      text('.a-reco h3', 'Recommandations (exemple)');
+      /* Phase 4 : notes réelles. Le compte d’exemple n’a pas encore d’analyse, il voit les états vides ;
+         l’écran rempli est vérifié par les tests de parcours. */
+      const ui = (window as unknown as { UI: { ring: (el: Element) => void; icon: (name: string) => string } }).UI;
+      const empty = (message: string) => '<p class="muted small">' + message + '</p>';
+      one('.a-score .chip')!.remove();
+      const ring = document.createElement('div');
+      Object.assign(ring.dataset, { ring: '0', label: 'sur 100', size: '160', stroke: '12' });
+      one('.a-score [data-ring]')!.replaceWith(ring);
+      ui.ring(ring);
+      text('.a-score > .muted', 'Aucune analyse pour l’instant');
+      one('.a-prog .chip')!.remove();
+      one('.a-prog [data-chart]')!.outerHTML = empty('La courbe apparaît à partir de deux analyses du même document.');
+      one('.a-crit .card-head .muted')!.remove();
+      one('.a-crit [data-list]')!.outerHTML = empty('Les critères s’affichent après une première analyse.');
+      text('.a-reco h3', 'Recommandations');
+      one('.a-reco .btn')!.innerHTML = '<span data-icon="scan">' + ui.icon('scan') + '</span>Analyser un CV';
+      one('.a-reco [data-list]')!.innerHTML = empty('Lancez une analyse pour recevoir des recommandations.');
       text('.a-pipe .card-head .muted', 'exemple');
       const labels = all('.kpi > span:not(.tile-ico)');
       ['candidatures (exemple)', 'entretiens (exemple)', 'CV enregistrés', 'lettre (exemple)'].forEach((label, i) => { labels[i]!.textContent = label; });

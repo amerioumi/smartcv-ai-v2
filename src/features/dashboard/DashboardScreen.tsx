@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { CSSProperties } from 'react';
-import { progress } from '@/features/demo/data';
+import type { DashboardAts } from '@/features/ats/summary';
 import { CountUp } from '@/ui/CountUp';
 import { IconSpan, type IconName } from '@/ui/icons';
 import { LineChart } from '@/ui/LineChart';
@@ -13,12 +13,12 @@ import { Actions, Breakdown, Pipeline, RecentDocs, Recos } from './widgets';
 
 const delay = (d: string) => ({ '--d': d }) as CSSProperties;
 const contents = { display: 'contents' } as const;
-/* Seul le nombre de CV est réel ; candidatures, entretiens et lettres arrivent dans les phases suivantes. */
+/* CV et analyses sont réels ; candidatures, entretiens et lettres arrivent dans les phases suivantes. */
 const kpis = (count: number): [IconName, number, string, string][] => [['arrow', 12, 'candidatures (exemple)', '.1s'], ['user', 4, 'entretiens (exemple)', '.13s'], ['file', count, 'CV enregistrés', '.16s'], ['mail', 1, 'lettre (exemple)', '.19s']];
 
 type Recent = { id: string; name: string; meta: string };
 
-export function DashboardScreen({ firstName, recent, count }: { firstName: string; recent: Recent[]; count: number }) {
+export function DashboardScreen({ firstName, recent, count, ats }: { firstName: string; recent: Recent[]; count: number; ats: DashboardAts | null }) {
   const router = useRouter();
   return (
     <AppShell page="dashboard">
@@ -29,14 +29,14 @@ export function DashboardScreen({ firstName, recent, count }: { firstName: strin
 
       <div className="dash">
         <section className="tile a-score glass spot rise">
-          <div className="card-head"><h3>Score ATS</h3><span className="chip good"><IconSpan name="check" />+3</span></div>
-          <Ring value={72} size={160} stroke={12} label="sur 100" />
-          <span className="muted small">Exemple : l’analyse ATS n’est pas encore disponible</span>
+          <div className="card-head"><h3>Score ATS</h3>{ats && ats.delta !== null && <span className={`chip ${ats.delta < 0 ? 'warn' : 'good'}`}><IconSpan name={ats.delta < 0 ? 'alert' : 'check'} />{ats.delta > 0 ? '+' : ''}{ats.delta}</span>}</div>
+          <Ring value={ats?.technical ?? 0} size={160} stroke={12} label="sur 100" />
+          <span className="muted small">{ats ? `Compatibilité technique · ${ats.label}` : 'Aucune analyse pour l’instant'}</span>
         </section>
 
         <section className="tile a-prog glass spot rise" style={delay('.05s')}>
-          <div className="card-head"><h3>Progression</h3><span className="chip">Exemple</span></div>
-          <LineChart data={progress} height={180} />
+          <div className="card-head"><h3>Progression</h3>{ats && <Link className="chip" href="/analyse-ats">Historique</Link>}</div>
+          {ats && ats.progress.length > 1 ? <LineChart data={ats.progress} height={180} /> : <p className="muted small">La courbe apparaît à partir de deux analyses du même document.</p>}
         </section>
 
         <div className="kpis">
@@ -46,13 +46,13 @@ export function DashboardScreen({ firstName, recent, count }: { firstName: strin
         </div>
 
         <section className="tile a-crit glass spot rise" style={delay('.12s')}>
-          <div className="card-head"><h3>Critères</h3><span className="muted small">exemple</span></div>
-          <div data-list="breakdown"><Breakdown /></div>
+          <div className="card-head"><h3>Critères</h3>{ats && <span className="muted small">sur 100</span>}</div>
+          {ats ? <div data-list="breakdown" className="wide-labels"><Breakdown data={ats.criteria} /></div> : <p className="muted small">Les critères s’affichent après une première analyse.</p>}
         </section>
 
         <section className="tile a-reco glass spot rise" style={delay('.16s')}>
-          <div className="card-head"><h3>Recommandations (exemple)</h3><Link className="btn btn-primary btn-sm" href="/createur"><IconSpan name="wand" />Corriger</Link></div>
-          <div data-list="recos" style={contents}><Recos /></div>
+          <div className="card-head"><h3>Recommandations</h3><Link className="btn btn-primary btn-sm" href={ats?.cvId ? `/createur?cv=${ats.cvId}` : '/analyse-ats'}><IconSpan name={ats ? 'edit' : 'scan'} />{ats ? 'Corriger' : 'Analyser un CV'}</Link></div>
+          <div data-list="recos" style={contents}>{ats ? <Recos items={ats.recos} /> : <p className="muted small">Lancez une analyse pour recevoir des recommandations.</p>}</div>
         </section>
 
         <section className="tile a-docs glass spot rise" style={delay('.2s')}>

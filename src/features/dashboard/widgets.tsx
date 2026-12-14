@@ -4,12 +4,13 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { CSSProperties } from 'react';
-import { breakdown, pipeline, recos } from '@/features/demo/data';
+import { breakdown, pipeline } from '@/features/demo/data';
 import { Icon } from '@/ui/icons';
 
-export const Breakdown = () => (
+/* Sans `data` : l'illustration de la page d'accueil. */
+export const Breakdown = ({ data = breakdown }: { data?: readonly (readonly [string, number])[] }) => (
   <div className="hbars">
-    {breakdown.map(([label, value]) => (
+    {data.map(([label, value]) => (
       <div key={label} className="hbar" tabIndex={0} title={`${label} : ${value} sur 100`}>
         <span>{label}</span><span className="t"><i style={{ '--w': `${value}%` } as CSSProperties} /></span><b className="num">{value}</b>
       </div>
@@ -30,9 +31,11 @@ export function Pipeline() {
   );
 }
 
-export const Recos = () => (
+export type Reco = { kind: 'good' | 'warn'; title: string; text: string };
+
+export const Recos = ({ items }: { items: readonly Reco[] }) => (
   <ul className="list">
-    {recos.map((r) => (
+    {items.map((r) => (
       <li key={r.title} className="row">
         <span className={`chip ${r.kind}`}><Icon name={r.kind === 'good' ? 'check' : 'alert'} />{r.kind === 'good' ? 'Acquis' : 'À faire'}</span>
         <span className="grow"><b style={{ whiteSpace: 'normal' }}>{r.title}</b><span>{r.text}</span></span>

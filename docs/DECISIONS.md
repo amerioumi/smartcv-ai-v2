@@ -135,3 +135,22 @@ L'ajout et le retrait de formations, les limites de saisie des champs et la nouv
 - Police : Calibri (Georgia pour « Classique »), la police de l'application n'étant pas installée chez le destinataire. Les retours à la ligne peuvent donc différer du PDF.
 - « Latéral » sur plusieurs pages : l'aplat de la colonne ne descend, après la première page, que jusqu'à la fin du texte.
 - Vérifié par la structure du fichier et un rendu avec `docx-preview` (outil de test). **Non vérifié dans Microsoft Word ni LibreOffice**, absents de ce poste.
+
+## Phase 4 — import et analyse ATS
+
+### Import
+- **Formats** : PDF et Word (.docx), 5 Mo et 15 pages au plus. L'ancien format .doc n'est pas lu.
+- **Lecture isolée** : un processus séparé (`scripts/extract.mjs`), sans variables d'environnement, à mémoire limitée (256 Mo), arrêté après 20 secondes, un fichier à la fois. Le format est reconnu à son contenu, pas à son nom. Le lecteur Word n'interprète aucune définition XML et borne la taille décompressée.
+- **Rien n'est conservé ni enregistré avant validation** : le fichier reste en mémoire le temps de la lecture ; la personne vérifie et corrige les champs, puis « Créer ce CV ».
+- **Aucune invention** : la reconnaissance par règles ne fait que ranger des lignes du fichier. Ce qu'elle ne sait pas placer (langues, certifications, loisirs…) est affiché dans « Non placés ».
+- La photo du fichier n'est pas reprise.
+
+### Analyse
+- **Trois mesures distinctes** : compatibilité technique (le fichier est-il lisible et rangé ?), contenu (ce qui est écrit est-il complet ?), adéquation à une offre (les termes de l'annonce sont-ils dans le CV ?). Voir `docs/ATS.md`.
+- Pour un CV créé ici, c'est le PDF réellement produit qui est relu.
+- **Historique** : 50 analyses par compte, les plus anciennes effacées ; table `analysis` isolée par la sécurité par ligne ; effacées avec le CV ou le compte ; incluses dans l'export des données.
+
+### Écarts avec les maquettes
+- L'écran « Analyse ATS » montrait une analyse simulée avec un bouton « Corriger ». Rien ne corrige le CV à la place de la personne : la structure a changé, et **cet écran n'est plus comparé au pixel** à sa maquette.
+- Tableau de bord : score, progression, critères et recommandations viennent des analyses enregistrées ; la comparaison avec la maquette porte sur l'état sans analyse.
+- Page d'accueil : l'import n'est plus annoncé « Bientôt ».

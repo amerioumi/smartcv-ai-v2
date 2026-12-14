@@ -25,12 +25,6 @@ export const progress = [
 export const breakdown = [['Structure', 90], ['Contenu', 74], ['Mots-clés', 58], ['Impact', 61]] as const;
 export const pipeline = [['Envoyées', 12], ['Relancées', 7], ['Entretiens', 4], ['Offres', 1]] as const;
 
-export const recos = [
-  { kind: 'warn', title: 'Chiffrez vos résultats', text: 'Une seule expérience contient une donnée mesurable.' },
-  { kind: 'warn', title: 'Mots-clés manquants', text: '« Tests utilisateurs » et « Accessibilité » reviennent dans vos offres visées.' },
-  { kind: 'good', title: 'Structure lisible', text: 'Les rubriques sont reconnues par les logiciels de recrutement.' },
-] as const;
-
 export const plans = [
   { name: 'Découverte', price: '0 €', per: 'pour toujours', cta: 'Commencer', featured: false, items: ['1 CV', '3 modèles', '1 analyse ATS par mois', 'Export PDF'] },
   { name: 'Pro', price: '12 €', per: 'par mois', cta: 'Choisir Pro', featured: true, items: ['CV illimités', 'Tous les modèles', 'Analyses ATS illimitées', 'Adaptation aux offres', 'Lettres de motivation'] },
@@ -39,13 +33,13 @@ export const plans = [
 
 export const steps = [
   ['Importez ou démarrez', 'Déposez un CV existant ou partez d’une page blanche guidée, section par section.'],
-  ['Relisez', 'L’aperçu et des conseils par règles signalent ce qui manque, sans rien écrire à votre place.'],
+  ['Relisez', 'L’aperçu et une analyse par règles signalent ce qui manque, sans rien écrire à votre place.'],
   ['Exportez et envoyez', 'PDF ou Word, au modèle choisi : vous gardez la main sur chaque mot.'],
 ] as const;
 
 export const faq = [
   ['Qu’est-ce qu’un score ATS ?', 'Une estimation de la facilité avec laquelle un logiciel de tri de candidatures lit votre CV. Ce n’est pas une garantie d’entretien.'],
   ['L’IA invente-t-elle des expériences ?', 'Aucune IA n’est active aujourd’hui. Quand elle le sera, elle reformulera ce que vous avez saisi, et vous validerez chaque proposition.'],
-  ['Puis-je importer mon CV actuel ?', 'Pas encore. L’import des fichiers PDF et Word est en préparation.'],
+  ['Puis-je importer mon CV actuel ?', 'Oui, en PDF ou Word (.docx), jusqu’à 5 Mo. Vous vérifiez les champs avant l’enregistrement, et le fichier n’est pas conservé.'],
   ['Mes données sont-elles privées ?', 'Le principe du produit : vos documents vous appartiennent et sont supprimables à tout moment.'],
 ] as const;

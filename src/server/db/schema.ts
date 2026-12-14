@@ -148,3 +148,18 @@ export const cvVersion = pgTable('cv_version', {
   content: jsonb('content').$type<Cv>().notNull(),
   createdAt: at('created_at'),
 }, (t) => [index('cv_version_cv_idx').on(t.cvId, t.createdAt)]);
+
+/* ---- Analyses ATS : l'historique, avec le texte lu et le résultat. ---- */
+export const analysis = pgTable('analysis', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: userId(),
+  /* Vide pour l'analyse d'un fichier ; effacée avec le CV sinon. */
+  cvId: uuid('cv_id').references(() => cv.id, { onDelete: 'cascade' }),
+  label: text('label').notNull(),
+  offer: text('offer').notNull().default(''),
+  result: jsonb('result').notNull(),
+  technical: integer('technical').notNull(),
+  content: integer('content').notNull(),
+  match: integer('match'),
+  createdAt: at('created_at'),
+}, (t) => [index('analysis_user_idx').on(t.userId, t.createdAt)]);

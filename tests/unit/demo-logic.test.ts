@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { analyse, matchScore } from '@/features/adaptation/analyse';
-import { criterionScores, ISSUES, totalScore, verdict } from '@/features/ats/analysis';
 import { isCode, isEmail, passwordStrength } from '@/features/auth/validation';
 import { score } from '@/features/cv/score';
 import { demoCv } from '@/features/demo/data';
@@ -23,13 +22,6 @@ describe('saisies', () => {
 });
 
 describe('analyses simulées', () => {
-  const all = new Set(ISSUES.map((_, i) => i));
-  it('le score ATS part de 72 et reste borné', () => {
-    expect(totalScore(new Set())).toBe(72);
-    expect(totalScore(all)).toBe(92);
-    expect(criterionScores(all).every((v) => v <= 96)).toBe(true);
-    expect([verdict(72), verdict(75), verdict(85)]).toEqual(['À renforcer', 'Solide', 'Très lisible']);
-  });
   it('une offre sans terme reconnu garde un score de base', () => {
     expect(analyse('Poste à pourvoir').base).toBe(40);
     expect(matchScore(90, [0, 1, 2])).toBe(96);
