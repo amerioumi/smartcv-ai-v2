@@ -159,6 +159,12 @@ test('lettre : générée, corrigée, enregistrée, exportée en PDF et Word', a
   await field('Entreprise').fill('Studio Lumen');
   await field('Poste').fill('Product Designer');
   await field('Destinataire').fill('Madame Martin');
+  /* Les intitulés « Ton » et « Longueur » ne collent pas à leurs boutons. */
+  for (const name of ['Ton', 'Longueur']) {
+    /* Les deux positions sont lues au même instant : la carte est encore en train d'apparaître. */
+    const gap = await page.getByRole('group', { name, exact: true }).evaluate((g) => g.getBoundingClientRect().top - g.previousElementSibling!.getBoundingClientRect().bottom);
+    expect(gap, name).toBeGreaterThanOrEqual(4);
+  }
   await button('Chaleureux').click();
   await button('Générer la lettre').click();
   const sheet = field('Texte de la lettre, modifiable');

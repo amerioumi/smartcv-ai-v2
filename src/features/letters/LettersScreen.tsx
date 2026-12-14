@@ -131,15 +131,15 @@ export function LettersScreen({ docs, letters, openId, simulated }: { docs: CvDo
                 <label className="field">Destinataire<input value={who} maxLength={100} placeholder="Madame, Monsieur" onChange={(e) => setWho(e.target.value)} /></label>
                 <label className="field">Ce qui vous attire (facultatif)<textarea rows={3} maxLength={600} value={why} onChange={(e) => setWhy(e.target.value)} /></label>
                 <label className="field">Texte de l’annonce (facultatif)<textarea rows={3} maxLength={8000} value={offer} onChange={(e) => setOffer(e.target.value)} /></label>
-                <div>
+                <div className="choice">
                   <span className="small muted">Ton</span>
-                  <div className="seg mt" role="group" aria-label="Ton">
+                  <div className="seg" role="group" aria-label="Ton">
                     {TONES.map(([key, label]) => (<button key={key} type="button" aria-pressed={tone === key} onClick={() => setTone(key)}>{label}</button>))}
                   </div>
                 </div>
-                <div>
+                <div className="choice">
                   <span className="small muted">Longueur</span>
-                  <div className="seg mt" role="group" aria-label="Longueur">
+                  <div className="seg" role="group" aria-label="Longueur">
                     {LENGTHS.map(([key, label]) => (<button key={key} type="button" aria-pressed={length === key} onClick={() => setLength(key)}>{label}</button>))}
                   </div>
                 </div>

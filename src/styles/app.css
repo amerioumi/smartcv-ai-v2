@@ -97,6 +97,8 @@ button.chip{cursor:pointer;border:0;font:inherit;font-size:12.5px}
 .history .grow{flex:1 1 240px;min-width:0;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}
 .history [aria-current=true]{font-weight:700}
 .a-crit .wide-labels .hbar{grid-template-columns:92px 1fr 26px}
+/* Lettres : l’intitulé au-dessus de ses boutons, comme pour les champs du formulaire. */
+.choice{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 /* Mes documents : quatre boutons ne tiennent pas sur une ligne sans se toucher. */
 .doc .wrapline:last-child{display:grid;grid-template-columns:1fr 1fr}
 .compare-cvs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
