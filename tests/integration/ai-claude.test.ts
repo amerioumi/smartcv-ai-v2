@@ -63,7 +63,7 @@ describe('fournisseur Claude', () => {
     const id = await user();
     const { data, meta } = await ask(id);
     expect([data, meta]).toEqual([['Présentez-vous.', 'Pourquoi ce poste ?'], { simulated: false, cached: false }]);
-    const [{ headers, body }] = seen as [(typeof seen)[number]];
+    const { headers, body } = seen[0]!;
     expect(headers.authorization).toBe('Bearer cle-de-test-inutilisable');
     expect(headers['anthropic-beta']).toContain('server-side-fallback-2026-07-01');
     expect(body).toMatchObject({ model: 'claude-opus-5-5', fallbacks: 'default', output_config: { effort: 'low', format: { type: 'json_schema' } } });
