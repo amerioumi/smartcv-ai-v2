@@ -21,6 +21,7 @@ export function SuggestionList({ items, choices, label, onChoose, undo = true }:
   const close = (id: string) => setEditing((current) => Object.fromEntries(Object.entries(current).filter(([key]) => key !== id)));
   return (
     <div className="stack-v" style={{ gap: 10 }}>
+      {items.length > 0 && <p className="muted small" style={{ margin: 0 }}>Avant d’accepter, vérifiez que la formulation dit votre rôle réel, ni plus ni moins.</p>}
       {items.map((s) => {
         const choice = choices[s.id];
         const draft = editing[s.id];

@@ -1,7 +1,7 @@
 /* Garde-fous de l'IA : rien d'inventé, et pas de donnée d'identité envoyée. */
 import { describe, expect, it } from 'vitest';
 import { demoCv } from '../../src/features/demo/data';
-import { inventions, onlyKnownSkills } from '../../src/server/ai/guard';
+import { escalations, inventions, onlyKnownSkills, onlySpelling } from '../../src/server/ai/guard';
 import { factsOf, profileOf, scrubber } from '../../src/server/ai/redact';
 import { TASKS } from '../../src/server/ai/tasks';
 
@@ -27,7 +27,7 @@ describe('rien d’inventé', () => {
   });
   it('écarte les propositions inventées et garde le texte d’origine du CV', () => {
     const out = TASKS.improve.finish({ suggestions: [
-      { target: 'bullet', experience: 0, line: 0, after: 'Refonte complète du parcours d’inscription de l’application mobile', reason: 'Plus précis.' },
+      { target: 'bullet', experience: 0, line: 0, after: 'Refonte du parcours d’inscription pour l’application mobile', reason: 'Plus fluide.' },
       { target: 'bullet', experience: 0, line: 1, after: 'Design system adopté par 40 développeurs', reason: 'Chiffré.' },
       { target: 'bullet', experience: 9, line: 0, after: 'Hors du CV', reason: '' },
       { target: 'skills', experience: null, line: null, after: 'Figma, Python', reason: '' },
@@ -39,6 +39,51 @@ describe('rien d’inventé', () => {
     const input = { profile, company: 'Studio Lumen', role: 'Product Designer', why: '', tone: 'sobre' as const, length: 'courte' as const, offer: '' };
     const out = TASKS.letter.finish({ paragraphs: ['Votre offre de Product Designer chez Studio Lumen m’intéresse. J’ai dix ans d’expérience sur Webflow et Kubernetes.'] }, input);
     expect(out).toEqual({ body: 'Votre offre de Product Designer chez Studio Lumen m’intéresse.', removed: 1 });
+  });
+});
+
+describe('rien de gonflé', () => {
+  const role = 'Assistante marketing';
+  it.each([
+    ['Participé à l’organisation du salon', 'Organisation du salon'],
+    ['Participé à l’organisation du salon', 'Pilotage de l’organisation du salon'],
+    ['Aide à la préparation des campagnes', 'Préparation des campagnes'],
+    ['Suivi des commandes', 'Gestion des commandes'],
+    ['Suivi des commandes', 'Responsable du suivi des commandes'],
+    ['Suivi des commandes', 'Suivi des commandes en autonomie'],
+    ['Suivi des commandes', 'Suivi efficace des commandes'],
+    ['Suivi des commandes', 'Optimisation du suivi des commandes'],
+    ['Suivi des commandes', 'Supervision du suivi des commandes'],
+    ['Rédaction de la newsletter', 'Conception et rédaction de la newsletter'],
+    ['Rédaction de la newsletter', 'Rédaction de l’intégralité de la newsletter'],
+    ['Travail avec les commerciaux', 'Coordination des commerciaux'],
+    ['Stagiaire : relance des clients', 'Relance des clients'],
+  ])('refuse « %s » → « %s »', (before, after) => {
+    expect(escalations(after, `${before}\n${role}`, before)).not.toEqual([]);
+  });
+  it.each([
+    ['j’ai participé à l’organisation du salon', 'Participation à l’organisation du salon'],
+    ['Suivi des commandes', 'Suivi des commandes clients'],
+    ['Mise en place d’un tableau de suivi', 'Mise en place d’un tableau de suivi partagé'],
+    ['Responsable de la newsletter', 'Responsable de la rédaction de la newsletter'],
+    ['Gérer les stocks', 'Gestion des stocks'],
+  ])('accepte « %s » → « %s »', (before, after) => {
+    expect(escalations(after, `${before}\n${role}`, before)).toEqual([]);
+  });
+  it('ne reporte pas sur une ligne le rôle tenu ailleurs dans le CV', () => {
+    const cv = { ...profile, experiences: [{ role: 'Chef de projet', company: 'A', period: '', bullets: ['Pilotage de l’équipe'] }, { role: 'Vendeur', company: 'B', period: '', bullets: ['Accueil des clients'] }] };
+    const out = TASKS.improve.finish({ suggestions: [{ target: 'bullet', experience: 1, line: 0, after: 'Pilotage de l’accueil des clients', reason: '' }] }, { profile: cv });
+    expect(out).toEqual({ suggestions: [], rejected: 1 });
+  });
+  it('limite la correction à l’orthographe', () => {
+    expect(onlySpelling('J’ai géré les réseaux sociaux de l’agence.', 'j’ai gerer les reseau social de l’agence')).toBe(true);
+    expect(onlySpelling('J’ai piloté les réseaux sociaux de l’agence.', 'j’ai aidé aux reseaux sociaux de l’agence')).toBe(false);
+  });
+  it('retire d’un retour d’entretien une reformulation qui embellit', () => {
+    const input = { role: 'Vendeuse', question: 'Une réussite ?', answer: 'J’ai aidé à réorganiser le rayon.' };
+    const raw = { strengths: [], improvements: [], note: 3, suggestion: 'J’ai piloté la réorganisation du rayon.' };
+    expect(TASKS.feedback.finish(raw, input).suggestion).toBe('');
+    expect(TASKS.feedback.finish({ ...raw, suggestion: 'J’ai aidé à réorganiser le rayon, ce qui a permis [le résultat].' }, input).suggestion).toContain('[le résultat]');
   });
 });
 

@@ -6,6 +6,7 @@ import { getDb } from '@/server/db/client';
 import { aiBudget } from '@/server/db/schema';
 import { getEnv } from '@/server/env';
 import { AiError } from './errors';
+import { costMicro } from './pricing';
 
 const MICRO = 1_000_000;
 /* La ligne du total depuis le début ; les autres portent un mois, « 2026-12 ». */
@@ -35,6 +36,10 @@ export async function settle(reserved: number, cost: number, attempts: number): 
   if (delta === 0 && attempts === 0) return;
   await getDb().update(aiBudget).set({ costMicro: sql`greatest(0, ${aiBudget.costMicro} + ${delta})`, calls: sql`${aiBudget.calls} + ${attempts}` }).where(inArray(aiBudget.period, [TOTAL, period()]));
 }
+
+/* Ce qu'un échec a coûté. Sans réponse, on ignore si la demande a été facturée : après un délai dépassé,
+   l'estimation la plus forte reste comptée. */
+export const billed = (error: AiError, reserved: number) => (error.usage ? costMicro(error.usage.model, error.usage) : error.code === 'TIMEOUT' ? reserved : 0);
 
 export async function totalSpend() {
   const [row] = await getDb().select({ cost: aiBudget.costMicro, calls: aiBudget.calls }).from(aiBudget).where(eq(aiBudget.period, TOTAL));

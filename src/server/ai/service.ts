@@ -4,14 +4,14 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { and, desc, eq, gte, isNotNull, lt, sql } from 'drizzle-orm';
 import type { AiMeta, AiTask } from '@/features/ai/types';
-import { getDb, withUser } from '@/server/db/client';
+import { withUser } from '@/server/db/client';
 import { aiUsage, consent } from '@/server/db/schema';
 import { getEnv } from '@/server/env';
-import { reserve, settle } from './budget';
+import { billed, reserve, settle } from './budget';
 import { AiError } from './errors';
 import { costMicro } from './pricing';
 import { getProvider, inputBound, isSimulated } from './provider';
-import { TASKS, type Inputs, type Outputs } from './tasks';
+import { contentOf, TASKS, type Inputs, type Outputs } from './tasks';
 
 const MICRO = 1_000_000;
 const MAX_INPUT = 40_000;
@@ -53,8 +53,7 @@ export async function runTask<K extends AiTask>(userId: string, name: K, input: 
   const env = getEnv();
   const task = TASKS[name];
   const provider = getProvider(name);
-  /* « < » est échappé : une annonce ne peut pas refermer la balise des données. */
-  const content = `<donnees>\n${JSON.stringify(input).replace(/</g, '\\u003c')}\n</donnees>`;
+  const content = contentOf(input);
   if (content.length > MAX_INPUT) throw new AiError('TOO_LONG');
   const hash = createHash('sha256').update(`${provider.id}\n${provider.model}\n${name}\n${content}`).digest('hex');
   const meta = { simulated: provider.id === 'mock', cached: false };
@@ -110,9 +109,8 @@ export async function runTask<K extends AiTask>(userId: string, name: K, input: 
   } catch (error) {
     if (error instanceof AiError && error.code === 'INVALID_OUTPUT' && !error.usage) throw error;
     const attempts = error instanceof AiError ? error.attempts : 1;
-    /* Sans réponse, on ignore si la demande a été facturée : après un délai dépassé, l'estimation reste. */
     const usage = error instanceof AiError ? error.usage : undefined;
-    const cost = usage ? costMicro(usage.model, usage) : error instanceof AiError && error.code === 'TIMEOUT' ? estimate : 0;
+    const cost = error instanceof AiError ? billed(error, estimate) : 0;
     await close({ status: 'failed', costMicro: cost, attempts, inputTokens: usage?.input ?? 0, outputTokens: usage?.output ?? 0 });
     await settle(estimate, cost, provider.id === 'mock' ? 0 : attempts);
     if (error instanceof AiError) throw error;
