@@ -1,7 +1,8 @@
-import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { bigint, boolean, customType, index, integer, jsonb, pgTable, real, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import type { Cv } from '../../features/cv/model';
 
 const id = () => text('id').primaryKey();
+const bytes = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 const at = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
 const moment = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -123,6 +124,20 @@ export const cv = pgTable('cv', {
   createdAt: at('created_at'),
   updatedAt: at('updated_at'),
 }, (t) => [index('cv_user_idx').on(t.userId, t.updatedAt)]);
+
+/* La photo d'un CV, hors de son contenu : ni recopiée à chaque enregistrement, ni gardée dans les versions. */
+export const cvPhoto = pgTable('cv_photo', {
+  cvId: uuid('cv_id').primaryKey().references(() => cv.id, { onDelete: 'cascade' }),
+  userId: userId(),
+  /* Copie redressée et réduite, gardée pour recadrer ; puis le carré réellement affiché. */
+  source: bytes('source').notNull(),
+  image: bytes('image').notNull(),
+  cx: real('cx').notNull(),
+  cy: real('cy').notNull(),
+  zoom: real('zoom').notNull(),
+  shown: boolean('shown').notNull().default(true),
+  updatedAt: at('updated_at'),
+}, (t) => [index('cv_photo_user_idx').on(t.userId)]);
 
 export const cvVersion = pgTable('cv_version', {
   id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),

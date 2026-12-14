@@ -112,3 +112,18 @@ Un test échoue si une table nouvelle n'a ni isolement par ligne ni place dans c
 - PDF : installer Chromium sur le serveur (`PDF_BROWSER_CHANNEL` vide) et les polices de repli (Georgia, alphabets non latins,
   émojis), sans quoi certains caractères manqueraient ; prévoir sa mémoire ; `PDF_BASE_URL` si l'application ne se joint
   pas par `APP_URL`. La limite de rendu est propre à chaque instance.
+
+## Photo professionnelle (complément de la phase 3)
+
+- **Facultative** : aucun CV n'en a par défaut. « Afficher sur ce CV » la retire de l'aperçu et des exports sans la supprimer ; l'éditeur conseille un CV sans photo pour les logiciels de recrutement.
+- **Propre à chaque CV**, table `cv_photo` isolée par la sécurité par ligne. Elle est recopiée à la duplication, effacée avec le CV ou le compte, et incluse dans l'export des données personnelles.
+- **Hors de l'historique des versions** : une suppression est définitive, et restaurer une version ne change pas la photo.
+- **Ce qui est conservé** : une copie redressée de 1200 px au plus (pour recadrer, donc avec ce qui est hors cadre) et le carré affiché de 600 px. Le fichier d'origine n'est pas gardé.
+- **Contrôles** : JPEG, PNG ou WebP reconnus à leurs premiers octets ; 8 Mo, 200 px de côté au minimum, 40 millions de pixels au maximum ; décodage puis réécriture par `sharp` (métadonnées retirées) ; écriture refusée si l'origine de la demande n'est pas l'application ; 30 modifications par minute ; réponses non mises en cache.
+- **Forme par modèle** : Colonne, rond à droite ; Classique, portrait centré au-dessus du nom ; Latéral, rond en tête de colonne ; Bandeau, rond cerclé dans le bandeau ; Filet, portrait à gauche du nom ; Compact, petit carré arrondi à droite.
+- **Word** : la forme est découpée dans l'image, ancrée en marge (dans le texte pour Classique). La mise en page reste sur une colonne.
+- **Avant la production** : garder `sharp` à jour (il décode des fichiers envoyés par des inconnus), prévoir une analyse antivirus si les images devaient être partagées entre comptes, et chiffrer la base au repos.
+
+## Correctif de l'éditeur (phase 3)
+
+L'ajout et le retrait de formations, les limites de saisie des champs et la nouvelle expérience vide avaient été annoncés mais n'étaient pas dans le code. Ils y sont, avec un parcours de test.

@@ -29,6 +29,20 @@
       "when": 1797200434803,
       "tag": "0003_cv_securite",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797208314770,
+      "tag": "0004_cv_photo",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797208317438,
+      "tag": "0005_cv_photo_securite",
+      "breakpoints": true
     }
   ]
 }

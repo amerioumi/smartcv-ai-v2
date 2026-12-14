@@ -92,6 +92,27 @@ test('la saisie s’affiche aussitôt, s’enregistre seule et survit au recharg
   await expect(sheet()).toContainText('Piloté une équipe à Orléans');
 });
 
+test('on ajoute et retire formations et expériences, sans texte inventé, dans les limites de l’enregistrement', async () => {
+  await section('Formation');
+  await button('Ajouter une formation').click();
+  await field('Diplôme').fill('Master Données');
+  await field('Établissement').fill('Université de Lyon');
+  await expect(sheet()).toContainText('Université de Lyon');
+  await button('Ajouter une expérience').click();
+  await expect(field('Poste').last()).toHaveValue('');
+  await expect(field('Entreprise').last()).toHaveValue('');
+  await expect(field('Entreprise').last()).toHaveAttribute('maxlength', '160');
+  await expect(field('Réalisations (une par ligne)').last()).toHaveAttribute('maxlength', '3000');
+  await saved();
+  await page.reload();
+  await section('Formation');
+  await expect(field('Diplôme')).toHaveValue('Master Données');
+  await page.locator('details.acc', { hasText: 'Formation' }).getByRole('button', { name: 'Retirer' }).click();
+  await expect(sheet()).not.toContainText('Université de Lyon');
+  await page.locator('details.acc', { hasText: 'Expériences' }).getByRole('button', { name: 'Retirer' }).last().click();
+  await saved();
+});
+
 test('le modèle et la couleur sont enregistrés', async () => {
   await button('Latéral').click();
   await button('Sapin').click();

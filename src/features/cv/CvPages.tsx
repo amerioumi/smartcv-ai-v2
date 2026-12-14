@@ -7,7 +7,7 @@ import { mergeColumns, paginate, type Block } from './paginate';
 import type { Cv, Template, Variant } from './model';
 
 type Props = {
-  cv: Cv; template: Template; accent: string; variant?: Variant;
+  cv: Cv; template: Template; accent: string; variant?: Variant; photo?: string;
   /* Habillage d'une page : mise à l'échelle à l'écran, page imprimée à l'export. */
   frame: (sheet: React.ReactNode, index: number, total: number) => React.ReactNode;
   onReady?: (pages: number) => void;
@@ -42,7 +42,7 @@ export function CvPages({ frame, onReady, ...paper }: Props) {
   useLayoutEffect(() => {
     const next = measure(ref.current!.firstElementChild as HTMLElement);
     setPages((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
-  }, [paper.cv, paper.template, paper.variant, fonts]);
+  }, [paper.cv, paper.template, paper.variant, paper.photo, fonts]);
 
   const total = pages.length;
   useEffect(() => { if (fonts) onReady?.(total); }, [fonts, total, pages, onReady]);

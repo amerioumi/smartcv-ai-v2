@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { advice } from '../../src/features/cv/advice';
 import { score } from '../../src/features/cv/score';
@@ -10,7 +11,9 @@ import { EXAMPLE_CVS } from '../support/cvs';
 export async function approvedChanges(page: Page, mockup: string) {
   /* Les valeurs calculées viennent du même code que l'application. */
   const real = { tips: advice(demoCv), parts: score(demoCv).parts, cvs: EXAMPLE_CVS.map((c) => ({ name: c.name, meta: c.meta })) };
-  await page.addInitScript(({ name, tips, parts, cvs }) => document.addEventListener('DOMContentLoaded', () => {
+  /* Le bloc ajouté aux maquettes reprend les règles de l'application, lues à la source. */
+  const photoCss = readFileSync('src/styles/app.css', 'utf8').split(/\r?\n/).filter((line) => /^\.photo-(field|thumb|body)\b/.test(line)).join('\n');
+  await page.addInitScript(({ name, tips, parts, cvs, photoCss }) => document.addEventListener('DOMContentLoaded', () => {
     /* Phase 2 : les valeurs fictives préremplies disparaissent, les comptes sont réels. */
     const field = (selector: string, placeholder: string) => {
       const input = document.querySelector<HTMLInputElement>(selector);
@@ -22,12 +25,12 @@ export async function approvedChanges(page: Page, mockup: string) {
     }
     if (name === 'mot-de-passe') field('input[type=email]', '');
     if (name === 'profil') {
-      /* Pas d'import de photo tant qu'il n'existe pas ; l'en-tête montre l'adresse du compte. */
+      /* La photo s'ajoute dans le créateur, pas sur le profil ; l'en-tête montre l'adresse du compte. */
       const photo = document.querySelector('.avatar + div');
       if (photo) {
         const note = document.createElement('p');
         note.className = 'small muted';
-        note.textContent = 'Les modèles de CV actuels ne comportent pas de photo.';
+        note.textContent = 'La photo est facultative : ajoutez-la CV par CV, dans le créateur.';
         photo.replaceWith(note);
       }
       document.querySelector('.hello .muted')!.textContent = 'camille.durand@example.com';
@@ -50,6 +53,9 @@ export async function approvedChanges(page: Page, mockup: string) {
     const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
     const text = (selector: string, value: string) => { one(selector)!.textContent = value; };
     if (name === 'createur') {
+      /* Phase 3 bis : bloc photo à la fin de la section Identité. */
+      document.head.insertAdjacentHTML('beforeend', '<style>' + photoCss + '</style>');
+      one('.editor .acc-body')!.insertAdjacentHTML('beforeend', '<div class="photo-field"><div class="photo-thumb">' + one('.editor summary svg')!.outerHTML + '</div><div class="photo-body"><b>Photo <span class="muted small">facultative</span></b><span class="muted small">JPEG, PNG ou WebP, 8 Mo au maximum. Pour un logiciel de recrutement (ATS), mieux vaut un CV sans photo.</span><div class="wrapline"><button class="btn btn-ghost btn-sm" type="button">Ajouter une photo</button></div></div></div>');
       text('.hello .muted', 'Enregistré');
       one('[data-export]')!.insertAdjacentHTML('beforebegin', '<button class="btn btn-ghost btn-sm">Versions</button>');
       text('[data-ats-ring] .ring-label span', 'Complétude');
@@ -96,5 +102,5 @@ export async function approvedChanges(page: Page, mockup: string) {
         icon.innerHTML = rows[0]!.querySelector('.tile-ico')!.innerHTML;
       });
     }
-  }), { name: mockup, ...real });
+  }), { name: mockup, photoCss, ...real });
 }

@@ -14,6 +14,7 @@ export default function Page() {
         <li>Profil et préférences : ce que vous saisissez (téléphone, poste visé, ville) et vos réglages.</li>
         <li>Sécurité : adresse IP et navigateur de chaque session, journal des événements du compte, secret de double authentification chiffré.</li>
         <li>Documents : CV, lettres, annonces collées, candidatures suivies.</li>
+        <li>Photo, si vous en ajoutez une à un CV : l’image redressée et le cadrage choisi, sans les métadonnées du fichier (position, appareil). Elle est facultative et supprimable à tout moment.</li>
         <li>Technique : journaux nécessaires à la sécurité du service.</li>
       </ul>
       <h2>Finalités et bases légales</h2>

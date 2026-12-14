@@ -2,18 +2,21 @@
 
 import { useState } from 'react';
 import { Icon, type IconName } from '@/ui/icons';
-import type { Cv } from './model';
+import { emptyEducation, emptyExperience, type Cv } from './model';
+import { LIMITS } from './validation';
 
-type FieldProps = { label: string; value: string; rows?: number; onChange: (value: string) => void };
+type FieldProps = { label: string; value: string; rows?: number; max?: number; onChange: (value: string) => void };
 
-const Field = ({ label, value, rows, onChange }: FieldProps) => (
+/* `max` : la même limite que sur le serveur, pour que la saisie ne soit jamais refusée à l'enregistrement. */
+const Field = ({ label, value, rows, max = LIMITS.line, onChange }: FieldProps) => (
   <label className="field">
     {label}
-    {rows ? <textarea rows={rows} value={value} onChange={(e) => onChange(e.target.value)} /> : <input value={value} onChange={(e) => onChange(e.target.value)} />}
+    {rows ? <textarea rows={rows} maxLength={max} value={value} onChange={(e) => onChange(e.target.value)} /> : <input maxLength={max} value={value} onChange={(e) => onChange(e.target.value)} />}
   </label>
 );
 
-export function Editor({ cv, onChange }: { cv: Cv; onChange: (cv: Cv) => void }) {
+/* `photo` : le bloc photo, enregistré à part du texte. */
+export function Editor({ cv, onChange, photo }: { cv: Cv; onChange: (cv: Cv) => void; photo: React.ReactNode }) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set(['identite', 'experiences']));
   const set = <K extends keyof Cv>(key: K, value: Cv[K]) => onChange({ ...cv, [key]: value });
   const experience = (i: number, key: keyof Cv['experiences'][number], value: string) =>
@@ -28,10 +31,11 @@ export function Editor({ cv, onChange }: { cv: Cv; onChange: (cv: Cv) => void })
           <div className="pair"><Field label="Nom complet" value={cv.name} onChange={(v) => set('name', v)} /><Field label="Poste visé" value={cv.title} onChange={(v) => set('title', v)} /></div>
           <Field label="Adresse e-mail" value={cv.email} onChange={(v) => set('email', v)} />
           <div className="pair"><Field label="Téléphone" value={cv.phone} onChange={(v) => set('phone', v)} /><Field label="Ville" value={cv.city} onChange={(v) => set('city', v)} /></div>
+          {photo}
         </>
       ),
     },
-    { id: 'profil', icon: 'edit', name: 'Profil', body: <Field label="Résumé" rows={5} value={cv.summary} onChange={(v) => set('summary', v)} /> },
+    { id: 'profil', icon: 'edit', name: 'Profil', body: <Field label="Résumé" rows={5} max={LIMITS.summary} value={cv.summary} onChange={(v) => set('summary', v)} /> },
     {
       id: 'experiences', icon: 'layers', name: 'Expériences', body: (
         <>
@@ -39,25 +43,33 @@ export function Editor({ cv, onChange }: { cv: Cv; onChange: (cv: Cv) => void })
             <div key={i} className="entry">
               <div className="pair"><Field label="Poste" value={x.role} onChange={(v) => experience(i, 'role', v)} /><Field label="Entreprise" value={x.company} onChange={(v) => experience(i, 'company', v)} /></div>
               <Field label="Période" value={x.period} onChange={(v) => experience(i, 'period', v)} />
-              <Field label="Réalisations (une par ligne)" rows={3} value={x.bullets} onChange={(v) => experience(i, 'bullets', v)} />
+              <Field label="Réalisations (une par ligne)" rows={3} max={LIMITS.bullets} value={x.bullets} onChange={(v) => experience(i, 'bullets', v)} />
               <button className="btn btn-ghost btn-sm" type="button" style={{ alignSelf: 'flex-start' }} onClick={() => set('experiences', cv.experiences.filter((_, j) => j !== i))}>Retirer</button>
             </div>
           ))}
-          <button className="btn btn-ghost btn-sm" type="button" onClick={() => set('experiences', [...cv.experiences, { role: 'Nouveau poste', company: 'Entreprise', period: 'Année', bullets: '' }])}>
+          <button className="btn btn-ghost btn-sm" type="button" disabled={cv.experiences.length >= LIMITS.experiences} onClick={() => set('experiences', [...cv.experiences, emptyExperience()])}>
             <Icon name="plus" />Ajouter une expérience
           </button>
         </>
       ),
     },
     {
-      id: 'formation', icon: 'file', name: 'Formation', body: cv.education.map((x, i) => (
-        <div key={i} className="entry">
-          <Field label="Diplôme" value={x.degree} onChange={(v) => education(i, 'degree', v)} />
-          <div className="pair"><Field label="Établissement" value={x.school} onChange={(v) => education(i, 'school', v)} /><Field label="Période" value={x.period} onChange={(v) => education(i, 'period', v)} /></div>
-        </div>
-      )),
+      id: 'formation', icon: 'file', name: 'Formation', body: (
+        <>
+          {cv.education.map((x, i) => (
+            <div key={i} className="entry">
+              <Field label="Diplôme" value={x.degree} onChange={(v) => education(i, 'degree', v)} />
+              <div className="pair"><Field label="Établissement" value={x.school} onChange={(v) => education(i, 'school', v)} /><Field label="Période" value={x.period} onChange={(v) => education(i, 'period', v)} /></div>
+              <button className="btn btn-ghost btn-sm" type="button" style={{ alignSelf: 'flex-start' }} onClick={() => set('education', cv.education.filter((_, j) => j !== i))}>Retirer</button>
+            </div>
+          ))}
+          <button className="btn btn-ghost btn-sm" type="button" disabled={cv.education.length >= LIMITS.education} onClick={() => set('education', [...cv.education, emptyEducation()])}>
+            <Icon name="plus" />Ajouter une formation
+          </button>
+        </>
+      ),
     },
-    { id: 'competences', icon: 'grid', name: 'Compétences', body: <Field label="Séparées par des virgules" rows={3} value={cv.skills} onChange={(v) => set('skills', v)} /> },
+    { id: 'competences', icon: 'grid', name: 'Compétences', body: <Field label="Séparées par des virgules" rows={3} max={LIMITS.skills} value={cv.skills} onChange={(v) => set('skills', v)} /> },
   ];
 
   return (

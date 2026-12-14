@@ -14,6 +14,8 @@ import { advice } from './advice';
 import { CvPages, Fit } from './CvPages';
 import { downloadExport } from './download';
 import { Editor } from './Editor';
+import { PHOTO_SHAPES, shownPhoto } from './photo';
+import { PhotoField } from './PhotoField';
 import { ACCENTS, layoutOf, MODEL_NAMES, type Model, type Template } from './model';
 import { score } from './score';
 import type { CvDoc } from './store';
@@ -69,6 +71,7 @@ function CvEditor({ doc, choice, exportFormat, onCreate }: { doc: CvDoc; choice?
   const { value, change, state, message, flush, adopt, resolve, recovered, recover } = useAutosave(doc);
   const { content: cv, model, accent } = value;
   const layout = layoutOf(model);
+  const [photo, setPhoto] = useState(doc.photo);
   const [zoom, setZoom] = useState(1);
   const [view, setView] = useState<'edit' | 'preview'>('edit');
   const [dialog, setDialog] = useState<'export' | 'versions' | 'model' | null>(choice ? 'model' : null);
@@ -104,12 +107,12 @@ function CvEditor({ doc, choice, exportFormat, onCreate }: { doc: CvDoc; choice?
       {state === 'error' && <p className="error" role="alert">{message}</p>}
 
       <div className="creator" data-view={view}>
-        <section className="pane-edit glass rise"><Editor cv={cv} onChange={(content) => change({ ...value, content })} /></section>
+        <section className="pane-edit glass rise"><Editor cv={cv} onChange={(content) => change({ ...value, content })} photo={<PhotoField cvId={doc.id} photo={photo} shape={PHOTO_SHAPES[model]} onChange={setPhoto} />} /></section>
         <section className="pane-preview">
           <div className="stage" style={{ '--zoom': zoom } as CSSProperties}>
             <div className="cv-wrap">
               <div data-cv-live="">
-                <CvPages cv={cv} accent={accent} {...layout} frame={(sheet, i, total) => (
+                <CvPages cv={cv} accent={accent} {...layout} photo={shownPhoto(doc.id, photo)} frame={(sheet, i, total) => (
                   <div className="cv-page">
                     <Fit>{sheet}</Fit>
                     {total > 1 && <p className="small muted page-no">Page {i + 1} sur {total}</p>}

@@ -1,13 +1,38 @@
 /* Fichier Word modifiable : une seule colonne, des titres reconnus comme tels, de vraies listes à puces.
-   La mise en page est volontairement plus simple que celle du PDF. */
+   La mise en page est volontairement plus simple que celle du PDF. La photo, facultative, est ancrée en
+   marge (centrée au-dessus du nom pour « classique »), à la forme du modèle. */
 import 'server-only';
-import { AlignmentType, Document, HeadingLevel, Packer, Paragraph, TabStopType, TextRun } from 'docx';
-import { lines, skillList, type Cv } from '@/features/cv/model';
+import { AlignmentType, Document, HeadingLevel, HorizontalPositionAlign, HorizontalPositionRelativeFrom, ImageRun, Packer, Paragraph, TabStopType, TextRun, TextWrappingSide, TextWrappingType, VerticalPositionRelativeFrom } from 'docx';
+import { lines, skillList, type Cv, type Model } from '@/features/cv/model';
 
 const PAGE = { width: 11906, height: 16838, margin: 1134 };
 const TEXT_WIDTH = PAGE.width - 2 * PAGE.margin;
 
-export function cvToDocx(cv: Cv, accent: string, title: string): Promise<Buffer> {
+/* `data` : PNG déjà découpé à la forme voulue ; dimensions en pixels d'origine. */
+export type DocxPhoto = { data: Buffer; width: number; height: number; model: Model };
+
+/* Hauteur de la photo sur la page, en pixels à 96 par pouce (environ 3 cm). */
+const PHOTO_HEIGHT = 118;
+
+function picture(photo: DocxPhoto) {
+  const centered = photo.model === 'classique';
+  const left = photo.model === 'filet';
+  return new ImageRun({
+    type: 'png', data: photo.data,
+    transformation: { width: Math.round((PHOTO_HEIGHT * photo.width) / photo.height), height: PHOTO_HEIGHT },
+    altText: { name: 'Photo', title: 'Photo', description: 'Photographie' },
+    ...(centered ? {} : {
+      floating: {
+        horizontalPosition: { relative: HorizontalPositionRelativeFrom.MARGIN, align: left ? HorizontalPositionAlign.LEFT : HorizontalPositionAlign.RIGHT },
+        verticalPosition: { relative: VerticalPositionRelativeFrom.MARGIN, offset: 0 },
+        wrap: { type: TextWrappingType.SQUARE, side: left ? TextWrappingSide.RIGHT : TextWrappingSide.LEFT },
+        margins: { left: 180000, right: 180000, bottom: 90000 },
+      },
+    }),
+  });
+}
+
+export function cvToDocx(cv: Cv, accent: string, title: string, photo?: DocxPhoto): Promise<Buffer> {
   const color = accent.replace('#', '');
   const heading = (text: string) => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(text)] });
   const entry = (what: string, when: string, where: string) => [
@@ -20,7 +45,8 @@ export function cvToDocx(cv: Cv, accent: string, title: string): Promise<Buffer>
   const skills = skillList(cv.skills);
 
   const body = [
-    new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun(cv.name || 'Votre nom')] }),
+    ...(photo?.model === 'classique' ? [new Paragraph({ alignment: AlignmentType.CENTER, children: [picture(photo)] })] : []),
+    new Paragraph({ heading: HeadingLevel.TITLE, children: [...(photo && photo.model !== 'classique' ? [picture(photo)] : []), new TextRun(cv.name || 'Votre nom')] }),
     ...(cv.title ? [new Paragraph({ children: [new TextRun({ text: cv.title, bold: true, color, size: 26 })] })] : []),
     ...(contact ? [new Paragraph({ children: [new TextRun(contact)] })] : []),
     ...(cv.summary.trim() ? [heading('Profil'), ...cv.summary.split('\n').map((l) => new Paragraph(l))] : []),

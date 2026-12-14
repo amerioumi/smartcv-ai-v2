@@ -5,14 +5,17 @@ import { PAGE } from './paginate';
 import { lines, skillList, type Cv, type Template, type Variant } from './model';
 
 /* `page` : les blocs à montrer sur cette page ; sans lui, le CV entier. */
-type PaperProps = { cv: Cv; template: Template; accent: string; variant?: Variant; page?: ReadonlySet<string> };
+/* `photo` : adresse de l'image, absente si le CV n'en a pas ou si elle est masquée. */
+type PaperProps = { cv: Cv; template: Template; accent: string; variant?: Variant; photo?: string; page?: ReadonlySet<string> };
 
 /* Le gabarit unique du CV : aperçu, miniatures et export PDF. Les attributs data-u désignent les blocs
    que la pagination peut déplacer d'une page à l'autre. */
-export function CvPaper({ cv, template, accent, variant, page }: PaperProps) {
+export function CvPaper({ cv, template, accent, variant, photo, page }: PaperProps) {
   const has = (key: string) => !page || page.has(key);
   const head = has('head') && (
     <div data-u="head" style={{ display: 'contents' }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- image privée, déjà à la bonne taille */}
+      {photo && <img className="ph" src={photo} alt="Photographie" />}
       <h1>{cv.name || 'Votre nom'}</h1>
       <div className="role">{cv.title}</div>
       <div className="contact">{[cv.email, cv.phone, cv.city].filter(Boolean).map((v, i) => (<span key={i}>{v}</span>))}</div>
@@ -60,7 +63,7 @@ export function CvPaper({ cv, template, accent, variant, page }: PaperProps) {
       {template === 'lateral' ? (
         <><aside>{head}{skills}</aside><main>{profile}{experiences}{education}</main></>
       ) : (
-        <>{head && <div className="head">{head}</div>}{profile}{experiences}{education}{skills}</>
+        <>{head && <div className={photo ? 'head has-photo' : 'head'}>{head}</div>}{profile}{experiences}{education}{skills}</>
       )}
     </div>
   );

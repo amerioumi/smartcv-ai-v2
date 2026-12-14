@@ -22,12 +22,12 @@ const MODELS: Model[] = [
 ];
 const FILTERS = [['all', 'Tous'], ['sobre', 'Sobres'], ['moderne', 'Modernes']] as const;
 
-export function TemplatesScreen({ own }: { own?: Cv }) {
+export function TemplatesScreen({ own, photo }: { own?: Cv; photo?: string }) {
   const [filter, setFilter] = useState<'all' | Style>('all');
   const [color, setColor] = useState<string>(ACCENTS[1][0]);
   const [preview, setPreview] = useState<Model | null>(null);
   const use = (m: Model) => `/createur?modele=${m.id}&accent=${encodeURIComponent(color)}`;
-  const paper = (m: Model) => <CvFit cv={own ?? demoCv} template={m.template} variant={m.variant} accent={color} />;
+  const paper = (m: Model) => <CvFit cv={own ?? demoCv} photo={photo} template={m.template} variant={m.variant} accent={color} />;
 
   return (
     <AppShell page="modeles">

@@ -53,7 +53,7 @@ function Identity({ account, email }: Props) {
     <Card title="Identité">
       <div className="row-between" style={{ justifyContent: 'flex-start', marginBottom: 16 }}>
         <span className="avatar">{initials}</span>
-        <p className="small muted">Les modèles de CV actuels ne comportent pas de photo.</p>
+        <p className="small muted">La photo est facultative : ajoutez-la CV par CV, dans le créateur.</p>
       </div>
       <form className="form" method="post" noValidate onSubmit={submit}>
         <div className="pair"><Field label="Prénom" name="firstName" value={account.firstName} /><Field label="Nom" name="lastName" value={account.lastName} /></div>

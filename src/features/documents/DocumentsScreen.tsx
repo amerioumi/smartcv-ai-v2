@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { deleteCv, duplicateCv, renameCv } from '@/features/cv/actions';
 import { CvFit } from '@/features/cv/CvPaper';
+import { shownPhoto } from '@/features/cv/photo';
 import { clearDraft } from '@/features/cv/draft';
 import { layoutOf } from '@/features/cv/model';
 import type { CvDoc } from '@/features/cv/store';
@@ -94,7 +95,7 @@ export function DocumentsScreen({ initial }: { initial: CvDoc[] }) {
           <div className="doc-grid">
             {list.map((d) => (
               <article key={d.id} className="doc">
-                <div className="paper" aria-hidden="true"><CvFit cv={d.content} {...layoutOf(d.model)} accent={d.accent} /></div>
+                <div className="paper" aria-hidden="true"><CvFit cv={d.content} {...layoutOf(d.model)} accent={d.accent} photo={shownPhoto(d.id, d.photo)} /></div>
                 <div><b>{d.name}</b><div className="small muted" suppressHydrationWarning>Modifié {ago(d.updatedAt)}</div></div>
                 <div className="wrapline"><span className="chip">CV</span></div>
                 <div className="wrapline">
