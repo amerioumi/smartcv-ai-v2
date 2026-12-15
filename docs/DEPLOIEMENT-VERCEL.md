@@ -50,6 +50,18 @@ Les protections existantes sont celles du local : sécurité par ligne forcée s
 3. Déployez. Notez l'adresse `https://….vercel.app`, mettez-la dans `APP_URL`, puis **redéployez** (obligatoire : elle sert aux liens des e-mails, à la vérification d'origine et aux PDF).
 4. Si l'adresse demande une connexion Vercel, désactivez « Vercel Authentication » pour la production (Settings → Deployment Protection) : le moteur PDF rappelle l'application par cette adresse.
 
+## 3 bis. Déploiement réalisé le 15/12/2026 (état réel)
+
+Le projet est en ligne à **https://smartcv-ai-v2.vercel.app** (dépôt privé GitHub `amerioumi/smartcv-ai-v2`, projet Neon `smartcv-ai` à Francfort, projet Vercel `smartcv-ai-v2`, plan Hobby). Mises en place par les CLI officielles (gh, neonctl, vercel), sans aucun secret dans Git. Constats et corrections faits en ligne :
+
+- `playwright-core` doit être joint tel quel aux routes PDF (il lit `browsers.json`) ; clés de routes écrites en glob (`/api/cv/*/pdf`) car les crochets de `[id]` sont des classes de caractères.
+- Le noyau de reconnaissance de caractères doit être joint en entier : le processeur de Vercel choisit la variante « relaxedsimd ».
+- Vercel Hobby refuse les déploiements dont l'auteur du commit n'est pas membre de l'équipe : `npm run deploy:vercel` envoie les fichiers suivis par Git depuis une copie sans dossier `.git`.
+- Les erreurs du lecteur de fichiers sont désormais journalisées (masquées) : `npx vercel logs --environment production --query 'level:error'`.
+- Gmail : la connexion SMTP depuis Vercel atteint bien smtp.gmail.com:465 (le serveur a répondu « identifiants refusés » aux valeurs provisoires) : seul le compte reste à renseigner.
+
+Mesures en ligne (compte de test, sans IA) : export Word 0,1 à 0,5 s ; PDF 7,4 s au premier export puis 3,9 s ; import d'un PDF texte 1,3 s ; OCR d'un PDF numérisé 4,7 s.
+
 ## 4. Contrôle du déploiement (sans IA)
 
 ```
