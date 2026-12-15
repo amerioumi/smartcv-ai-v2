@@ -28,8 +28,10 @@ for (const route of ['rappels', 'purge']) {
   const cron = await fetch(`${base}/api/cron/${route}`);
   check(cron.status === 401, `Tâche planifiée « ${route} » protégée`, `${cron.status} (401 attendu ; 404 = CRON_SECRET absent)`);
 }
+/* Next.js renvoie parfois 200 avec la page « introuvable » quand la réponse est déjà en cours d'envoi : le contenu de la boîte, lui, ne doit jamais apparaître. */
 const dev = await fetch(`${base}/dev/boite-mail`, { redirect: 'manual' });
-check(dev.status === 404 || dev.status >= 300, 'Boîte e-mail de développement inaccessible', String(dev.status));
+const devText = await dev.text();
+check((dev.status === 404 || dev.status >= 300 || devText.includes('Page introuvable')) && !devText.includes('Actualiser'), 'Boîte e-mail de développement inaccessible', `${dev.status}, contenu absent`);
 
 const email = process.env.CHECK_EMAIL, password = process.env.CHECK_PASSWORD;
 if (email && password) {
