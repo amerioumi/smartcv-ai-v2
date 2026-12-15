@@ -9,8 +9,8 @@ Mis à jour le 15 décembre 2026 (essai comparatif réalisé). Ce document perme
 | 0 à 4 (socle, comptes, CV, documents, import et analyse ATS) | Validées, consolidées (étiquettes `phase-N` et `phase-N-consolidee`) |
 | 5 : assistant d'IA | Réalisée et validée **en simulation**. Optimisation avant activation faite (un modèle par fonction, plafond d'essai, contrôle renforcé, protocole comparatif). **Essai comparatif réel fait le 15 décembre 2026** : 30 appels, 0,2797 $ dépensés sur le plafond de 1 $ (reste 0,7203 $). L'application est restée en simulation (`AI_PROVIDER=mock`). **Évaluation détaillée, test de contrôle (0,0480 $) et routage définitif recommandé** (voir [EVALUATION-IA.md](EVALUATION-IA.md)) : Haiku pour correction, amélioration et adaptation, Sonnet pour le reste, aucun Opus. Total dépensé 0,3277 $ sur 1 $. En attente de la validation définitive de l'utilisateur |
 | 5 : clôture | **Validée le 15 décembre 2026** après la recette manuelle avec l'IA réelle (étiquette `phase-5-validee`). Consommation cumulée : 0,3371 $ sur 1 $ (50 appels : 40 d'essai, 10 de recette) |
-| 6 : candidatures | **Réalisée, en attente de recette** (15 décembre 2026) : suivi Kanban réel, historique, rappels, statistiques, tableau de bord réel. Voir [CANDIDATURES.md](CANDIDATURES.md) et [RECETTE-PHASE-6.md](RECETTE-PHASE-6.md) |
-| 7 | **Non commencée.** Attend la validation de l'utilisateur |
+| 6 : candidatures | **Validée le 15 décembre 2026** après recette (étiquette `phase-6-validee`, références visuelles `candidatures-*` validées) : suivi Kanban réel, historique, rappels, statistiques, tableau de bord réel. Voir [CANDIDATURES.md](CANDIDATURES.md) et [RECETTE-PHASE-6.md](RECETTE-PHASE-6.md) |
+| 7 : sécurité, performances, accessibilité, production | **En cours** (commencée sur validation de la phase 6) |
 
 ## Prochaines étapes, dans l'ordre
 
@@ -18,9 +18,9 @@ Faites : phase 5 clôturée (recette de l'IA réelle validée, étiquette `phase
 
 À faire :
 
-1. **L'utilisateur teste la phase 6** avec [RECETTE-PHASE-6.md](RECETTE-PHASE-6.md) (`npm run recette:candidatures`), puis valide ou corrige. Les références visuelles du suivi (`tests/approved/__screens__/candidatures-*`) sont à valider avec lui.
+1. Phase 7 en cours (voir ci-dessous les documents produits).
 2. Facultatif : donner au contrôle de l'IA le titre du poste visé, pour accepter « je recherche un poste de … » dans un résumé adapté.
-3. Phase 7 : seulement après sa validation.
+3. Phase 8 : seulement après la validation de la phase 7.
 
 ## Décisions validées
 

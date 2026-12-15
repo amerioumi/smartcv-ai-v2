@@ -2,6 +2,7 @@
    il a donc ses propres références. Les dates sont fixes (2025 : toujours passées ; 2030 : toujours à venir),
    pour que les images ne changent pas avec le jour. La fiche (fenêtre) n'a pas de référence : le témoin de rendu
    est caché par une fenêtre modale ; elle est vérifiée par les tests de parcours.
+   Références validées par l'utilisateur le 15 décembre 2026.
    Images à relire : REF_CANDIDATES=dossier npx playwright test --project=approved candidatures.spec
    Après un changement de présentation validé : npm run visual:approve -- candidatures.spec */
 import { test, type Page } from '@playwright/test';
