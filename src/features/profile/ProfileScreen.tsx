@@ -123,6 +123,9 @@ function Usage({ usage }: { usage: UsageSummary }) {
     <Card title="Consommation de l’assistant" delay=".02s">
       <p className="muted small">{usage.simulated ? 'Assistant en simulation : rien n’est envoyé à un prestataire et rien n’est facturé.' : 'Coûts estimés à partir des tarifs publics du modèle.'}</p>
       <p className="small mt" data-usage="">Aujourd’hui : {usage.calls} demande(s) sur {usage.maxCalls}, {dollars(usage.day)} sur {dollars(usage.maxDay)}. Ce mois-ci : {dollars(usage.month)} sur {dollars(usage.maxMonth)}.</p>
+      {!usage.simulated && (
+        <p className="small mt" data-trial="">Plafond d’essai de l’assistant, tous comptes depuis le début : {dollars(usage.trial.cost)} sur {dollars(usage.trial.cap)}, il reste {dollars(Math.max(0, usage.trial.cap - usage.trial.cost))}. Il ne se remet pas à zéro au redémarrage.</p>
+      )}
       {usage.tasks.length > 0 && (
         <ul className="list mt" aria-label="Détail du mois par fonction">
           {usage.tasks.map((t) => (

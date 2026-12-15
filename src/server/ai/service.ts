@@ -7,7 +7,7 @@ import type { AiMeta, AiTask } from '@/features/ai/types';
 import { withUser } from '@/server/db/client';
 import { aiUsage, consent } from '@/server/db/schema';
 import { getEnv } from '@/server/env';
-import { billed, reserve, settle } from './budget';
+import { billed, reserve, settle, totalSpend } from './budget';
 import { AiError } from './errors';
 import { costMicro } from './pricing';
 import { getProvider, inputBound, isSimulated } from './provider';
@@ -44,7 +44,8 @@ export async function usageSummary(userId: string) {
     output: sql<number>`coalesce(sum(${aiUsage.outputTokens}), 0)::int`,
     cost: sql<number>`coalesce(sum(${aiUsage.costMicro}), 0)::float8`,
   }).from(aiUsage).where(and(eq(aiUsage.userId, userId), gte(aiUsage.createdAt, startOfMonth()))).groupBy(aiUsage.task).orderBy(aiUsage.task));
-  return { ...total, tasks, simulated: isSimulated(), maxCalls: env.AI_USER_DAILY_CALLS, maxDay: env.AI_USER_DAILY_USD * MICRO, maxMonth: env.AI_USER_MONTHLY_USD * MICRO };
+  const trial = await totalSpend();
+  return { ...total, tasks, trial, simulated: isSimulated(), maxCalls: env.AI_USER_DAILY_CALLS, maxDay: env.AI_USER_DAILY_USD * MICRO, maxMonth: env.AI_USER_MONTHLY_USD * MICRO };
 }
 export type UsageSummary = Awaited<ReturnType<typeof usageSummary>>;
 

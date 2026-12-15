@@ -3,7 +3,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { sql } from 'drizzle-orm';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { demoCv } from '../../src/features/demo/data';
 import { profileOf } from '../../src/server/ai/redact';
 
@@ -93,6 +93,20 @@ describe('fournisseur Claude', () => {
     expect(seen).toHaveLength(0);
   });
 
+  it('garde le budget consommé après un redémarrage : nouvelle instance, même total, même blocage', async () => {
+    const id = await user();
+    await ask(id);
+    const before = await ledger('total');
+    expect(before!.cost).toBeGreaterThan(0);
+    /* Redémarrage : tous les modules sont rechargés, une nouvelle connexion à la base est ouverte. */
+    vi.resetModules();
+    const fresh = await import('@/server/ai/budget');
+    expect((await fresh.totalSpend()).cost).toBe(before!.cost);
+    await db.getPool().query("update ai_budget set cost_micro = 1000000 where period = 'total'");
+    expect((await fresh.totalSpend()).cost).toBe(1_000_000);
+    const freshService = await import('@/server/ai/service');
+    await expect(freshService.runTask(id, 'questions', { profile, role: 'Autre poste', company: 'Studio Lumen', kind: 'rh', offer: 'x' })).rejects.toEqual(code('BUDGET_TOTAL'));
+  });
   it('s’arrête au plafond d’essai, quel que soit le mois ou le compte', async () => {
     const id = await user();
     await db.getPool().query("insert into ai_budget (period, cost_micro) values ('total', 950000)");
