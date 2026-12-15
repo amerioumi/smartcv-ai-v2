@@ -51,7 +51,7 @@ Application Next.js ── pages, actions serveur, API
 | Accès aux données | Drizzle ORM | Léger, migrations en SQL lisible |
 | Authentification | Better Auth, dans notre base | Aucun service payant, données chez nous |
 | Validation | Zod | Mêmes schémas pour les formulaires, l'API et les réponses de l'IA |
-| Tâches de fond | pg-boss | File dans PostgreSQL, pas de Redis |
+| Tâches de fond | Minuteries du serveur (purge, rappels) ; sur Vercel, tâches planifiées quotidiennes (`/api/cron/*`) | pg-boss avait été envisagé et n'a jamais été utilisé : les deux tâches sont idempotentes et réservées en base, sans file d'attente |
 | IA | API Claude (`@anthropic-ai/sdk`), côté serveur uniquement | Sorties structurées, lecture de PDF, réponses en continu |
 | Export PDF | Chromium sans interface (Playwright) | Le PDF vient du même composant que l'aperçu, avec du texte sélectionnable |
 | Export Word | Bibliothèque `docx` | Fichier modifiable |

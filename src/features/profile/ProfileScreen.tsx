@@ -93,7 +93,7 @@ function Preferences({ account }: Props) {
 }
 
 const NOTIFICATIONS = [
-  ['notifyInterview', 'Rappels d’entretien', 'Un e-mail la veille et un autre une heure avant.'],
+  ['notifyInterview', 'Rappels d’entretien', 'Un e-mail la veille et un autre le jour même.'],
   ['notifyFollowUp', 'Relances à faire', 'Un e-mail le jour de la relance prévue dans une candidature.'],
   ['notifyTips', 'Conseils hebdomadaires', 'Un e-mail le lundi.'],
   ['notifyNews', 'Nouveautés du produit', 'Occasionnellement.'],

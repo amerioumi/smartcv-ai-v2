@@ -20,7 +20,7 @@ Faites : phase 5 clôturée (recette de l'IA réelle validée, étiquette `phase
 
 1. Phase 7 : relire le bilan, trancher les décisions de [PRODUCTION.md](PRODUCTION.md) (section 9, « À faire par vous »), puis valider.
 2. Facultatif : donner au contrôle de l'IA le titre du poste visé, pour accepter « je recherche un poste de … » dans un résumé adapté.
-3. **Phase 8 révisée** (projet académique, plus de monétisation) : déploiement gratuit et finalisation académique. Étude comparative faite dans [DEPLOIEMENT-GRATUIT.md](DEPLOIEMENT-GRATUIT.md) ; **en attente de votre choix d'architecture**. Rien n'est créé, modifié ni déployé.
+3. **Phase 8 révisée** (projet académique, plus de monétisation) : déploiement gratuit sur **Vercel Hobby + Neon + Gmail** (choix validé). Code adapté et testé en local ; guide : [DEPLOIEMENT-VERCEL.md](DEPLOIEMENT-VERCEL.md). **Reste à faire par vous** : créer les comptes Gmail, Neon, Vercel et déployer ; puis `npm run vercel:check`. Rien n'est déployé.
 
 ## Décisions validées
 

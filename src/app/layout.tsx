@@ -10,6 +10,9 @@ import '@/styles/horizon.css';
 import '@/styles/pages.css';
 import '@/styles/app.css';
 
+/* Les actions d'IA attendent la réponse du modèle : 60 s au plus sur l'hébergement serverless (Vercel). */
+export const maxDuration = 60;
+
 export const metadata: Metadata = {
   title: { default: 'SmartCV AI — Horizon Liquid Glass', template: '%s — SmartCV AI' },
   description: 'Créer, mesurer et adapter son CV à chaque offre.',

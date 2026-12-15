@@ -20,11 +20,10 @@ async function hit(path, auth) {
     (times.get(path) ?? times.set(path, []).get(path)).push(ms); total++;
   } catch (e) { errors++; console.log('erreur', path, e.message); }
 }
-async function user(i) {
-  let k = i;
+async function user() {
   while (Date.now() < end) { const auth = Math.random() > 0.3; const list = auth ? priv : pub; await hit(list[Math.floor(Math.random() * list.length)], auth); }
 }
 const q = (a, p) => a.sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * p))];
-await Promise.all(Array.from({ length: users }, (_, i) => user(i)));
+await Promise.all(Array.from({ length: users }, () => user()));
 console.log(`\n${users} utilisateurs, ${seconds} s : ${total} requêtes (${(total / seconds).toFixed(1)}/s), ${errors} erreurs, ${limited} limitées (429)`);
 for (const [p, a] of [...times].sort()) console.log(p.padEnd(18), `n=${String(a.length).padStart(4)}  p50=${q(a, .5).toFixed(0).padStart(5)} ms  p95=${q(a, .95).toFixed(0).padStart(5)} ms  max=${Math.max(...a).toFixed(0)} ms`);

@@ -17,6 +17,7 @@ const MESSAGES: Record<string, string> = {
   PASSWORD_TOO_LONG: 'Le mot de passe est trop long (128 caractères au maximum).',
   TERMS_REQUIRED: 'Acceptez les conditions pour continuer.',
   NAME_REQUIRED: 'Indiquez votre nom.',
+  INVITE_INVALID: 'Code d’invitation incorrect. Demandez-le à la personne qui vous a invité.',
 };
 
 export async function authRequest(path: string, body: Record<string, unknown> = {}): Promise<AuthReply> {

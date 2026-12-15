@@ -37,7 +37,7 @@ export async function unsubscribe(userId: string): Promise<void> {
 
 export type RunResult = { users: number; sent: number; failed: number };
 
-export async function sendDueReminders(now = new Date()): Promise<RunResult> {
+export async function sendDueReminders(now = new Date(), options: { daily?: boolean } = {}): Promise<RunResult> {
   const result: RunResult = { users: 0, sent: 0, failed: 0 };
   const env = getEnv();
   let after = '';
@@ -49,7 +49,7 @@ export async function sendDueReminders(now = new Date()): Promise<RunResult> {
     after = people.at(-1)!.id;
     for (const person of people) {
       try {
-        result.sent += await remindOne(person.id, person.email, now, env.APP_URL);
+        result.sent += await remindOne(person.id, person.email, now, env.APP_URL, options.daily ?? false);
         result.users++;
       } catch (error) {
         result.failed++;
@@ -61,7 +61,7 @@ export async function sendDueReminders(now = new Date()): Promise<RunResult> {
   return result;
 }
 
-async function remindOne(userId: string, email: string, now: Date, appUrl: string): Promise<number> {
+async function remindOne(userId: string, email: string, now: Date, appUrl: string, daily: boolean): Promise<number> {
   const plan = await withUser(userId, async (tx) => {
     const [prefs] = await tx.select({ followUp: profile.notifyFollowUp, interview: profile.notifyInterview }).from(profile).where(eq(profile.userId, userId));
     if (!prefs || (!prefs.followUp && !prefs.interview)) return { prefs: null, today: 0 };
@@ -69,7 +69,7 @@ async function remindOne(userId: string, email: string, now: Date, appUrl: strin
     return { prefs, today: today?.n ?? 0 };
   });
   if (!plan.prefs) return 0;
-  const notices = dueNotices(await listApplications(userId), plan.prefs, now);
+  const notices = dueNotices(await listApplications(userId), plan.prefs, now, daily);
   let sent = 0, budget = DAILY_MAX - plan.today;
   for (const notice of notices) {
     if (budget <= 0) break;

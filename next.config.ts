@@ -15,8 +15,22 @@ const securityHeaders = [
 /* Les actions serveur n'acceptent que l'origine de l'application (en production, derrière le serveur frontal). */
 const appHost = process.env.APP_URL && URL.canParse(process.env.APP_URL) ? new URL(process.env.APP_URL).host : undefined;
 
+/* Hébergement serverless (Vercel) : la lecture des CV importés lance scripts/extract.mjs dans un processus à part, que le traçage
+   automatique ne voit pas. On lui joint explicitement ce script et les paquets dont il dépend (sharp, unpdf, tesseract.js, données
+   françaises). Seules les variantes « lstm » du noyau de reconnaissance servent, ce qui évite 30 Mo inutiles. */
+const extractor = [
+  './scripts/extract.mjs',
+  ...['@img', 'sharp', 'detect-libc', 'semver', 'unpdf', 'tesseract.js', '@tesseract.js-data/fra', 'bmp-js', 'idb-keyval', 'is-url', 'node-fetch', 'opencollective-postinstall', 'regenerator-runtime', 'tr46', 'wasm-feature-detect', 'webidl-conversions', 'whatwg-url', 'zlibjs'].map((p) => `./node_modules/${p}/**/*`),
+  './node_modules/tesseract.js-core/package.json',
+  './node_modules/tesseract.js-core/index.js',
+  './node_modules/tesseract.js-core/*lstm*',
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  /* Chargés tels quels par Node, jamais regroupés : le navigateur des exports PDF et le moteur de lecture des images. */
+  serverExternalPackages: ['playwright-core', '@sparticuz/chromium-min', 'sharp'],
+  outputFileTracingIncludes: { '/api/import': extractor },
   reactStrictMode: true,
   experimental: { cpus: 2, ...(appHost ? { serverActions: { allowedOrigins: [appHost] } } : {}) },
   turbopack: { root: fileURLToPath(new URL('.', import.meta.url)) },

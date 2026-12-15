@@ -35,10 +35,13 @@
     "exports:time": "node scripts/exports.mjs",
     "backup": "node scripts/backup.mjs",
     "restore:test": "node scripts/restore-test.mjs",
-    "migrate:prod": "node scripts/migrate-prod.mjs"
+    "migrate:prod": "node scripts/migrate-prod.mjs",
+    "vercel:check": "node scripts/vercel-check.mjs",
+    "neon:setup": "node scripts/neon-setup.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
+    "@sparticuz/chromium-min": "158.0.1",
     "@tesseract.js-data/fra": "^1.0.0",
     "better-auth": "1.7.30",
     "docx": "9.16.2",

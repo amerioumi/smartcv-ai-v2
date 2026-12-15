@@ -9,7 +9,7 @@ import { AuthShell } from '@/ui/shells';
 import { authRequest, rememberEmail } from './request';
 import { isEmail, passwordStrength, STRENGTH } from './validation';
 
-export function SignupScreen() {
+export function SignupScreen({ inviteRequired = false }: { inviteRequired?: boolean }) {
   const router = useRouter();
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -26,7 +26,9 @@ export function SignupScreen() {
     if (!data.get('cgu')) return setError('Acceptez les conditions pour continuer.');
     setError('');
     setBusy(true);
-    const reply = await authRequest('/sign-up/email', { name, email, password, acceptTerms: true });
+    const inviteCode = String(data.get('invitation') ?? '').trim();
+    if (inviteRequired && !inviteCode) return setError('Saisissez votre code d’invitation.');
+    const reply = await authRequest('/sign-up/email', { name, email, password, acceptTerms: true, ...(inviteRequired ? { inviteCode } : {}) });
     if (!reply.ok) {
       setBusy(false);
       return setError(reply.error);
@@ -42,6 +44,7 @@ export function SignupScreen() {
         <form className="form" method="post" noValidate onSubmit={submit}>
           <label className="field">Prénom et nom<input name="nom" autoComplete="name" placeholder="Camille Durand" /></label>
           <label className="field">Adresse e-mail<input name="email" type="email" autoComplete="email" placeholder="vous@example.com" /></label>
+          {inviteRequired && (<label className="field">Code d’invitation<input name="invitation" autoComplete="off" placeholder="Fourni par la personne qui vous invite" /></label>)}
           <PasswordField label="Mot de passe" name="password" placeholder="8 caractères minimum" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           <div className="strength" aria-hidden="true">
             {[0, 1, 2, 3].map((i) => (<i key={i} style={i < level ? { background: level < 3 ? 'var(--warn)' : 'var(--good)' } : undefined} />))}

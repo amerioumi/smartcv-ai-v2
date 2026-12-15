@@ -4,6 +4,9 @@ import { parseOverrides, premiumTasks, TIER_MODELS } from './ai/routing';
 
 export const isLocalUrl = (url: string) => ['localhost', '127.0.0.1'].includes(new URL(url).hostname);
 
+/* Codes d'invitation : séparés par des virgules, 12 caractères au moins (un code trop court se devine). */
+export const parseInviteCodes = (raw: string) => raw.split(',').map((c) => c.trim()).filter((c) => c.length >= 12);
+
 /* Toute variable d'environnement passe par ce schéma : une configuration incomplète échoue tout de suite. */
 export const envSchema = z
   .object({
@@ -25,6 +28,13 @@ export const envSchema = z
     /* Navigateur qui produit les PDF : « msedge » en local ; vide pour le Chromium de Playwright en production. */
     PDF_BROWSER_CHANNEL: z.string().default('msedge'),
     PDF_BASE_URL: z.url().optional(),
+    /* Hébergement serverless (Vercel) : archive du Chromium allégé, téléchargée au premier export ; vide = adresse officielle de la version installée. */
+    CHROMIUM_PACK_URL: z.url().optional(),
+    /* Connexions simultanées par instance : 10 en local, 1 à 3 en serverless (chaque fonction a sa propre réserve). */
+    DB_POOL_MAX: z.coerce.number().int().min(1).max(20).default(10),
+    /* Inscription : libre en local ; « invite » exige un code d'invitation (protège les crédits d'IA et l'envoi d'e-mails). */
+    SIGNUP_MODE: z.enum(['open', 'invite']).default('open'),
+    INVITE_CODES: z.string().default(''),
     /* « mock » : le simulateur, sans frais. « claude » ne sert que si la clé est fournie ET les appels
        payants explicitement autorisés ; sinon le simulateur reste en place. */
     AI_PROVIDER: z.enum(['mock', 'claude']).default('mock'),
@@ -53,6 +63,8 @@ export const envSchema = z
     }
     /* La clé ne doit pouvoir partir que chez le fournisseur, ou vers un faux service local. */
     if (env.AI_BASE_URL && !isLocalUrl(env.AI_BASE_URL)) refuse('AI_BASE_URL', 'réservé aux tests locaux');
+    if (env.SIGNUP_MODE === 'invite' && !parseInviteCodes(env.INVITE_CODES).length) refuse('INVITE_CODES', 'au moins un code de 12 caractères ou plus, séparés par des virgules');
+    if (env.INVITE_CODES && parseInviteCodes(env.INVITE_CODES).length !== env.INVITE_CODES.split(',').filter((c) => c.trim()).length) refuse('INVITE_CODES', 'chaque code doit faire 12 caractères au moins');
     if (env.EMAIL_TRANSPORT === 'smtp' && !env.SMTP_URL) refuse('SMTP_URL', 'requis avec EMAIL_TRANSPORT=smtp');
     if (!isLocalUrl(env.APP_URL)) {
       if (env.EMAIL_TRANSPORT !== 'smtp') refuse('EMAIL_TRANSPORT', 'la boîte locale est réservée au développement');

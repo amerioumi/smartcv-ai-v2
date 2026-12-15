@@ -4,6 +4,7 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { chromium, type Browser } from 'playwright-core';
 import { getEnv } from '@/server/env';
+import { launchOptions } from '@/server/pdf-browser';
 
 const MAX_WAITING = 5;
 /* Une personne ne peut pas occuper toute la file : deux exports à la fois (en cours ou en attente). */
@@ -19,8 +20,8 @@ let idle: NodeJS.Timeout | undefined;
 export class PdfBusy extends Error {}
 
 async function launch() {
-  const channel = getEnv().PDF_BROWSER_CHANNEL;
-  const instance = await chromium.launch({ channel: channel || undefined });
+  const env = getEnv();
+  const instance = await chromium.launch(await launchOptions(env.PDF_BROWSER_CHANNEL, env.CHROMIUM_PACK_URL));
   instance.on('disconnected', () => { browser = undefined; });
   return instance;
 }

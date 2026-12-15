@@ -1,6 +1,8 @@
 /* Exécuté une fois au démarrage du serveur : purge des données expirées, puis toutes les heures. */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return;
+  /* Serverless (Vercel) : aucun processus ne reste actif, les minuteries seraient perdues. Les tâches passent par /api/cron/* (vercel.json). */
+  if (process.env.VERCEL) return;
   const { purgeExpired } = await import('@/server/purge');
   const { logError } = await import('@/server/log');
   const run = () => purgeExpired().catch((error: unknown) => logError('Purge impossible', error));

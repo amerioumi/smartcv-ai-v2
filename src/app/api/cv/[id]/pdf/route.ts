@@ -3,6 +3,9 @@ import { attachment } from '@/server/download';
 import { PdfBusy, renderPdf } from '@/server/pdf';
 import { logError } from '@/server/log';
 
+/* Durée maximale de la fonction sur l'hébergement serverless (Vercel). */
+export const maxDuration = 60;
+
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const doc = await exportable((await params).id);
   if (doc instanceof Response) return doc;

@@ -12,6 +12,7 @@ import { codeMail, existingAccountMail, noticeMail } from '@/server/email/messag
 import { sendMail } from '@/server/email/send';
 import { getEnv } from '@/server/env';
 import { TERMS_VERSION } from '@/server/legal';
+import { inviteAccepted } from './invite';
 import { deviceCookieName, issueDevice, KNOWN_DEVICE_MAX_AGE, readDevice } from './known-device';
 import { allow, forget } from './throttle';
 
@@ -100,6 +101,7 @@ function createAuth() {
           if (body.acceptTerms !== true) throw refuse('TERMS_REQUIRED');
           const name = typeof body.name === 'string' ? body.name.trim() : '';
           if (!name || name.length > 100) throw refuse('NAME_REQUIRED');
+          if (!inviteAccepted(body.inviteCode)) throw refuse('INVITE_INVALID');
         }
         /* Le code de vérification ouvre une session : il ne doit servir qu'à un compte pas encore vérifié,
            sinon l'accès à la boîte e-mail suffirait à contourner le mot de passe et la double authentification. */

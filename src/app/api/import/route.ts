@@ -9,6 +9,9 @@ import { extract, ExtractError, EXTRACT_ERRORS } from '@/server/extract';
 import { fileFrom, refuse, sameOrigin } from '@/server/upload';
 import { logError } from '@/server/log';
 
+/* Durée maximale de la fonction sur l'hébergement serverless (Vercel). */
+export const maxDuration = 120;
+
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return refuse(403, 'Demande refusée.');
   const session = await getSession();

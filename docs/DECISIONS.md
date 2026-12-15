@@ -207,3 +207,7 @@ L'ajout et le retrait de formations, les limites de saisie des champs et la nouv
 ## Phase 8 révisée
 
 - Le 15/12/2026 : SmartCV AI est un projet académique, non commercial. La phase 8 « monétisation » est remplacée par « déploiement gratuit et finalisation académique » : aucun hébergement payant, aucun domaine acheté, aucun paiement ni abonnement. Étude : [DEPLOIEMENT-GRATUIT.md](DEPLOIEMENT-GRATUIT.md). Architecture non modifiée avant validation.
+- Choix validé le 15/12/2026 : Vercel Hobby + Neon PostgreSQL + Gmail (mot de passe d'application). Pas de Docker, Hugging Face ni VPS pour ce déploiement.
+- Inscription sur invitation (`SIGNUP_MODE=invite`, `INVITE_CODES`) en ligne ; libre en local.
+- Rappels par e-mail en un passage quotidien sur Vercel (`interview_today` remplace `interview_hour`).
+- Compteurs de dépense IA : enregistrés en base, donc propres à chaque base (Neon repart de zéro ; le plafond de 1 $ s'y applique indépendamment du local).
