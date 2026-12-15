@@ -7,27 +7,24 @@ Mis à jour le 15 décembre 2026 (essai comparatif réalisé). Ce document perme
 | Phase | État |
 |---|---|
 | 0 à 4 (socle, comptes, CV, documents, import et analyse ATS) | Validées, consolidées (étiquettes `phase-N` et `phase-N-consolidee`) |
-| 5 : assistant d'IA | Réalisée et validée **en simulation**. Optimisation avant activation faite (un modèle par fonction, plafond d'essai, contrôle renforcé, protocole comparatif). **Essai comparatif réel fait le 15 décembre 2026** : 30 appels, 0,2797 $ dépensés sur le plafond de 1 $ (reste 0,7203 $). L'application est restée en simulation (`AI_PROVIDER=mock`). Attente de la notation à l'aveugle de l'utilisateur |
+| 5 : assistant d'IA | Réalisée et validée **en simulation**. Optimisation avant activation faite (un modèle par fonction, plafond d'essai, contrôle renforcé, protocole comparatif). **Essai comparatif réel fait le 15 décembre 2026** : 30 appels, 0,2797 $ dépensés sur le plafond de 1 $ (reste 0,7203 $). L'application est restée en simulation (`AI_PROVIDER=mock`). **Évaluation détaillée par Claude et routage ajusté** (voir [EVALUATION-IA.md](EVALUATION-IA.md)), en attente de validation de l'utilisateur |
 | 6 | **Non commencée.** Attend la validation de l'utilisateur |
 
 ## Prochaines étapes, dans l'ordre
 
-Étapes 1 à 4 : **faites** (clé vérifiée, trois modèles disponibles, essai de 30 appels). Reste à partir de l'étape 5. La galerie à l'aveugle est dans `.local/ai-bench/2026-12-15T14-40-05-145Z-run/galerie.html`, avec rapport.md, cle.json et resultats.json (hors Git).
+Faites : clé configurée par l'utilisateur, vérifiée (trois modèles disponibles), essai comparatif de 30 appels (0,2797 $ sur 1 $), évaluation détaillée par Claude ([EVALUATION-IA.md](EVALUATION-IA.md)), routage ajusté dans `src/server/ai/routing.ts`, prompt du résumé renforcé, protocole d'essai capable d'enregistrer les propositions écartées.
 
-Étapes 1 à 4 : **faites** (clé vérifiée, trois modèles disponibles, essai de 30 appels). Reste à partir de l'étape 5 : galerie à l'aveugle dans `.local/ai-bench/2026-12-15T14-40-05-145Z-run/galerie.html` (rapport.md, cle.json, resultats.json dans le même dossier ; ces fichiers ne sont pas dans Git).
+À faire :
 
-1. L'utilisateur crée son compte Anthropic, achète des crédits (5 $ minimum), fixe une limite de dépense et ajoute `ANTHROPIC_API_KEY=…` dans `.env`. Il laisse `AI_PROVIDER=mock`.
-2. Il confirme explicitement. **Avant cette confirmation : aucun appel, y compris la vérification de la clé.**
-3. Vérification de la clé et des identifiants de modèles : `npm run ai:compare -- check` (liste des modèles, aucune génération).
-4. Essai comparatif, facturé : `AI_PROVIDER=claude AI_ALLOW_PAID_CALLS=true npm run ai:compare -- run --confirm`. Coût attendu 0,71 $ sur le plafond de 1 $ (voir [PROTOCOLE-IA.md](PROTOCOLE-IA.md)). Les variables ne sont posées que pour cette commande : l'application reste en simulation.
-5. L'utilisateur note les réponses à l'aveugle (`.local/ai-bench/<date>/notation.md`, clé dans `cle.json`). On applique la règle de décision du protocole, on ajuste `routing.ts` si besoin, et on documente le résultat.
-6. Activation de l'assistant dans l'application, sur autorisation explicite : `AI_PROVIDER=claude` et `AI_ALLOW_PAID_CALLS=true` dans `.env`. Le plafond d'essai (1 $) sera alors presque consommé : ne le relever que sur demande.
-7. Bilan de la phase 5, puis validation avant la phase 6.
+1. **L'utilisateur valide ou corrige** les modèles retenus (voir [EVALUATION-IA.md](EVALUATION-IA.md)). Une contre-évaluation à l'aveugle est possible dans `.local/ai-bench/2026-12-15T14-40-05-145Z-run/galerie.html` (fichiers hors Git).
+2. Test de contrôle, **payant, sur autorisation explicite** (moins de 0,10 $ sur les 0,72 $ restants) : résumé et adaptation avec le nouveau prompt, pour voir si Sonnet ou Haiku suffisent à la place d'Opus (les propositions écartées sont alors enregistrées avec leur raison).
+3. Activation de l'assistant dans l'application, sur autorisation explicite : `AI_PROVIDER=claude`, `AI_ALLOW_PAID_CALLS=true` et, tant que le résumé et le retour d'entretien sont confiés à Opus, `AI_ALLOW_PREMIUM=true`. Ne jamais relever le plafond de 1 $ sans demande.
+4. Bilan de la phase 5, puis validation avant la phase 6.
 
 ## Décisions validées
 
 - Design « Horizon Liquid Glass » : `design-preview/` est la référence et ne se modifie jamais.
-- Un modèle par fonction : Haiku 5.5 (orthographe, questions), Sonnet 5.5 (le reste), Opus 5.5 seulement avec `AI_ALLOW_PREMIUM=true`. Aucun changement automatique de modèle.
+- Un modèle par fonction : Haiku 5.5 (correction, amélioration, adaptation), Sonnet 5.5 (lettre, questions, bilan), Opus 5.5 (résumé, retour d’entretien) seulement avec `AI_ALLOW_PREMIUM=true` ; routage provisoire (voir EVALUATION-IA.md). Aucun changement automatique de modèle.
 - Plafond d'essai global de 1 $, coût maximal réservé avant chaque appel, reprises comptées.
 - Références visuelles de l'ATS, de l'adaptation, des lettres et des entretiens validées (24 images dans `tests/approved/__screens__/`). Pour les refaire après un changement accepté : `npm run visual:approve` (ou `-- ai.spec`).
 - Écran des lettres : « Ton » et « Longueur » sont au-dessus de leurs boutons, ce qui s'écarte de la maquette sur ce point précis.

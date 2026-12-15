@@ -6,6 +6,8 @@ import type { AiTask, Suggestions } from '../src/features/ai/types';
 import { matchOffer } from '../src/features/ats/keywords';
 import { billed, reserve, settle, totalSpend } from '../src/server/ai/budget';
 import { AiError } from '../src/server/ai/errors';
+import { escalations, inventions } from '../src/server/ai/guard';
+import { factsOf } from '../src/server/ai/redact';
 import { costMicro, PRICES, type PricedModel } from '../src/server/ai/pricing';
 import { getProvider, inputBound, paidAccess } from '../src/server/ai/provider';
 import { contentOf, TASKS } from '../src/server/ai/tasks';
@@ -19,7 +21,21 @@ const dollars = (micro: number) => `${(micro / 1_000_000).toFixed(4).replace('.'
 type Result = {
   case: string; task: AiTask; model: PricedModel; status: string; ms: number; input: number; output: number; cost: number; attempts: number;
   proposed: number; rejected: number; coverage: [number | null, number | null] | null; text: string;
+  /* Propositions écartées par le contrôle, avec la raison : sans cela, on ne saurait pas pourquoi elles manquent. */
+  dropped?: string[];
 };
+
+/* Les propositions brutes que le contrôle n'a pas retenues, et ce qu'il leur reproche. */
+function droppedOf(raw: { suggestions?: { target: string; experience: number | null; line: number | null; after: string }[] }, kept: Suggestions['suggestions'], profile: Parameters<typeof factsOf>[0]) {
+  const ids = new Set(kept.map((s) => s.id));
+  return (raw.suggestions ?? []).flatMap((s) => {
+    const id = `${s.target}:${s.target === 'bullet' ? s.experience : ''}:${s.target === 'bullet' ? s.line : ''}`;
+    if (ids.has(id)) return [];
+    const source = factsOf(profile);
+    const why = [...inventions(s.after, source), ...escalations(s.after, source)];
+    return [`${id} · ${why.join(', ') || 'doublon, identique ou hors CV'} · ${s.after}`];
+  });
+}
 
 const plan = () => CASES.flatMap((c) => Object.entries(c.tasks).flatMap(([name, input]) => MODELS.map((model) => {
   const task = TASKS[name as AiTask];
@@ -68,7 +84,8 @@ async function call(entry: ReturnType<typeof plan>[number]): Promise<Result> {
         coverage = [matchOffer(offer, [['cv', JSON.stringify(profile)]])?.score ?? null, matchOffer(offer, [['cv', JSON.stringify(after)]])?.score ?? null];
       }
       const rejected = (data as { rejected?: number; removed?: number }).rejected ?? (data as { removed?: number }).removed ?? 0;
-      return { ...measured, status: 'ok', proposed: raw.suggestions?.length ?? 0, rejected, coverage, text: readable(data) };
+      const dropped = Array.isArray((data as Suggestions).suggestions) ? droppedOf(raw as never, (data as Suggestions).suggestions, (entry.input as { profile: Parameters<typeof factsOf>[0] }).profile) : undefined;
+      return { ...measured, status: 'ok', proposed: raw.suggestions?.length ?? 0, rejected, coverage, text: readable(data), dropped };
     } catch {
       return { ...measured, status: 'réponse inexploitable' };
     }

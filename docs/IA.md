@@ -27,14 +27,16 @@ Pour ajouter un fournisseur, écrire un objet `Provider` et le choisir dans `get
 
 | Niveau | Modèle | Fonctions |
 |---|---|---|
-| Simple | Claude Haiku 5.5 | correction d'orthographe, questions d'entretien |
-| Complexe | Claude Sonnet 5.5 | amélioration, résumé, adaptation, lettre, retour et bilan d'entretien |
-| Premium | Claude Opus 5.5 | aucune fonction pour l'instant |
+| Simple | Claude Haiku 5.5 | correction d'orthographe, amélioration, adaptation à une offre |
+| Complexe | Claude Sonnet 5.5 | lettre, questions d'entretien, bilan d'entretien (non testé) |
+| Premium | Claude Opus 5.5 | résumé, retour sur une réponse d'entretien |
 
 La répartition est dans `src/server/ai/routing.ts`. `AI_TASK_MODELS=adapt=claude-haiku-5-5,…` change une
 fonction sans toucher au code. Confier une fonction à Opus exige en plus `AI_ALLOW_PREMIUM=true`, sinon
-l'application refuse de démarrer. Ce choix est une hypothèse de départ : le
-[protocole comparatif](PROTOCOLE-IA.md) doit la confirmer.
+l'application refuse de démarrer quand les appels payants sont activés (aucun repli vers un autre modèle).
+Cette répartition vient de l'essai comparatif du 15 décembre 2026 : voir [EVALUATION-IA.md](EVALUATION-IA.md).
+Elle reste provisoire jusqu'à la validation de l'utilisateur. Pour tout confier à Sonnet :
+`AI_TASK_MODELS=summary=claude-sonnet-5-5,feedback=claude-sonnet-5-5`.
 
 **Aucun changement automatique de modèle.** Le repli côté serveur d'Anthropic (`fallbacks`) n'est pas demandé :
 un modèle qui refuse ou échoue donne une erreur, jamais une reprise sur un autre modèle.
@@ -59,18 +61,21 @@ Les trois réglages sont nécessaires ensemble, sinon le simulateur reste en pla
 En dollars par million de tokens (entrée / sortie) : Haiku 5.5 0,10 / 0,50 (demandes jusqu'à 100 000 tokens),
 Sonnet 5.5 2 / 10, Opus 5.5 4 / 20. Les taxes et le change ne sont pas comptés.
 
-Estimations pour un CV de quatre expériences et une annonce de 3 000 caractères, avec une hypothèse sur la
-longueur des réponses, réflexion du modèle comprise. **Elles ne sont pas mesurées.**
+Coûts **mesurés** lors de l'essai du 15 décembre 2026, sur des CV fictifs courts (environ 1 300 tokens en entrée) : avec de vrais CV et de vraies annonces, prévoir 1,5 à 2 fois plus. Le bilan d'entretien n'a pas été mesuré (estimation).
 
-| Fonction | Modèle | Coût estimé |
+| Fonction | Modèle | Coût moyen mesuré |
 |---|---|---|
-| Corriger l'orthographe | Haiku | 0,001 $ |
-| Améliorer les descriptions | Sonnet | 0,035 $ |
-| Proposer un résumé | Sonnet | 0,015 $ |
-| Adapter à une offre | Sonnet | 0,04 $ |
-| Lettre de motivation | Sonnet | 0,025 $ |
-| Entretien complet (questions, 5 retours, bilan) | Haiku puis Sonnet | 0,09 $ |
-| Candidature complète (tout ce qui précède, sauf la correction) | | environ 0,20 $ |
+| Corriger l'orthographe | Haiku | 0,0003 $ |
+| Améliorer les descriptions | Haiku | 0,0007 $ |
+| Adapter à une offre | Haiku | 0,0009 $ |
+| Proposer un résumé | Opus | 0,030 $ |
+| Lettre de motivation | Sonnet | 0,009 $ |
+| Questions d'entretien (5) | Sonnet | 0,006 $ |
+| Retour sur une réponse | Opus | 0,019 $ |
+| Entretien complet (questions, 5 retours, bilan estimé 0,015 $) | Sonnet puis Opus | environ 0,11 $ |
+| Candidature complète (adaptation, amélioration, résumé, lettre, entretien) | | environ 0,16 $ |
+
+Avec les 0,72 $ restants du plafond d'essai, cela représente environ quatre candidatures complètes sur CV courts.
 
 L'analyse des attentes d'une annonce et les scores ATS sont calculés par des règles : ils ne coûtent rien.
 

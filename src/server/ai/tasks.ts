@@ -159,7 +159,7 @@ export const TASKS: { [K in AiTask]: Task<K> } = {
     ({ profile }) => bullets(profile, impersonal, 'Tournure plus directe.')),
   correct: cvTask('Corrige uniquement l’orthographe, la grammaire, la typographie et la ponctuation du titre, du résumé et des réalisations. Ne reformule pas.', 'low',
     ({ profile }) => [...bullets(profile, typo, 'Orthographe et typographie.'), ...(profile.summary && typo(profile.summary) !== profile.summary ? [{ target: 'summary' as const, experience: null, line: null, after: typo(profile.summary), reason: 'Orthographe et typographie.' }] : [])], true),
-  summary: cvTask('Propose un résumé professionnel de deux à quatre phrases (target « summary »), tiré uniquement du parcours donné.', 'medium',
+  summary: cvTask('Propose un seul résumé professionnel de deux à quatre phrases (une seule proposition, target « summary » ; ne réécris ni les réalisations ni le titre). Reprends les faits du CV avec ses propres mots : poste, employeurs, périodes, diplôme, outils. N\'ajoute ni qualité personnelle, ni niveau de maîtrise, ni verbe de gestion, de conception ou de développement qui n\'y figure pas.', 'medium',
     ({ profile }) => newSummary(profile)),
   adapt: cvTask('Adapte le CV à l’annonce : mets en avant ce qui, dans le parcours, répond à l’annonce. Tu peux reformuler le résumé et des réalisations, et reclasser les compétences existantes (target « skills », séparées par des virgules). Une exigence absente du parcours reste absente.', 'medium',
     ({ profile, offer }) => [...newSummary(profile), ...reordered(profile, offer), ...bullets(profile, impersonal, 'Tournure plus directe.')]),

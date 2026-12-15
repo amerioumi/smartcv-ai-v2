@@ -70,7 +70,7 @@ Lecture provisoire, avant la notation humaine : pour la correction, les question
 
 30 appels sur 30, aucun échec ni nouvel envoi, **0,2797 $** au total (attendu 0,7147 $) : Haiku 0,0061 $, Sonnet 0,0737 $, Opus 0,1998 $. Durée moyenne : Haiku 5,2 s, Sonnet 4,4 s, Opus 7,7 s. Suggestions écartées par le contrôle automatique : Haiku 7 sur 34, Sonnet 5 sur 32, Opus 1 sur 34.
 
-Lecture provisoire, avant la notation humaine : pour la correction, les questions et le retour sur entretien, les trois modèles se valent, donc Haiku suffit. Pour le résumé, Haiku et Sonnet ont réécrit les puces au lieu du résumé demandé, alors qu'Opus a produit le résumé. Opus écarte le moins de suggestions mais coûte 3 à 4 fois plus que Sonnet. **Aucune décision n'est prise** : la règle ci-dessus s'applique aux notes de l'utilisateur.
+Lecture provisoire, avant la notation humaine : pour la correction, les questions et le retour sur entretien, les trois modèles se valent, donc Haiku suffit. Pour le résumé, Haiku et Sonnet ont réécrit les puces au lieu du résumé demandé, alors qu'Opus a produit le résumé. Opus écarte le moins de suggestions mais coûte 3 à 4 fois plus que Sonnet. L'évaluation détaillée, la règle appliquée et les modèles retenus sont dans [EVALUATION-IA.md](EVALUATION-IA.md). Les routes sont provisoires jusqu'à la validation de l'utilisateur.
 
 ## Limites
 

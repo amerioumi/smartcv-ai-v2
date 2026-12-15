@@ -1,6 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
-import { parseOverrides, TIER_MODELS } from './ai/routing';
+import { parseOverrides, premiumTasks, TIER_MODELS } from './ai/routing';
 
 export const isLocalUrl = (url: string) => ['localhost', '127.0.0.1'].includes(new URL(url).hostname);
 
@@ -44,7 +44,9 @@ export const envSchema = z
     const refuse = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
     const overrides = parseOverrides(env.AI_TASK_MODELS);
     if (!overrides) refuse('AI_TASK_MODELS', 'fonction ou modèle inconnu');
-    else if (env.AI_ALLOW_PREMIUM !== 'true' && Object.values(overrides).includes(TIER_MODELS.premium)) refuse('AI_ALLOW_PREMIUM', 'requis pour confier une fonction au modèle premium');
+    else if (env.AI_ALLOW_PREMIUM !== 'true' && (Object.values(overrides).includes(TIER_MODELS.premium) || (env.AI_PROVIDER === 'claude' && env.AI_ALLOW_PAID_CALLS === 'true' && premiumTasks(env.AI_TASK_MODELS).length))) {
+      refuse('AI_ALLOW_PREMIUM', 'requis pour confier une fonction au modèle premium (' + premiumTasks(env.AI_TASK_MODELS).join(', ') + ') ; sinon réattribuer ces fonctions avec AI_TASK_MODELS');
+    }
     /* La clé ne doit pouvoir partir que chez le fournisseur, ou vers un faux service local. */
     if (env.AI_BASE_URL && !isLocalUrl(env.AI_BASE_URL)) refuse('AI_BASE_URL', 'réservé aux tests locaux');
     if (env.EMAIL_TRANSPORT === 'smtp' && !env.SMTP_URL) refuse('SMTP_URL', 'requis avec EMAIL_TRANSPORT=smtp');
