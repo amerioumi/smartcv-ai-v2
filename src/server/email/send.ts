@@ -3,17 +3,30 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import nodemailer from 'nodemailer';
-import { getEnv } from '@/server/env';
+import { getEnv, isLocalUrl } from '@/server/env';
 
-export type Mail = { to: string; subject: string; text: string };
+export type Mail = { to: string; subject: string; text: string; headers?: Record<string, string> };
 export type StoredMail = Mail & { date: string };
 
 const directory = () => path.resolve(/* turbopackIgnore: true */ process.cwd(), getEnv().MAIL_DIR);
 
+/* smtp://utilisateur:mot-de-passe@hôte:587 (STARTTLS exigé hors machine locale) ou smtps://… (TLS direct, port 465). */
+export function transport(url: string) {
+  const u = new URL(url);
+  const secure = u.protocol === 'smtps:';
+  return nodemailer.createTransport({
+    host: u.hostname, port: Number(u.port) || (secure ? 465 : 587), secure,
+    requireTLS: !secure && !isLocalUrl(`http://${u.hostname}`),
+    auth: u.username ? { user: decodeURIComponent(u.username), pass: decodeURIComponent(u.password) } : undefined,
+    connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000,
+  });
+}
+
 export async function sendMail(mail: Mail): Promise<void> {
   const env = getEnv();
   if (env.EMAIL_TRANSPORT === 'smtp') {
-    await nodemailer.createTransport(env.SMTP_URL!).sendMail({ from: env.EMAIL_FROM, ...mail });
+    /* Délais courts : un service de messagerie qui ne répond pas ne doit pas bloquer une inscription. */
+    await transport(env.SMTP_URL!).sendMail({ from: env.EMAIL_FROM, replyTo: env.EMAIL_REPLY_TO, ...mail });
     return;
   }
   /* Développement : l'e-mail est écrit dans un dossier local, consultable à /dev/boite-mail. */

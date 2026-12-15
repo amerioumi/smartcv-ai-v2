@@ -17,7 +17,7 @@ export function AppShell({ page, children }: { page: string; children: ReactNode
     <div className="app" data-page={page}>
       <Env />
       <Rail />
-      <main>{children}</main>
+      <main id="contenu" tabIndex={-1}>{children}</main>
     </div>
   );
 }
@@ -40,7 +40,7 @@ export function AuthShell({ solo, children }: { solo?: boolean; children: ReactN
       <Env />
       <div className="auth">
         <Lens as="header" className="auth-bar glass lens"><Brand /><div className="tools" data-tools=""><ToolButtons /></div></Lens>
-        <main className={`auth-main${solo ? ' solo' : ''}`}>{children}</main>
+        <main id="contenu" tabIndex={-1} className={`auth-main${solo ? ' solo' : ''}`}>{children}</main>
       </div>
     </>
   );

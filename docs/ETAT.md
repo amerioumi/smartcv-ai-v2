@@ -10,7 +10,7 @@ Mis à jour le 15 décembre 2026 (essai comparatif réalisé). Ce document perme
 | 5 : assistant d'IA | Réalisée et validée **en simulation**. Optimisation avant activation faite (un modèle par fonction, plafond d'essai, contrôle renforcé, protocole comparatif). **Essai comparatif réel fait le 15 décembre 2026** : 30 appels, 0,2797 $ dépensés sur le plafond de 1 $ (reste 0,7203 $). L'application est restée en simulation (`AI_PROVIDER=mock`). **Évaluation détaillée, test de contrôle (0,0480 $) et routage définitif recommandé** (voir [EVALUATION-IA.md](EVALUATION-IA.md)) : Haiku pour correction, amélioration et adaptation, Sonnet pour le reste, aucun Opus. Total dépensé 0,3277 $ sur 1 $. En attente de la validation définitive de l'utilisateur |
 | 5 : clôture | **Validée le 15 décembre 2026** après la recette manuelle avec l'IA réelle (étiquette `phase-5-validee`). Consommation cumulée : 0,3371 $ sur 1 $ (50 appels : 40 d'essai, 10 de recette) |
 | 6 : candidatures | **Validée le 15 décembre 2026** après recette (étiquette `phase-6-validee`, références visuelles `candidatures-*` validées) : suivi Kanban réel, historique, rappels, statistiques, tableau de bord réel. Voir [CANDIDATURES.md](CANDIDATURES.md) et [RECETTE-PHASE-6.md](RECETTE-PHASE-6.md) |
-| 7 : sécurité, performances, accessibilité, production | **En cours** (commencée sur validation de la phase 6) |
+| 7 : sécurité, performances, accessibilité, production | **Réalisée, en attente de votre validation** : audit ([SECURITE.md](SECURITE.md)), mesures ([PERFORMANCES.md](PERFORMANCES.md)), accessibilité ([ACCESSIBILITE.md](ACCESSIBILITE.md)), production, sauvegarde testée et liste de contrôle ([PRODUCTION.md](PRODUCTION.md)). Rien n'est déployé ni souscrit. |
 
 ## Prochaines étapes, dans l'ordre
 
@@ -18,7 +18,7 @@ Faites : phase 5 clôturée (recette de l'IA réelle validée, étiquette `phase
 
 À faire :
 
-1. Phase 7 en cours (voir ci-dessous les documents produits).
+1. Phase 7 : relire le bilan, trancher les décisions de [PRODUCTION.md](PRODUCTION.md) (section 9, « À faire par vous »), puis valider.
 2. Facultatif : donner au contrôle de l'IA le titre du poste visé, pour accepter « je recherche un poste de … » dans un résumé adapté.
 3. Phase 8 : seulement après la validation de la phase 7.
 

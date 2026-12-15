@@ -13,7 +13,7 @@ export default function GlobalError({ reset }: { reset: () => void }) {
       <body>
         <div className="env" aria-hidden="true" />
         <div className="auth">
-          <main className="auth-main solo">
+          <main id="contenu" className="auth-main solo">
             <section className="auth-card glass state">
               <span className="chip">Erreur 500</span>
               <h1>SmartCV AI est momentanément indisponible</h1>

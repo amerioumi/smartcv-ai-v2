@@ -33,7 +33,7 @@ export function LandingScreen() {
         </Lens>
       </header>
 
-      <main className="wrap">
+      <main id="contenu" tabIndex={-1} className="wrap">
         <section className="hero">
           <div className="hero-copy glass rise">
             <h1>Votre parcours,<br />en pleine lumière.</h1>

@@ -1,0 +1,12 @@
+.git
+.local
+.next
+node_modules
+backups
+test-results
+tests
+design-preview
+docs
+.env
+.env.*
+*.log

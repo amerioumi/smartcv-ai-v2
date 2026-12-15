@@ -15,3 +15,9 @@ export const noticeMail = (what: string) => ({
   subject: 'Sécurité de votre compte',
   text: `${what}\n\nSi vous n’êtes pas à l’origine de ce changement, réinitialisez votre mot de passe immédiatement.${SIGN}`,
 });
+
+/* Rappel d'une relance ou d'un entretien. Ni notes, ni recruteur, ni offre : seulement de quoi agir, et le moyen de se désabonner. */
+export const reminderMail = (notice: { subject: string; lines: string[] }, openUrl: string, unsubscribeUrl: string) => ({
+  subject: notice.subject,
+  text: `${notice.lines.join('\n')}\n\nOuvrir la candidature : ${openUrl}\n\nVous recevez ce rappel parce que vous l’avez demandé dans Profil → Notifications.\nNe plus recevoir de rappels : ${unsubscribeUrl}${SIGN}`,
+});

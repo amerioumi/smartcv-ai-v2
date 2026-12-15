@@ -1,10 +1,14 @@
 /* PDF produit par un navigateur sans interface qui affiche la page d'impression de l'application :
    même gabarit que l'aperçu, texte sélectionnable. Un seul rendu à la fois pour ménager la mémoire. */
 import 'server-only';
+import { createHash } from 'node:crypto';
 import { chromium, type Browser } from 'playwright-core';
 import { getEnv } from '@/server/env';
 
 const MAX_WAITING = 5;
+/* Une personne ne peut pas occuper toute la file : deux exports à la fois (en cours ou en attente). */
+const MAX_PER_OWNER = 2;
+const owners = new Map<string, number>();
 const IDLE_MS = 60_000;
 
 let browser: Promise<Browser> | undefined;
@@ -44,9 +48,15 @@ async function render(path: string, cookie: string): Promise<Buffer> {
 }
 
 export function renderPdf(path: string, cookie: string): Promise<Buffer> {
-  if (waiting >= MAX_WAITING) return Promise.reject(new PdfBusy());
+  const owner = createHash('sha256').update(cookie).digest('hex');
+  if (waiting >= MAX_WAITING || (owners.get(owner) ?? 0) >= MAX_PER_OWNER) return Promise.reject(new PdfBusy());
   waiting++;
-  const job = queue.then(() => render(path, cookie)).finally(() => { waiting--; });
+  owners.set(owner, (owners.get(owner) ?? 0) + 1);
+  const job = queue.then(() => render(path, cookie)).finally(() => {
+    waiting--;
+    const left = (owners.get(owner) ?? 1) - 1;
+    if (left > 0) owners.set(owner, left); else owners.delete(owner);
+  });
   queue = job.catch(() => undefined);
   return job;
 }

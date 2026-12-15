@@ -145,6 +145,36 @@ describe('fournisseur Claude', () => {
     expect(await globalSpend()).toBeLessThanOrEqual(500_000);
   }, 20_000);
 
+  it('un seul compte qui lance trente demandes différentes à la fois ne dépasse pas son plafond du jour', async () => {
+    const id = await user();
+    let release: () => void;
+    const gate = new Promise<void>((done) => { release = done; });
+    answer = (res) => { void gate.then(() => message()(res)); };
+    const all = Array.from({ length: 30 }, (_, i) => ask(id, `Poste numéro ${i}`).then(() => 'ok', (e) => e.code as string));
+    await new Promise((done) => setTimeout(done, 800));
+    release!();
+    const results = await Promise.all(all);
+    /* 0,20 $ par jour, un peu plus de 0,08 $ réservés par demande : deux au plus partent chez le fournisseur. */
+    expect(results.filter((r) => r === 'ok').length).toBeLessThanOrEqual(2);
+    expect(seen.length).toBeLessThanOrEqual(2);
+    expect(results.filter((r) => r === 'BUDGET_DAY').length).toBeGreaterThanOrEqual(28);
+    expect((await service.spent(id)).day).toBeLessThanOrEqual(200_000);
+  }, 30_000);
+
+  it('la même demande lancée dix fois à la fois n’est facturée qu’une fois', async () => {
+    const id = await user();
+    let release: () => void;
+    const gate = new Promise<void>((done) => { release = done; });
+    answer = (res) => { void gate.then(() => message()(res)); };
+    const all = Array.from({ length: 10 }, () => ask(id, 'Même poste').then(() => 'ok', (e) => e.code as string));
+    await new Promise((done) => setTimeout(done, 800));
+    release!();
+    const results = await Promise.all(all);
+    expect(seen).toHaveLength(1);
+    expect(results.filter((r) => r === 'ok')).toHaveLength(1);
+    expect(results.filter((r) => r === 'PENDING')).toHaveLength(9);
+  }, 30_000);
+
   it.each([
     ['surcharge', (res: ServerResponse) => json(res, 529, { type: 'error', error: { type: 'overloaded_error', message: 'x' } }), 'UNAVAILABLE'],
     ['trop de demandes', (res: ServerResponse) => json(res, 429, { type: 'error', error: { type: 'rate_limit_error', message: 'x' } }), 'BUSY'],

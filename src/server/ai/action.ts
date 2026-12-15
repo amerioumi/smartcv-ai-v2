@@ -5,6 +5,7 @@ import { CvError } from '@/features/cv/store';
 import { allow } from '@/server/auth/throttle';
 import { getSession } from '@/server/auth/session';
 import { AI_ERRORS, AiError } from './errors';
+import { logError } from '@/server/log';
 
 const CV_ERRORS: Record<CvError['code'], string> = {
   INVALID: 'Une valeur est trop longue ou non reconnue.',
@@ -23,7 +24,7 @@ export async function aiAction<T>(work: (userId: string) => Promise<{ data: T; m
   } catch (error) {
     if (error instanceof AiError) return failed(error.code, AI_ERRORS[error.code]);
     if (error instanceof CvError) return failed(error.code, CV_ERRORS[error.code]);
-    console.error('IA :', error instanceof Error ? error.message : error);
+    logError('IA', error);
     return failed('UNKNOWN', 'L’opération a échoué. Réessayez dans un instant.');
   }
 }

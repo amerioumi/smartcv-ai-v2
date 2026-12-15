@@ -16,6 +16,10 @@ export const envSchema = z
     MAIL_DIR: z.string().default('.local/mail'),
     SMTP_URL: z.url().optional(),
     EMAIL_FROM: z.string().default('SmartCV AI <ne-pas-repondre@localhost>'),
+    EMAIL_REPLY_TO: z.string().optional(),
+    /* Rappels par e-mail : planificateur interne (toutes les 10 minutes) et, si défini, appel externe protégé par ce secret. */
+    REMINDERS_SCHEDULER: z.enum(['on', 'off']).default('off'),
+    CRON_SECRET: z.string().min(32).optional(),
     /* La limitation des essais ne se coupe que pour les tests, sur la machine locale. */
     AUTH_RATE_LIMIT: z.enum(['on', 'off']).default('on'),
     /* Navigateur qui produit les PDF : « msedge » en local ; vide pour le Chromium de Playwright en production. */

@@ -5,6 +5,7 @@ import { CvError, getPhotoImage, removePhoto, setPhoto, updatePhoto } from '@/fe
 import { allow } from '@/server/auth/throttle';
 import { getSession } from '@/server/auth/session';
 import { PhotoError } from '@/server/photo';
+import { logError } from '@/server/log';
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -33,7 +34,7 @@ async function handle(request: Request, { params }: Context, write: boolean, wor
   } catch (error) {
     if (error instanceof PhotoError) return reply(...PHOTO_ERRORS[error.code]);
     if (error instanceof CvError) return error.code === 'INVALID' ? reply(400, 'Cadrage non reconnu.') : reply(404, 'Photo ou CV introuvable.');
-    console.error('Photo :', error instanceof Error ? error.message : error);
+    logError('Photo', error);
     return reply(500, 'L’opération a échoué. Réessayez dans un instant.');
   }
 }

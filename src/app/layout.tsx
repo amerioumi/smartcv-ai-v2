@@ -24,6 +24,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="fr" data-theme={theme} className={opaque ? 'opaque' : undefined} suppressHydrationWarning>
       <body>
+        <a className="skip-link" href="#contenu">Aller au contenu</a>
         <div id="grain" />
         <AppProvider initialTheme={theme} initialOpaque={opaque}>{children}</AppProvider>
       </body>

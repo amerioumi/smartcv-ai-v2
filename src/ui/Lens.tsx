@@ -14,12 +14,16 @@ function displacement(w: number, h: number, radius: number, bezel: number): stri
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
-  const context = canvas.getContext('2d')!;
+  const context = canvas.getContext('2d', { willReadFrequently: true })!;
   const image = context.createImageData(w, h);
   const d = image.data;
   const r = Math.min(radius, w / 2, h / 2);
+  /* Hors de la bordure (au-delà de max(rayon, biseau)) le déplacement est nul : on remplit d'un coup le gris neutre, puis on ne calcule que la bande. */
+  new Uint32Array(d.buffer).fill(0xff808080);
+  const band = Math.ceil(Math.max(r, bezel)) + 1;
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
+      if (x === band && w - band > band && y >= band && y < h - band) { x = w - band - 1; continue; }
       const qx = Math.abs(x + 0.5 - w / 2) - (w / 2 - r);
       const qy = Math.abs(y + 0.5 - h / 2) - (h / 2 - r);
       let nx = 0, ny = 0, dist: number;

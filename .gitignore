@@ -14,3 +14,5 @@ playwright-report/
 *.tsbuildinfo
 next-env.d.ts
 tests/visual/__references__/
+deploy/secrets/*
+!deploy/secrets/.gitkeep

@@ -10,7 +10,7 @@ import { audit } from '@/server/audit';
 import { getAuth } from '@/server/auth/auth';
 import { getSession } from '@/server/auth/session';
 import { getDb, withUser } from '@/server/db/client';
-import { aiUsage, auditLog, consent, profile, session as sessionTable, user as userTable } from '@/server/db/schema';
+import { aiUsage, auditLog, consent, profile, reminderSubscriber, session as sessionTable, user as userTable } from '@/server/db/schema';
 import { noticeMail } from '@/server/email/messages';
 import { sendMail } from '@/server/email/send';
 import { TERMS_VERSION } from '@/server/legal';
@@ -71,8 +71,13 @@ export async function savePreferences(input: z.input<typeof preferences>): Promi
   if (!parsed.success || !Object.keys(parsed.data).length) return failed('Réglage inconnu.');
   const data = parsed.data;
   await withUser(ctx.userId, async (tx) => {
-    const [before] = await tx.select({ news: profile.notifyNews }).from(profile).where(eq(profile.userId, ctx.userId));
-    await tx.update(profile).set({ ...data, updatedAt: new Date() }).where(eq(profile.userId, ctx.userId));
+    const [before] = await tx.select({ news: profile.notifyNews, interview: profile.notifyInterview, followUp: profile.notifyFollowUp }).from(profile).where(eq(profile.userId, ctx.userId));
+    const [after] = await tx.update(profile).set({ ...data, updatedAt: new Date() }).where(eq(profile.userId, ctx.userId)).returning({ interview: profile.notifyInterview, followUp: profile.notifyFollowUp });
+    /* Les rappels par e-mail ne partent qu'avec un accord daté ; le retrait de tous les rappels efface l'abonnement. */
+    const was = Boolean(before?.interview || before?.followUp), now = Boolean(after?.interview || after?.followUp);
+    if (was !== now) await tx.insert(consent).values({ userId: ctx.userId, kind: 'reminders', granted: now, version: TERMS_VERSION });
+    if (now) await tx.insert(reminderSubscriber).values({ userId: ctx.userId }).onConflictDoNothing();
+    else await tx.delete(reminderSubscriber).where(eq(reminderSubscriber.userId, ctx.userId));
     /* Les nouveautés du produit sont de la prospection : chaque accord ou retrait est daté. */
     if (data.notifyNews !== undefined && data.notifyNews !== before?.news)
       await tx.insert(consent).values({ userId: ctx.userId, kind: 'news', granted: data.notifyNews, version: TERMS_VERSION });

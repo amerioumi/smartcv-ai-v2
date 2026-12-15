@@ -72,6 +72,10 @@ function beforeOf(p: Profile, s: Raw): string | undefined {
 /* Longueur maximale d'un champ, pour qu'une réponse démesurée ne soit pas reprise. */
 const MAX_LENGTH: Partial<Record<Target, number>> = { summary: 2000, skills: 1500, languages: 1500, certifications: 1500, extraText: 1500, role: 200, degree: 200, extraTitle: 200, period: 100, eduPeriod: 100 };
 
+/* Une réponse du modèle n'apporte jamais d'adresse, de balise ni de lien : c'est ce qu'une consigne cachée dans une annonce chercherait à faire passer. */
+const FOREIGN = /https?:\/\/|\bwww\.|<\/?[a-z!][^>]*>|\]\(|\b(?:javascript|data|vbscript):/i;
+export const foreignMarkup = (after: string, before: string) => FOREIGN.test(after) && !FOREIGN.test(before);
+
 /* Le texte d'origine est relu dans le CV, jamais repris de la réponse. */
 export function reviewSuggestions(raw: unknown, profile: Profile, spellingOnly: boolean): { kept: Suggestion[]; dropped: Dropped[] } {
   const source = factsOf(profile);
@@ -90,6 +94,7 @@ export function reviewSuggestions(raw: unknown, profile: Profile, spellingOnly: 
     const reasons: string[] = [];
     let kind: Rejection = 'fact';
     if (/\[(coordonnée|candidat)\]/.test(before + after)) { reasons.push('coordonnée masquée à conserver'); kind = 'other'; }
+    else if (foreignMarkup(after, before)) { reasons.push('adresse, lien ou balise absents du CV'); kind = 'fact'; }
     else if (!spellingOnly && SPELLING_ONLY.includes(s.target)) { reasons.push('champ réservé à la correction d’orthographe'); kind = 'other'; }
     else if (spellingOnly) {
       /* La correction a son propre contrôle : mot à mot, sans rien d'ajouté (voir guard.ts). */

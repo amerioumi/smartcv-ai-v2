@@ -115,7 +115,7 @@ export function ApplicationsScreen({ initial, events: initialEvents, cvs, letter
       {!!apps.length && !shown.length && <p className="muted small mt" data-none="">Aucune candidature ne correspond à ces filtres.</p>}
 
       <p className="glass wrapline" style={{ display: 'inline-flex', margin: 'var(--gap) 0', padding: '8px 16px', borderRadius: 999 }}><span className="small muted">Glissez une carte d’une colonne à l’autre, ou utilisez le menu de la carte.</span></p>
-      <div className="kanban">
+      <div className="kanban" role="region" aria-label="Tableau des candidatures" tabIndex={0}>
         {STATUSES.map((status) => {
           const cards = shown.filter((a) => a.status === status);
           return (

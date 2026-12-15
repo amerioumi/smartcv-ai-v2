@@ -1,5 +1,6 @@
 /* Le fournisseur de modèle, derrière une interface : changer de modèle ou de fournisseur ne touche que
    ce dossier. */
+import { logError } from '@/server/log';
 import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
@@ -56,7 +57,7 @@ function claude(apiKey: string, model: string, baseURL: string): Provider {
         if (error instanceof Anthropic.APIConnectionTimeoutError) throw new AiError('TIMEOUT', undefined, attempts);
         if (error instanceof Anthropic.APIConnectionError) throw new AiError('UNAVAILABLE', undefined, attempts);
         if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError || error instanceof Anthropic.NotFoundError || error instanceof Anthropic.BadRequestError) {
-          console.error('IA : demande refusée par le service', error.status);
+          logError('IA', `demande refusée par le service (${error.status})`);
           throw new AiError('CONFIG', undefined, attempts);
         }
         if (error instanceof Anthropic.RateLimitError) throw new AiError('BUSY', undefined, attempts);

@@ -193,3 +193,13 @@ L'ajout et le retrait de formations, les limites de saisie des champs et la nouv
   vues sur les captures de page entière sont des effets de capture.
 - État d'avancement et prochaines étapes : [ETAT.md](ETAT.md).
 - Détail : [IA.md](IA.md).
+
+## Phase 7 (sécurité, performances, accessibilité, production)
+
+- Table `reminder_subscriber` sans sécurité par ligne : le planificateur des rappels doit lister les abonnés de tous les comptes. Elle ne contient qu'un identifiant de compte ; le contenu des rappels (`reminder_sent`) reste isolé par compte.
+- Préférences de notification désactivées par défaut (consentement explicite, RGPD), consentement « reminders » journalisé, désabonnement par lien signé.
+- Plafond d'actions par compte (120/min) et d'exports PDF simultanés (2) ; réponses d'API jamais mises en cache.
+- Rôle de sauvegarde distinct (`smartcv_backup`, lecture seule, contourne la sécurité par ligne) : sauvegarder avec le propriétaire est impossible, la sécurité par ligne forcée le lui interdit.
+- Migrations de production par `scripts/migrate-prod.mjs` (drizzle-orm), sans drizzle-kit.
+- Hébergement recommandé : VPS européen + Docker Compose ; aucun achat ni déploiement sans votre accord (voir [PRODUCTION.md](PRODUCTION.md)).
+- Rapports : [SECURITE.md](SECURITE.md), [PERFORMANCES.md](PERFORMANCES.md), [ACCESSIBILITE.md](ACCESSIBILITE.md).

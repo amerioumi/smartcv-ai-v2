@@ -114,13 +114,23 @@ describe('statistiques', () => {
     expect(stats).toMatchObject({ active: 5, archived: 1, byStatus: { todo: 1, sent: 1, interview: 1, offer: 1, rejected: 1 } });
     /* L'archivée (envoyée) compte dans l'entonnoir : elle a bien été envoyée. */
     expect(stats.reached).toEqual({ sent: 5, interview: 3, offer: 1 });
+    expect(stats.interviewRate).toBe(60);
+    /* Le refus après entretien est aussi une réponse : 3 entretiens (dont 1 refusé) ; aucun refus sans entretien ici. */
     expect(stats.responseRate).toBe(60);
     expect(stats.dueFollowUps).toBe(1);
     expect(stats.upcomingInterviews).toBe(1);
     expect(stats.next?.id).toBe('3');
   });
+  it('distingue le taux de réponse (entretien, offre ou refus) du taux de conversion en entretien', () => {
+    const sentOnly = [app('a', { status: 'sent' }), app('b', { status: 'sent' }), app('c', { status: 'rejected' }), app('d', { status: 'interview' }), app('e', { status: 'offer' })];
+    const stats = statsOf(sentOnly, [], NOW);
+    /* 5 envoyées ; réponses : refus, entretien, offre = 3 ; entretiens : entretien et offre = 2. */
+    expect(stats.responseRate).toBe(60);
+    expect(stats.interviewRate).toBe(40);
+    expect(statsOf([app('z', { status: 'sent' })], [], NOW)).toMatchObject({ responseRate: 0, interviewRate: 0 });
+  });
   it('sans candidature, tout vaut zéro et aucun taux n’est inventé', () => {
-    expect(statsOf([], [], NOW)).toMatchObject({ active: 0, reached: { sent: 0, interview: 0, offer: 0 }, responseRate: null, dueFollowUps: 0, upcomingInterviews: 0, next: null });
+    expect(statsOf([], [], NOW)).toMatchObject({ active: 0, reached: { sent: 0, interview: 0, offer: 0 }, responseRate: null, interviewRate: null, dueFollowUps: 0, upcomingInterviews: 0, next: null });
   });
   it('une offre ou un entretien suppose l’envoi, même sans événement d’envoi', () => {
     expect(statsOf([app('x', { status: 'offer' })], [], NOW).reached).toEqual({ sent: 1, interview: 1, offer: 1 });

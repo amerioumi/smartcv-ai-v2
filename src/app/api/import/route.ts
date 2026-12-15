@@ -7,6 +7,7 @@ import { allow } from '@/server/auth/throttle';
 import { getSession } from '@/server/auth/session';
 import { extract, ExtractError, EXTRACT_ERRORS } from '@/server/extract';
 import { fileFrom, refuse, sameOrigin } from '@/server/upload';
+import { logError } from '@/server/log';
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return refuse(403, 'Demande refusée.');
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, data: { name: upload.file.name, kind: file.kind, cv: parsed.cv, unplaced: parsed.unplaced, warnings, report, photo: file.photo ?? null } });
   } catch (error) {
     if (error instanceof ExtractError) return refuse(...EXTRACT_ERRORS[error.code]);
-    console.error('Import :', error instanceof Error ? error.message : error);
+    logError('Import', error);
     return refuse(500, 'L’import a échoué. Réessayez dans un instant.');
   }
 }

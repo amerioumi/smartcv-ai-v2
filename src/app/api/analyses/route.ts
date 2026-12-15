@@ -10,6 +10,7 @@ import { getSession } from '@/server/auth/session';
 import { extract, ExtractError, EXTRACT_ERRORS } from '@/server/extract';
 import { PdfBusy, renderPdf } from '@/server/pdf';
 import { fileFrom, refuse, sameOrigin } from '@/server/upload';
+import { logError } from '@/server/log';
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return refuse(403, 'Demande refusée.');
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
     if (error instanceof ExtractError) return refuse(...EXTRACT_ERRORS[error.code]);
     if (error instanceof CvError) return refuse(404, 'CV introuvable.');
     if (error instanceof PdfBusy) return refuse(503, 'Trop de documents en cours de préparation. Réessayez dans un instant.');
-    console.error('Analyse :', error instanceof Error ? error.message : error);
+    logError('Analyse', error);
     return refuse(500, 'L’analyse a échoué. Réessayez dans un instant.');
   }
 }

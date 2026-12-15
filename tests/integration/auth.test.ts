@@ -303,11 +303,12 @@ describe('purge et protections des tables', () => {
     expect(await left('select id as v from rate_limit where id in ($1, $2)', [`ancien-${run}`, `recent-${run}`])).toEqual([`recent-${run}`]);
   });
 
-  /* Toute nouvelle table doit soit être isolée par la base, soit figurer ici avec sa raison (docs/DECISIONS.md). */
-  it('chaque table est isolée par la base, sauf celles de l’authentification et le total des dépenses IA (sans donnée personnelle)', async () => {
+  /* Toute nouvelle table doit soit être isolée par la base, soit figurer ici avec sa raison (docs/DECISIONS.md).
+     reminder_subscriber ne contient qu'un identifiant de compte : le planificateur des rappels doit lister les abonnés de tous les comptes (le contenu des rappels, lui, est isolé). */
+  it('chaque table est isolée par la base, sauf celles de l’authentification, le total des dépenses IA et la liste des abonnés aux rappels (sans donnée personnelle)', async () => {
     const { getPool } = await import('@/server/db/client');
     const { rows } = await getPool().query("select relname, relrowsecurity and relforcerowsecurity as isolated from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' order by relname");
-    expect(rows.filter((r) => !r.isolated).map((r) => r.relname)).toEqual(['account', 'ai_budget', 'rate_limit', 'session', 'two_factor', 'user', 'verification']);
+    expect(rows.filter((r) => !r.isolated).map((r) => r.relname)).toEqual(['account', 'ai_budget', 'rate_limit', 'reminder_subscriber', 'session', 'two_factor', 'user', 'verification']);
   });
 
   it('le compte de l’application ne peut ni contourner l’isolement ni modifier le schéma', async () => {

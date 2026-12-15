@@ -1,10 +1,12 @@
 'use server';
 
 /* Actions sur les CV : chacune vérifie la session et n'agit que sur le compte connecté. */
+import { actionAllowed, TOO_MANY_ACTIONS } from '@/server/auth/throttle';
 import { getSession } from '@/server/auth/session';
 import type { Result } from '@/features/account/actions';
 import { getAccount } from '@/features/account/data';
 import * as store from './store';
+import { logError } from '@/server/log';
 
 const MESSAGES: Record<store.CvError['code'], string> = {
   NOT_FOUND: 'Ce CV n’existe plus.',
@@ -16,11 +18,12 @@ const MESSAGES: Record<store.CvError['code'], string> = {
 async function run<T>(work: (userId: string, email: string) => Promise<T>): Promise<Result<T> & { code?: string }> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'Votre session a expiré. Reconnectez-vous.', code: 'EXPIRED' };
+  if (!(await actionAllowed(session.user.id))) return { ok: false, error: TOO_MANY_ACTIONS, code: 'BUSY' };
   try {
     return { ok: true, data: await work(session.user.id, session.user.email) };
   } catch (error) {
     if (error instanceof store.CvError) return { ok: false, error: MESSAGES[error.code], code: error.code };
-    console.error('CV :', error instanceof Error ? error.message : error);
+    logError('CV', error);
     return { ok: false, error: 'L’opération a échoué. Réessayez dans un instant.' };
   }
 }

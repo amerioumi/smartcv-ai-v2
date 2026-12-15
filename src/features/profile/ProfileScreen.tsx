@@ -93,8 +93,8 @@ function Preferences({ account }: Props) {
 }
 
 const NOTIFICATIONS = [
-  ['notifyInterview', 'Rappels d’entretien', 'La veille et une heure avant.'],
-  ['notifyFollowUp', 'Relances à faire', 'Quand une candidature reste sans réponse depuis 10 jours.'],
+  ['notifyInterview', 'Rappels d’entretien', 'Un e-mail la veille et un autre une heure avant.'],
+  ['notifyFollowUp', 'Relances à faire', 'Un e-mail le jour de la relance prévue dans une candidature.'],
   ['notifyTips', 'Conseils hebdomadaires', 'Un e-mail le lundi.'],
   ['notifyNews', 'Nouveautés du produit', 'Occasionnellement.'],
 ] as const;
@@ -109,7 +109,7 @@ function Notifications({ account }: Props) {
   };
   return (
     <Card title="Me prévenir">
-      <p className="muted small">Vos choix sont enregistrés. Aucun de ces messages n’est encore envoyé : ils arriveront avec le suivi des candidatures.</p>
+      <p className="muted small">Les rappels d’entretien et de relance ne partent que si vous les cochez, à l’adresse de votre compte, sans vos notes ni les coordonnées des recruteurs ; chaque message contient un lien pour se désabonner. Les conseils et les nouveautés ne sont pas encore envoyés.</p>
       {NOTIFICATIONS.map(([key, title, text]) => (<Toggle key={key} title={title} text={text} defaultChecked={account[key]} onChange={(on) => change(key, on)} />))}
     </Card>
   );

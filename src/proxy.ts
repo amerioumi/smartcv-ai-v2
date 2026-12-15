@@ -42,7 +42,8 @@ export function proxy(request: NextRequest) {
     ? NextResponse.rewrite(new URL('/maintenance', request.url), { status: 503, request: { headers: requestHeaders } })
     : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set('content-security-policy', csp);
-  if (request.nextUrl.protocol === 'https:') response.headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains');
+  /* Derrière un serveur frontal, la requête arrive en HTTP : le protocole d'origine est dans X-Forwarded-Proto. */
+  if (request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https') response.headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains');
   return response;
 }
 

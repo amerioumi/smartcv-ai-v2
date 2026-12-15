@@ -12,6 +12,7 @@ import { AiError } from './errors';
 import { costMicro } from './pricing';
 import { getProvider, inputBound, isSimulated } from './provider';
 import { contentOf, TASKS, type Inputs, type Outputs } from './tasks';
+import { logError } from '@/server/log';
 
 const MICRO = 1_000_000;
 const MAX_INPUT = 40_000;
@@ -115,7 +116,7 @@ export async function runTask<K extends AiTask>(userId: string, name: K, input: 
     await close({ status: 'failed', costMicro: cost, attempts, inputTokens: usage?.input ?? 0, outputTokens: usage?.output ?? 0 });
     await settle(estimate, cost, provider.id === 'mock' ? 0 : attempts);
     if (error instanceof AiError) throw error;
-    console.error('IA :', error instanceof Error ? error.message : error);
+    logError('IA', error);
     throw new AiError('UNAVAILABLE');
   }
 }

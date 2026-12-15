@@ -1,4 +1,4 @@
-import { bigint, boolean, customType, index, integer, jsonb, pgTable, real, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { bigint, boolean, customType, index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import type { Cv } from '../../features/cv/model';
 
 const id = () => text('id').primaryKey();
@@ -86,8 +86,9 @@ export const profile = pgTable('profile', {
   theme: text('theme').notNull().default('dark'),
   opaque: boolean('opaque').notNull().default(false),
   exportFormat: text('export_format').notNull().default('pdf'),
-  notifyInterview: boolean('notify_interview').notNull().default(true),
-  notifyFollowUp: boolean('notify_follow_up').notNull().default(true),
+  /* Rappels par e-mail : désactivés tant que la personne ne les a pas demandés (consentement explicite). */
+  notifyInterview: boolean('notify_interview').notNull().default(false),
+  notifyFollowUp: boolean('notify_follow_up').notNull().default(false),
   notifyTips: boolean('notify_tips').notNull().default(false),
   notifyNews: boolean('notify_news').notNull().default(false),
   updatedAt: at('updated_at'),
@@ -257,3 +258,20 @@ export const applicationEvent = pgTable('application_event', {
   toStatus: text('to_status'),
   createdAt: at('created_at'),
 }, (t) => [index('application_event_idx').on(t.applicationId, t.createdAt), index('application_event_user_idx').on(t.userId)]);
+
+/* Phase 7 : rappels par e-mail. L'abonnement n'a pas de sécurité par ligne : il ne contient que l'identifiant du
+   compte, et permet à la tâche d'envoi de trouver ses destinataires sans lire les données des autres. */
+export const reminderSubscriber = pgTable('reminder_subscriber', {
+  userId: userId().primaryKey(),
+  createdAt: at('created_at'),
+});
+
+/* Un rappel n'est envoyé qu'une fois : (candidature, genre, échéance) est unique. */
+export const reminderSent = pgTable('reminder_sent', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: userId(),
+  applicationId: uuid('application_id').notNull().references(() => application.id, { onDelete: 'cascade' }),
+  kind: text('kind').notNull(),
+  dueKey: text('due_key').notNull(),
+  sentAt: at('sent_at'),
+}, (t) => [uniqueIndex('reminder_sent_unique').on(t.applicationId, t.kind, t.dueKey), index('reminder_sent_user_idx').on(t.userId, t.sentAt)]);

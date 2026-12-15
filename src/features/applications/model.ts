@@ -117,7 +117,9 @@ export type Stats = {
   active: number; archived: number; byStatus: Record<Status, number>;
   /* Candidatures ayant atteint chaque étape un jour (même si elles ont avancé ou été refusées depuis). */
   reached: { sent: number; interview: number; offer: number };
-  responseRate: number | null; dueFollowUps: number; upcomingInterviews: number; next: AppDoc | null;
+  /* Taux de réponse : part des candidatures envoyées qui ont reçu une réponse du recruteur (entretien, offre ou refus).
+     Taux de conversion en entretien : part des envoyées qui ont mené à un entretien ou à une offre. Deux mesures distinctes. */
+  responseRate: number | null; interviewRate: number | null; dueFollowUps: number; upcomingInterviews: number; next: AppDoc | null;
 };
 export function statsOf(list: AppDoc[], events: Pick<AppEvent, 'applicationId' | 'toStatus'>[], now = new Date()): Stats {
   const { day: today, time } = parisNow(now);
@@ -130,12 +132,16 @@ export function statsOf(list: AppDoc[], events: Pick<AppEvent, 'applicationId' |
   };
   /* Avoir un entretien ou une offre suppose l'envoi. */
   const interview = ever('interview'), offer = ever('offer');
-  const sent = new Set([...ever('sent'), ...interview, ...offer]);
+  const refused = ever('rejected');
+  const sent = new Set([...ever('sent'), ...interview, ...offer, ...refused]);
+  const interviewed = new Set([...interview, ...offer]);
+  const answered = new Set([...interviewed, ...refused]);
+  const rate = (n: number) => (sent.size ? Math.round((n / sent.size) * 100) : null);
   const upcoming = active.filter((a) => a.status === 'interview' && a.interviewAt && a.interviewAt >= `${today} ${time}`).sort((a, b) => a.interviewAt!.localeCompare(b.interviewAt!));
   return {
     active: active.length, archived: list.length - active.length, byStatus,
-    reached: { sent: sent.size, interview: new Set([...interview, ...offer]).size, offer: offer.size },
-    responseRate: sent.size ? Math.round((new Set([...interview, ...offer]).size / sent.size) * 100) : null,
+    reached: { sent: sent.size, interview: interviewed.size, offer: offer.size },
+    responseRate: rate(answered.size), interviewRate: rate(interviewed.size),
     dueFollowUps: active.filter((a) => a.followUpOn && a.followUpOn <= today && !closed(a)).length,
     upcomingInterviews: upcoming.length, next: upcoming[0] ?? null,
   };

@@ -11,6 +11,7 @@ import { profileOf, scrubber } from '@/server/ai/redact';
 import { runTask } from '@/server/ai/service';
 import { getSession } from '@/server/auth/session';
 import * as store from './store';
+import { logError } from '@/server/log';
 
 const wanted = z.object({
   cvId: z.uuid(), role: z.string().trim().min(1).max(100), company: z.string().trim().max(100),
@@ -63,7 +64,7 @@ export async function removeInterview(id: string): Promise<Result> {
     return { ok: true, data: undefined };
   } catch (error) {
     if (error instanceof CvError) return { ok: false, error: 'Cet entretien n’existe plus.' };
-    console.error('Entretien :', error instanceof Error ? error.message : error);
+    logError('Entretien', error);
     return { ok: false, error: 'L’opération a échoué. Réessayez dans un instant.' };
   }
 }

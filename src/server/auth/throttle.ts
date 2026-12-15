@@ -29,3 +29,8 @@ export async function allow(kind: string, email: string, max: number, windowMs: 
 export async function forget(kind: string, email: string): Promise<void> {
   await getDb().delete(rateLimit).where(eq(rateLimit.key, keyFor(kind, email)));
 }
+
+/* Toute action qui écrit (CV, lettres, candidatures, analyses) : au plus 120 par minute et par compte.
+   Un usage normal en fait quelques-unes ; au-delà, c'est un script ou une boucle. */
+export const actionAllowed = (userId: string) => allow('action', userId, 120, 60_000);
+export const TOO_MANY_ACTIONS = 'Trop d’actions en peu de temps. Patientez une minute.';

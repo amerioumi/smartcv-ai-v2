@@ -8,9 +8,11 @@ import { CvError, getCv } from '@/features/cv/store';
 import { aiAction } from '@/server/ai/action';
 import { profileOf, scrubber } from '@/server/ai/redact';
 import { runTask } from '@/server/ai/service';
+import { actionAllowed, TOO_MANY_ACTIONS } from '@/server/auth/throttle';
 import { getSession } from '@/server/auth/session';
 import { composeLetter } from './compose';
 import * as store from './store';
+import { logError } from '@/server/log';
 
 const wanted = z.object({
   cvId: z.uuid(), company: z.string().trim().min(1).max(100), role: z.string().trim().min(1).max(100),
@@ -34,11 +36,12 @@ export async function generateLetter(input: z.input<typeof wanted>) {
 async function run<T>(work: (userId: string) => Promise<T>): Promise<Result<T>> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'Votre session a expiré. Reconnectez-vous.' };
+  if (!(await actionAllowed(session.user.id))) return { ok: false, error: TOO_MANY_ACTIONS };
   try {
     return { ok: true, data: await work(session.user.id) };
   } catch (error) {
     if (error instanceof CvError) return { ok: false, error: error.code === 'INVALID' ? 'Indiquez l’entreprise, le poste et le texte de la lettre.' : error.code === 'LIMIT' ? 'Vous avez atteint le nombre maximal de lettres. Supprimez-en une.' : 'Cette lettre n’existe plus.' };
-    console.error('Lettre :', error instanceof Error ? error.message : error);
+    logError('Lettre', error);
     return { ok: false, error: 'L’opération a échoué. Réessayez dans un instant.' };
   }
 }

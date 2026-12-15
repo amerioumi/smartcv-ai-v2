@@ -64,7 +64,7 @@ export function DashboardScreen({ firstName, recent, count, letters, ats, apps }
         </section>
 
         <section className="tile a-pipe glass spot rise" style={delay('.24s')}>
-          <div className="card-head"><h3>Candidatures</h3>{apps.responseRate !== null && <span className="muted small">{apps.responseRate} % de réponses positives</span>}</div>
+          <div className="card-head"><h3>Candidatures</h3>{apps.responseRate !== null && <span className="muted small" title="Réponses : entretien, offre ou refus reçus, sur les candidatures envoyées. Entretiens : candidatures envoyées ayant mené à un entretien ou à une offre.">{apps.responseRate} % de réponses · {apps.interviewRate} % d’entretiens</span>}</div>
           <div data-list="pipeline" style={contents}>{apps.active || apps.reached.sent ? <Pipeline data={[['À préparer', apps.byStatus.todo], ['Envoyées', apps.reached.sent], ['Entretiens', apps.reached.interview], ['Offres', apps.reached.offer]]} /> : <p className="muted small">Ajoutez une candidature pour suivre votre entonnoir.</p>}</div>
         </section>
 

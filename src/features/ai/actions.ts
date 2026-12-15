@@ -10,6 +10,7 @@ import { profileOf, scrubber } from '@/server/ai/redact';
 import { runTask } from '@/server/ai/service';
 import { getSession } from '@/server/auth/session';
 import { MIN_OFFER } from './limits';
+import { logError } from '@/server/log';
 
 export async function assistCv(cvId: string, mode: 'improve' | 'correct' | 'summary') {
   return aiAction(async (userId) => {
@@ -40,7 +41,7 @@ export async function saveAdapted(cvId: string, content: unknown, name: string):
     return { ok: true, data: { id: copy.id } };
   } catch (error) {
     if (error instanceof CvError) return { ok: false, error: error.code === 'LIMIT' ? 'Vous avez atteint le nombre maximal de CV.' : 'La version adaptée n’a pas pu être enregistrée.' };
-    console.error('Adaptation :', error instanceof Error ? error.message : error);
+    logError('Adaptation', error);
     return { ok: false, error: 'La version adaptée n’a pas pu être enregistrée.' };
   }
 }
