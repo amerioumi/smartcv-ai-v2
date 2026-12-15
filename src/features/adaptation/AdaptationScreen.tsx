@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useMemo, useState, type CSSProperties, type FormEvent } from 'react';
 import { adaptCv, saveAdapted } from '@/features/ai/actions';
 import { applySuggestion, suggestionLabel } from '@/features/ai/apply';
+import { rejectedNotice } from '@/features/ai/notice';
 import { MIN_OFFER } from '@/features/ai/limits';
 import { SuggestionList, type Choice } from '@/features/ai/SuggestionList';
 import type { Suggestions } from '@/features/ai/types';
@@ -133,7 +134,7 @@ export function AdaptationScreen({ docs, simulated }: { docs: CvDoc[]; simulated
                     </>
                   ) : (
                     <>
-                      {proposals.rejected > 0 && <p className="muted small">{proposals.rejected} proposition(s) écartée(s) : elles ajoutaient des informations absentes de votre CV.</p>}
+                      {rejectedNotice(proposals) && <p className="muted small">{rejectedNotice(proposals)}</p>}
                       {!proposals.suggestions.length && <p className="muted small">Aucune reformulation proposée pour ce CV.</p>}
                       <SuggestionList items={proposals.suggestions} choices={choices} label={(s) => suggestionLabel(doc.content, s)}
                         onChoose={(s, choice) => setChoices((current) => {

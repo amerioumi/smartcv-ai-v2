@@ -73,7 +73,7 @@ describe('rien de gonflé', () => {
   it('ne reporte pas sur une ligne le rôle tenu ailleurs dans le CV', () => {
     const cv = { ...profile, experiences: [{ role: 'Chef de projet', company: 'A', period: '', bullets: ['Pilotage de l’équipe'] }, { role: 'Vendeur', company: 'B', period: '', bullets: ['Accueil des clients'] }] };
     const out = TASKS.improve.finish({ suggestions: [{ target: 'bullet', experience: 1, line: 0, after: 'Pilotage de l’accueil des clients', reason: '' }] }, { profile: cv });
-    expect(out).toEqual({ suggestions: [], rejected: 1 });
+    expect(out).toEqual({ suggestions: [], rejected: 1, why: ['fact'] });
   });
   it('limite la correction à l’orthographe', () => {
     expect(onlySpelling('J’ai géré les réseaux sociaux de l’agence.', 'j’ai gerer les reseau social de l’agence')).toBe(true);

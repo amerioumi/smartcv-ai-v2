@@ -71,7 +71,7 @@ async function call(entry: ReturnType<typeof plan>[number]): Promise<Result> {
         const after = structuredClone(profile) as { summary: string; title: string; skills: string; experiences: { bullets: string[] }[] };
         for (const s of (data as Suggestions).suggestions) {
           if (s.target === 'bullet') after.experiences[s.experience!]!.bullets[s.line!] = s.after;
-          else after[s.target] = s.after;
+          else if (s.target === 'summary' || s.target === 'title' || s.target === 'skills') after[s.target] = s.after;
         }
         coverage = [matchOffer(offer, [['cv', JSON.stringify(profile)]])?.score ?? null, matchOffer(offer, [['cv', JSON.stringify(after)]])?.score ?? null];
       }

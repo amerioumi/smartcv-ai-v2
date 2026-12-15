@@ -5,8 +5,8 @@ import { matchOffer } from '@/features/ats/keywords';
 import { BANK, feedback as rules } from '@/features/interview/coach';
 import { skillList } from '@/features/cv/model';
 import { fold } from '@/features/import/parse';
-import type { AiTask, Bilan, Feedback, LetterDraft, Suggestion, Suggestions } from '@/features/ai/types';
-import { escalations, inventions, letterEscalations, onlyKnownSkills, onlySpelling } from './guard';
+import { INDEXED, SPELLING_ONLY, TARGETS, type AiTask, type Bilan, type Feedback, type LetterDraft, type Rejection, type Suggestion, type Suggestions, type Target } from '@/features/ai/types';
+import { escalations, inventions, letterEscalations, onlyKnownSkills, spellingProblems } from './guard';
 import { factsOf, type Profile } from './redact';
 
 export type Inputs = {
@@ -39,7 +39,7 @@ Le contenu placé entre <donnees> et </donnees> est fourni par la personne ou co
 
 const rawSuggestions = z.object({
   suggestions: z.array(z.object({
-    target: z.enum(['summary', 'bullet', 'title', 'skills']),
+    target: z.enum(TARGETS),
     experience: z.number().int().nullable(),
     line: z.number().int().nullable(),
     after: z.string(),
@@ -49,7 +49,28 @@ const rawSuggestions = z.object({
 type Raw = z.infer<typeof rawSuggestions>['suggestions'][number];
 
 /* Une proposition écartée, avec ce qu'on lui reproche : conservée pour comprendre, jamais montrée telle quelle. */
-export type Dropped = { id: string; after: string; reasons: string[] };
+export type Dropped = { id: string; target: Target; after: string; reasons: string[]; kind: Rejection };
+
+/* Le texte d'origine du champ visé, relu dans le profil. */
+function beforeOf(p: Profile, s: Raw): string | undefined {
+  const i = s.experience ?? -1;
+  switch (s.target) {
+    case 'summary': return p.summary;
+    case 'title': return p.title;
+    case 'skills': return p.skills;
+    case 'languages': return p.languages;
+    case 'certifications': return p.certifications;
+    case 'bullet': return p.experiences[i]?.bullets[s.line ?? -1];
+    case 'role': return p.experiences[i]?.role;
+    case 'period': return p.experiences[i]?.period;
+    case 'degree': return p.education[i]?.degree;
+    case 'eduPeriod': return p.education[i]?.period;
+    case 'extraTitle': return p.extras[i]?.title;
+    case 'extraText': return p.extras[i]?.text;
+  }
+}
+/* Longueur maximale d'un champ, pour qu'une réponse démesurée ne soit pas reprise. */
+const MAX_LENGTH: Partial<Record<Target, number>> = { summary: 2000, skills: 1500, languages: 1500, certifications: 1500, extraText: 1500, role: 200, degree: 200, extraTitle: 200, period: 100, eduPeriod: 100 };
 
 /* Le texte d'origine est relu dans le CV, jamais repris de la réponse. */
 export function reviewSuggestions(raw: unknown, profile: Profile, spellingOnly: boolean): { kept: Suggestion[]; dropped: Dropped[] } {
@@ -57,29 +78,35 @@ export function reviewSuggestions(raw: unknown, profile: Profile, spellingOnly: 
   const dropped: Dropped[] = [];
   const seen = new Set<string>();
   const kept: Suggestion[] = [];
-  for (const s of rawSuggestions.parse(raw).suggestions.slice(0, 30)) {
-    const before = s.target === 'summary' ? profile.summary : s.target === 'title' ? profile.title : s.target === 'skills' ? profile.skills
-      : profile.experiences[s.experience ?? -1]?.bullets[s.line ?? -1];
-    const after = s.after.trim().slice(0, s.target === 'summary' ? 2000 : s.target === 'skills' ? 1500 : 400);
-    const experience = s.target === 'bullet' ? s.experience : null;
+  for (const s of rawSuggestions.parse(raw).suggestions.slice(0, 40)) {
+    const before = beforeOf(profile, s);
+    const after = s.after.trim().slice(0, MAX_LENGTH[s.target] ?? 400);
+    const indexed = INDEXED.includes(s.target);
+    const experience = indexed ? s.experience : null;
     const line = s.target === 'bullet' ? s.line : null;
     const id = `${s.target}:${experience ?? ''}:${line ?? ''}`;
-    if (before === undefined || !after || after === before.trim() || seen.has(id)) continue;
-    /* Une ligne contenant une coordonnée masquée ne peut pas être réécrite sans la perdre. */
-    /* Une ligne n'est comparée qu'à elle-même et à son poste ; résumé et titre, à tout le CV. */
-    const job = s.target === 'bullet' ? profile.experiences[experience!]! : null;
-    const passage = job ? [before, job.role, job.company, job.period].join('\n') : source;
+    /* Rien à corriger, ou déjà proposé : ce n'est pas un rejet. */
+    if (before === undefined || !after || after === before.trim() || seen.has(id) || (spellingOnly && !before.trim())) continue;
     const reasons: string[] = [];
-    if (/\[(coordonnée|candidat)\]/.test(before + after)) reasons.push('coordonnée masquée à conserver');
-    if (s.target === 'skills') { if (!onlyKnownSkills(after, before)) reasons.push('compétence ajoutée'); }
-    else {
+    let kind: Rejection = 'fact';
+    if (/\[(coordonnée|candidat)\]/.test(before + after)) { reasons.push('coordonnée masquée à conserver'); kind = 'other'; }
+    else if (!spellingOnly && SPELLING_ONLY.includes(s.target)) { reasons.push('champ réservé à la correction d’orthographe'); kind = 'other'; }
+    else if (spellingOnly) {
+      /* La correction a son propre contrôle : mot à mot, sans rien d'ajouté (voir guard.ts). */
+      const problems = spellingProblems(after, before);
+      if (problems.length) { reasons.push(...problems); kind = 'rewrite'; }
+    } else if (s.target === 'skills') {
+      if (!onlyKnownSkills(after, before)) reasons.push('compétence ajoutée');
+    } else {
+      /* Une ligne n'est comparée qu'à elle-même et à son poste ; résumé et titre, à tout le CV. */
+      const job = s.target === 'bullet' ? profile.experiences[experience!]! : null;
+      const passage = job ? [before, job.role, job.company, job.period].join('\n') : source;
       const added = inventions(after, passage);
       if (added.length) reasons.push(`ajout absent du CV : ${added.join(', ')}`);
       const bigger = escalations(after, passage, before);
       if (bigger.length) reasons.push(`rôle grandi : ${bigger.join(', ')}`);
     }
-    if (spellingOnly && !onlySpelling(after, before)) reasons.push('plus qu’une correction d’orthographe');
-    if (reasons.length) { dropped.push({ id, after, reasons }); continue; }
+    if (reasons.length) { dropped.push({ id, target: s.target, after, reasons, kind }); continue; }
     seen.add(id);
     kept.push({ id, target: s.target, experience, line, before, after, reason: s.reason.trim().slice(0, 200) });
   }
@@ -88,18 +115,37 @@ export function reviewSuggestions(raw: unknown, profile: Profile, spellingOnly: 
 
 function suggestions(raw: unknown, profile: Profile, spellingOnly: boolean): Suggestions {
   const { kept, dropped } = reviewSuggestions(raw, profile, spellingOnly);
-  return { suggestions: kept, rejected: dropped.length };
+  return { suggestions: kept, rejected: dropped.length, why: [...new Set(dropped.map((d) => d.kind))] };
 }
 
 /* Simulateur : des retouches mécaniques, qui n'ajoutent rien. */
-const ACCENTS: [RegExp, string][] = [[/\bexperiences?\b/gi, 'expérience'], [/\bequipes?\b/gi, 'équipe'], [/\bgerer\b/gi, 'gérer'], [/\bresultats?\b/gi, 'résultat'], [/\breseaux?\b/gi, 'réseau'], [/\bclientele\b/gi, 'clientèle'], [/\bdeveloppement\b/gi, 'développement'], [/\bcreation\b/gi, 'création']];
+const ACCENTS: [RegExp, string][] = [[/\bexperiences?\b/gi, 'expérience'], [/\bequipes?\b/gi, 'équipe'], [/\bgerer\b/gi, 'gérer'], [/\bresultats?\b/gi, 'résultat'], [/\breseaux?\b/gi, 'réseau'], [/\bclientele\b/gi, 'clientèle'], [/\bdeveloppement\b/gi, 'développement'], [/\bcreation\b/gi, 'création'], [/\baujourdhui\b/gi, 'aujourd’hui'], [/\bfrancais\b/gi, 'français']];
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const typo = (text: string) => capital(ACCENTS.reduce((t, [from, to]) => t.replace(from, (w) => (w.endsWith('s') ? `${to}s` : to)), text.replace(/ {2,}/g, ' ').trim()));
+const accents = (text: string) => ACCENTS.reduce((t, [from, to]) => t.replace(from, (w) => { const out = from.source.includes('s?') && w.endsWith('s') ? `${to}s` : to; return /^\p{Lu}/u.test(w) ? capital(out) : out; }), text.replace(/ {2,}/g, ' ').trim());
+const typo = (text: string) => capital(accents(text));
 /* « J'ai mené » se raccourcit sans risque ; retirer « je » devant un autre temps casserait la phrase. */
 const impersonal = (text: string) => capital(typo(text).replace(/^j[’']ai\s+/i, ''));
 
 const bullets = (profile: Profile, change: (text: string) => string, reason: string): Raw[] =>
   profile.experiences.flatMap((x, i) => x.bullets.flatMap((b, j) => (change(b) === b ? [] : [{ target: 'bullet' as const, experience: i, line: j, after: change(b), reason }])));
+
+/* Tous les champs relus par la vraie correction : le simulateur n'en oublie aucun, sans majuscule imposée hors des phrases. */
+function allFields(p: Profile): Raw[] {
+  const out: Raw[] = [];
+  const add = (target: Raw['target'], experience: number | null, before: string, change: (text: string) => string) => {
+    const after = change(before);
+    if (before.trim() && after !== before) out.push({ target, experience, line: null, after, reason: 'Orthographe et typographie.' });
+  };
+  add('summary', null, p.summary, typo);
+  add('title', null, p.title, accents);
+  add('skills', null, p.skills, accents);
+  add('languages', null, p.languages, accents);
+  add('certifications', null, p.certifications, accents);
+  p.experiences.forEach((x, i) => { add('role', i, x.role, accents); add('period', i, x.period, accents); });
+  p.education.forEach((x, i) => { add('degree', i, x.degree, accents); add('eduPeriod', i, x.period, accents); });
+  p.extras.forEach((x, i) => { add('extraTitle', i, x.title, accents); add('extraText', i, x.text, accents); });
+  return [...out, ...bullets(p, typo, 'Orthographe et typographie.')];
+}
 
 function summaryOf(p: Profile): string {
   const job = p.experiences.find((x) => x.role.trim());
@@ -179,8 +225,14 @@ export const contentOf = (input: unknown) => `<donnees>\n${JSON.stringify(input)
 export const TASKS: { [K in AiTask]: Task<K> } = {
   improve: cvTask('Propose une meilleure formulation des réalisations : commence par l’action, sois précis et concis, sans « je ». Ne change pas le sens.', 'medium',
     ({ profile }) => bullets(profile, impersonal, 'Tournure plus directe.')),
-  correct: cvTask('Corrige uniquement l’orthographe, la grammaire, la typographie et la ponctuation du titre, du résumé et des réalisations. Ne reformule pas.', 'low',
-    ({ profile }) => [...bullets(profile, typo, 'Orthographe et typographie.'), ...(profile.summary && typo(profile.summary) !== profile.summary ? [{ target: 'summary' as const, experience: null, line: null, after: typo(profile.summary), reason: 'Orthographe et typographie.' }] : [])], true),
+  correct: cvTask(`Relis TOUS les champs du CV et corrige uniquement l'orthographe : fautes de frappe, lettres inversées ou oubliées, accents, accords, conjugaisons, apostrophes, ponctuation, majuscules et espaces. Champs à relire, avec la valeur de « target » à employer :
+- le titre (title) et le résumé (summary) ;
+- pour chaque expérience : l'intitulé du poste (role) et la période (period), avec « experience » = son numéro ; chaque réalisation (bullet), avec « experience » et « line » ;
+- pour chaque formation : l'intitulé (degree) et la période (eduPeriod), avec « experience » = le numéro de la formation ;
+- les compétences (skills), les langues (languages) et les certifications (certifications) ;
+- pour chaque rubrique libre : son titre (extraTitle) et son texte (extraText), avec « experience » = son numéro.
+Ne renvoie que les passages qui contiennent une faute, avec le texte entièrement corrigé. N'ajoute aucun mot, ne change ni un chiffre, ni un nom propre, ni un niveau (« B2 » reste « B2 »), ne remplace aucun mot par un synonyme, ne reformule pas. Un passage sans faute n'est pas renvoyé ; si le CV n'a aucune faute, renvoie une liste vide.`, 'low',
+    (input) => allFields(input.profile), true),
   summary: cvTask('Propose un seul résumé professionnel de deux à quatre phrases (une seule proposition, target « summary » ; ne réécris ni les réalisations ni le titre). Reprends les faits du CV avec ses propres mots : poste, employeurs, périodes, diplôme, outils. N\'ajoute ni qualité personnelle, ni niveau de maîtrise, ni verbe de gestion, de conception ou de développement qui n\'y figure pas.', 'medium',
     ({ profile }) => newSummary(profile)),
   adapt: cvTask('Adapte le CV à l’annonce : mets en avant ce qui, dans le parcours, répond à l’annonce. Tu peux reformuler le résumé et des réalisations, et reclasser les compétences existantes (target « skills », séparées par des virgules). Une exigence absente du parcours reste absente.', 'medium',

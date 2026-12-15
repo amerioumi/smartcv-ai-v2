@@ -19,6 +19,7 @@ export type Profile = {
   title: string; summary: string; skills: string; languages: string; certifications: string;
   experiences: { role: string; company: string; period: string; bullets: string[] }[];
   education: { degree: string; period: string }[];
+  extras: { title: string; text: string }[];
 };
 
 export function profileOf(cv: Cv): Profile {
@@ -27,9 +28,10 @@ export function profileOf(cv: Cv): Profile {
     title: s(cv.title), summary: s(cv.summary), skills: s(cv.skills), languages: s(cv.languages ?? ''), certifications: s(cv.certifications ?? ''),
     experiences: cv.experiences.map((x) => ({ role: s(x.role), company: s(x.company), period: x.period, bullets: lines(x.bullets).map(s) })),
     education: cv.education.map((x) => ({ degree: s(x.degree), period: x.period })),
+    extras: (cv.extras ?? []).map((x) => ({ title: s(x.title), text: s(x.text) })),
   };
 }
 
 /* Tout ce que le profil affirme, pour le contrôle « rien d'inventé ». */
 export const factsOf = (p: Profile) => [p.title, p.summary, p.skills, p.languages, p.certifications,
-  ...p.experiences.flatMap((x) => [x.role, x.company, x.period, ...x.bullets]), ...p.education.flatMap((x) => [x.degree, x.period])].join('\n');
+  ...p.experiences.flatMap((x) => [x.role, x.company, x.period, ...x.bullets]), ...p.education.flatMap((x) => [x.degree, x.period]), ...p.extras.flatMap((x) => [x.title, x.text])].join('\n');

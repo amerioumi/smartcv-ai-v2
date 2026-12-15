@@ -135,3 +135,14 @@ d'un jour (à la demande suivante) ou au retrait de l'accord.
 - L'import d'un CV reste lu par des règles, sans IA.
 - L'entretien est écrit uniquement.
 - La page d'accueil garde « Bientôt » sur l'adaptation et les lettres tant que l'assistant est en simulation.
+
+## Correction d'orthographe : tous les champs, un contrôle dédié (15 déc. 2026)
+
+**Incident de recette.** « Charger de projet digital » et « aujourdoui » n'étaient pas corrigés, et l'écran annonçait « rien à changer ». Causes :
+1. Le format des propositions ne connaissait que le résumé, le titre, les puces et les compétences : intitulés de postes, périodes, formations, langues, certifications et rubriques libres n'avaient aucune cible.
+2. La seule proposition faite (le résumé, où « et ses clients » devenait « à ses clients ») était une réécriture, correctement écartée, mais le message disait toujours « ajoutaient des informations absentes » puis « rien à changer ».
+3. L'ancien contrôle coupait « aujourd'hui » à l'apostrophe, et appliquait aussi le contrôle des faits (qui refuse à tort « responsble » → « responsable »).
+
+**Corrections.** Douze cibles (titre, résumé, poste, période, puces, diplôme, période de formation, compétences, langues, certifications, titre et texte de rubrique) ; la relecture est faite sur le CV enregistré (le texte est vidé avant l'envoi). Le contrôle propre à la correction (`spellingProblems`, guard.ts) aligne mot à mot le texte d'origine et le texte corrigé : accents, lettres inversées ou oubliées, accords (terminaisons), conjugaison, apostrophes, mots collés ou séparés, mot-outil oublié ou répété sont acceptés ; tout mot ajouté, chiffre, année ou niveau modifié, synonyme, titre ou rang changé (« junior » → « senior »), reformulation (« et » → « à ») est refusé. Le contrôle anti-invention reste actif sur l'amélioration, le résumé et l'adaptation. Les messages distinguent « rien trouvé » (liste des champs relus) de « tout écarté » (raison donnée : fait ajouté, réécriture, passage protégé).
+
+Tests : `tests/unit/ai-correct.test.ts` (rejeu de l'incident, 25 corrections acceptées, 16 refusées, couverture des champs, application au bon champ) et un e2e dans `ia.spec.ts` (fautes dans tous les champs, enregistrement vérifié en base).

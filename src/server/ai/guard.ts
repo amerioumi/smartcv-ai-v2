@@ -96,23 +96,99 @@ export function inventions(after: string, rawSource: string): string[] {
   return [...found];
 }
 
-/* Nombre de lettres à changer pour passer d'un mot à l'autre. */
-function distance(a: string, b: string): number {
-  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) {
-    const next = [i];
-    for (let j = 1; j <= b.length; j++) next.push(Math.min(next[j - 1]! + 1, row[j]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1)));
-    row = next;
+/* ---------- Correction d'orthographe ----------
+   Une correction ne dit rien de nouveau : chaque mot du texte corrigé est un mot du texte d'origine, mal écrit.
+   Le contrôle aligne donc les deux textes mot à mot. Il accepte l'accent, la ponctuation, la casse, l'apostrophe,
+   l'accord, la conjugaison, la lettre en trop, en moins ou permutée, le mot coupé ou collé à tort, et un mot-outil
+   oublié ou en double. Il refuse tout autre mot, tout chiffre modifié, et tout titre, rang ou niveau qui ne vient pas
+   d'une simple faute de frappe (« junior » ne devient pas « senior », « responsble » devient « responsable »). */
+
+/* Mots-outils dont l'oubli ou la répétition est une faute courante. */
+const SPELL_FILLER = new Set(['le', 'la', 'les', 'l', 'un', 'une', 'des', 'du', 'de', 'd', 'au', 'aux', 'a', 'en', 'et', 'se', 's', 'ne', 'n', 'ce', 'c', 'j', 'je', 'me', 'm', 'te', 't']);
+const CLAIM_WORD = /^(master|licence|doctorat|mba|bts|dut|but|diplom|ingenieur|certifi|bilingue|expert|responsable|directeur|directrice|manager|chef|senior|junior|stagiaire|alternan)/;
+/* Les mots, sans accent ni casse ; l'apostrophe disparaît (« aujourd'hui » = « aujourdhui »). */
+const wordsOf = (text: string) => fold(text).replace(/[’'`]/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const hasDigit = (word: string) => /\d/.test(word);
+
+/* Nombre de modifications d'une lettre (ajout, retrait, remplacement) ou de deux lettres voisines permutées. */
+function typoDistance(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0]![j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i]![j] = Math.min(d[i - 1]![j]! + 1, d[i]![j - 1]! + 1, d[i - 1]![j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i]![j] = Math.min(d[i]![j]!, d[i - 2]![j - 2]! + 1);
   }
-  return row[b.length]!;
+  return d[a.length]![b.length]!;
 }
 
-/* Une correction d'orthographe garde les mêmes mots : à une ou deux lettres près, sans en ajouter. */
-export function onlySpelling(after: string, before: string): boolean {
-  const [a, b] = [tokens(after), tokens(before)];
-  const close = (word: string, list: string[]) => list.some((other) => distance(word, other) <= (word.length > 4 ? 2 : 1));
-  return Math.abs(a.length - b.length) <= 2 && a.every((w) => close(w, b)) && b.every((w) => close(w, a));
+/* Deux écritures du même mot : au plus une faute (mots courts) ou deux (autres), même première lettre pour un mot long, nombres identiques. */
+function sameWord(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (hasDigit(a) || hasDigit(b)) return false;
+  const longest = Math.max(a.length, b.length);
+  if (longest >= 5 && a[0] !== b[0]) return false;
+  const distance = typoDistance(a, b);
+  /* Un long mot qui prend une terminaison d'accord (mensuel, mensuelles) garde la même racine. */
+  if (longest >= 8 && distance <= 3 && (a.startsWith(b.slice(0, longest - 3)) || b.startsWith(a.slice(0, longest - 3)))) return true;
+  return distance <= (longest <= 4 ? 1 : 2);
 }
+
+/* Mots collés ou séparés : la même suite de lettres, ou à une lettre près si elle est longue (sinon « marque et » passerait pour « marque »). */
+const joined = (a: string, b: string) => a === b || (Math.max(a.length, b.length) >= 8 && !hasDigit(a + b) && a[0] === b[0] && typoDistance(a, b) <= 1);
+
+const isRisky = (word: string) => CLAIM_WORD.test(word) || [...LEADING, ...OWNING, ...BOOSTING, ...RESULTS].some(([, roots]) => roots.test(word));
+
+type Step = { kind: 'pair' | 'merge' | 'split' | 'drop' | 'add'; from: string; to: string };
+
+/* Aligne les mots d'origine `A` et les mots corrigés `B`. Rend les appariements, ou null si les textes ne se
+   correspondent pas. Les mots-outils ajoutés ou retirés sont comptés (`spare`) et limités. */
+function align(A: string[], B: string[]): { steps: Step[]; spare: number } | null {
+  const n = A.length, m = B.length, INF = Number.POSITIVE_INFINITY;
+  const cost = Array.from({ length: n + 1 }, () => Array<number>(m + 1).fill(INF));
+  const next: Step['kind'][][] = Array.from({ length: n + 1 }, () => Array<Step['kind']>(m + 1).fill('pair'));
+  cost[n]![m] = 0;
+  for (let i = n; i >= 0; i--) for (let j = m; j >= 0; j--) {
+    if (i === n && j === m) continue;
+    let best = INF, pick: Step['kind'] = 'pair';
+    const take = (value: number, kind: Step['kind']) => { if (value < best) { best = value; pick = kind; } };
+    if (i < n && j < m && sameWord(A[i]!, B[j]!)) take(cost[i + 1]![j + 1]!, 'pair');
+    if (i + 1 < n && j < m && joined(A[i]! + A[i + 1]!, B[j]!)) take(cost[i + 2]![j + 1]!, 'merge');
+    if (i < n && j + 1 < m && joined(A[i]!, B[j]! + B[j + 1]!)) take(cost[i + 1]![j + 2]!, 'split');
+    if (i < n && (SPELL_FILLER.has(A[i]!) || (i > 0 && A[i] === A[i - 1]))) take(1 + cost[i + 1]![j]!, 'drop');
+    if (j < m && SPELL_FILLER.has(B[j]!)) take(1 + cost[i]![j + 1]!, 'add');
+    cost[i]![j] = best;
+    next[i]![j] = pick;
+  }
+  if (cost[0]![0] === INF) return null;
+  const steps: Step[] = [];
+  for (let i = 0, j = 0; i < n || j < m;) {
+    const kind = next[i]![j]!;
+    if (kind === 'pair') { steps.push({ kind, from: A[i]!, to: B[j]! }); i++; j++; }
+    else if (kind === 'merge') { steps.push({ kind, from: A[i]! + A[i + 1]!, to: B[j]! }); i += 2; j++; }
+    else if (kind === 'split') { steps.push({ kind, from: A[i]!, to: B[j]! + B[j + 1]! }); i++; j += 2; }
+    else if (kind === 'drop') { steps.push({ kind, from: A[i]!, to: '' }); i++; }
+    else { steps.push({ kind, from: '', to: B[j]! }); j++; }
+  }
+  return { steps, spare: cost[0]![0]! };
+}
+
+/* Ce qui, dans `after`, dépasse une correction d'orthographe de `before`. Vide : la correction est acceptée. */
+export function spellingProblems(after: string, before: string): string[] {
+  const A = wordsOf(before), B = wordsOf(after);
+  const aligned = align(A, B);
+  if (!aligned) {
+    const stray = B.filter((w) => !A.some((o) => sameWord(o, w)) && !SPELL_FILLER.has(w));
+    return [`plus qu'une correction d'orthographe${stray.length ? ` : ${[...new Set(stray)].slice(0, 4).join(', ')}` : ''}`];
+  }
+  if (aligned.spare > 2 + Math.floor(A.length / 12)) return ['trop de mots ajoutés ou retirés pour une correction'];
+  /* Retirer un mot-outil et en ajouter un autre, c'est remplacer un mot (« et » par « à ») : une reformulation, pas une faute. */
+  if (aligned.steps.some((s) => s.kind === 'drop' && s.from !== '') && aligned.steps.some((s) => s.kind === 'add')) return ['un mot remplacé par un autre : ce n’est pas une faute d’orthographe'];
+  /* Un titre, un rang ou un niveau ne naît pas d'une faute qui change deux lettres : seule la coquille d'une lettre l'explique. */
+  const risky = aligned.steps.filter((s) => s.kind !== 'drop' && s.kind !== 'add' && s.from !== s.to && isRisky(s.to) && !isRisky(s.from) && typoDistance(s.from, s.to) > 1);
+  return risky.map((s) => `mot de rang, de titre ou de niveau modifié : « ${s.from} » en « ${s.to} »`);
+}
+
+export const onlySpelling = (after: string, before: string) => spellingProblems(after, before).length === 0;
 
 /* Des compétences peuvent être reclassées ou retirées, jamais ajoutées. */
 export function onlyKnownSkills(after: string, before: string): boolean {

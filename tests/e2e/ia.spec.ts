@@ -22,6 +22,7 @@ let context: BrowserContext;
 let page: Page;
 let other: BrowserContext;
 let cvId: string;
+let mineEmail: string;
 
 async function account(browser: import('@playwright/test').Browser, who: string) {
   const fresh = await browser.newContext({ acceptDownloads: true });
@@ -74,6 +75,7 @@ async function download(format: 'PDF' | 'Word') {
 test.beforeAll(async ({ browser }) => {
   const mine = await account(browser, 'ia');
   context = mine.fresh;
+  mineEmail = mine.email;
   cvId = await seed(mine.email);
   other = (await account(browser, 'ia-autre')).fresh;
   page = await context.newPage();
@@ -253,4 +255,66 @@ test('la consommation est visible, et retirer l’accord redemande l’autorisat
   await open(`/createur?cv=${cvId}`);
   await page.locator('[data-assistant]').getByRole('button', { name: 'Proposer un résumé' }).click();
   await expect(dialog()).toContainText('J’autorise');
+});
+
+test('correction : chaque champ du CV est relu, les corrections acceptées sont enregistrées au bon endroit', async () => {
+  /* Une faute dans chacun des champs, saisie sans attendre l'enregistrement automatique. */
+  const faulty = {
+    name: 'Zoé Lefèvre', title: 'Designer experience', email: 'zoe@example.com', phone: '06 12 34 56 78', city: 'Lyon',
+    summary: 'Une equipe de creation',
+    experiences: [{ role: 'Chef de creation', company: 'Atelier Nord', period: '2021 – aujourdhui', bullets: 'gerer le reseau' }],
+    education: [{ degree: 'Master creation', school: 'École fictive', period: '2018 – 2021' }],
+    skills: 'Gestion de reseau', languages: 'Francais (natif)', certifications: 'Certificat creation',
+    extras: [{ title: 'Experience', text: 'equipe associative' }],
+  };
+  const read = async () => {
+    const db = new pg.Client({ connectionString: process.env.TEST_DATABASE_URL });
+    await db.connect();
+    try {
+      await db.query('begin');
+      const user = (await db.query('select id from "user" where email = $1', [mineEmail])).rows[0].id as string;
+      await db.query("select set_config('app.user_id', $1, true)", [user]);
+      return (await db.query('select content from cv where id = $1', [cvId])).rows[0].content as typeof faulty;
+    } finally { await db.end(); }
+  };
+  const db = new pg.Client({ connectionString: process.env.TEST_DATABASE_URL });
+  await db.connect();
+  try {
+    await db.query('begin');
+    const user = (await db.query('select id from "user" where email = $1', [mineEmail])).rows[0].id as string;
+    await db.query("select set_config('app.user_id', $1, true)", [user]);
+    await db.query('update cv set content = $2 where id = $1', [cvId, JSON.stringify(faulty)]);
+    await db.query('commit');
+  } finally { await db.end(); }
+
+  await open(`/createur?cv=${cvId}`);
+  /* Dernière modification faite à l'écran, juste avant la demande : elle doit être prise en compte. */
+  const profil = page.locator('details.acc', { has: page.locator('summary', { hasText: 'Profil' }) });
+  if (!(await profil.evaluate((el) => (el as HTMLDetailsElement).open))) await profil.locator('summary').click();
+  await field('Résumé').fill('Une equipe de creation et de reseau');
+  const assistant = page.locator('[data-assistant]');
+  await assistant.getByRole('button', { name: 'Corriger l’orthographe' }).click();
+  /* L'accord a été retiré par le test précédent : il est redemandé. */
+  await dialog().getByRole('button', { name: 'J’autorise' }).click();
+  const items = dialog().locator('[data-suggestion]');
+  await expect(items.first()).toBeVisible();
+  expect(await items.count()).toBeGreaterThanOrEqual(10);
+  await expect(dialog().locator('[data-empty]')).toHaveCount(0);
+  const accepts = items.getByRole('button', { name: 'Accepter' });
+  for (let left = await accepts.count(); left > 0; left = await accepts.count()) { await accepts.first().click(); await expect(accepts).toHaveCount(left - 1); }
+  await dialog().getByRole('button', { name: 'Fermer' }).click();
+  await saved();
+
+  await expect.poll(async () => (await read()).title).toBe('Designer expérience');
+  const cv = await read();
+  expect(cv.summary).toBe('Une équipe de création et de réseau');
+  expect(cv.experiences[0]).toMatchObject({ role: 'Chef de création', company: 'Atelier Nord', period: '2021 – aujourd’hui' });
+  expect(cv.experiences[0]!.bullets).toContain('érer le réseau');
+  expect(cv.education[0]).toMatchObject({ degree: 'Master création', school: 'École fictive' });
+  expect(cv.skills).toBe('Gestion de réseau');
+  expect(cv.languages).toBe('Français (natif)');
+  expect(cv.certifications).toContain('création');
+  expect(cv.extras![0]).toMatchObject({ title: 'Expérience' });
+  expect(cv.extras![0]!.text).toContain('équipe');
+  expect([cv.name, cv.email, cv.phone, cv.city]).toEqual([faulty.name, faulty.email, faulty.phone, faulty.city]);
 });
