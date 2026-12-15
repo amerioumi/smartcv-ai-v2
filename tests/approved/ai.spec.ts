@@ -1,9 +1,8 @@
 /* Écrans d'adaptation, de lettres et d'entretiens, devenus fonctionnels en phase 5 : leurs maquettes
    montraient des données inventées, ils auront leurs propres références.
-   Tant qu'elles ne sont pas validées, la comparaison est passée.
+   Références validées par l'utilisateur le 15 décembre 2026.
    Images à relire : REF_CANDIDATES=dossier npx playwright test --project=approved ai.spec
-   Après validation : npm run visual:approve -- ai.spec */
-import { existsSync } from 'node:fs';
+   Après un changement de présentation validé : npm run visual:approve -- ai.spec */
 import { test, type Page } from '@playwright/test';
 import { themes, viewports } from '../visual/screens';
 import { account, snap, type State } from './stable';
@@ -32,9 +31,8 @@ test.beforeAll(async () => { state = await account('reference-ia@test.local'); }
 for (const [name, route, prepare] of SCREENS) {
   for (const viewport of viewports) {
     for (const theme of themes) {
-      test(`${name} ${viewport.name} ${theme}`, async ({ playwright, channel, launchOptions, baseURL, locale, timezoneId }, info) => {
+      test(`${name} ${viewport.name} ${theme}`, async ({ playwright, channel, launchOptions, baseURL, locale, timezoneId }) => {
         const file = `${name}-${viewport.name}-${theme}.png`;
-        test.skip(!CANDIDATES && info.config.updateSnapshots !== 'all' && !existsSync(`tests/approved/__screens__/${file}`), 'référence en attente de validation');
         await snap({ playwright, channel, launchOptions, baseURL, locale, timezoneId }, state, route, theme, viewport, prepare, file, CANDIDATES);
       });
     }

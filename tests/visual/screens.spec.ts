@@ -18,7 +18,7 @@ for (const screen of screens) {
     for (const theme of themes) {
       /* Un navigateur neuf par capture : ce qu'il a dessiné avant ne doit rien changer à la suivante. */
       test(`${screen.name} ${viewport.name} ${theme}`, async ({ playwright, channel, launchOptions, baseURL, locale, timezoneId, storageState }) => {
-        test.skip(!fromMockups && !screen.ready, 'écran pas encore construit');
+        test.skip(!fromMockups && !screen.ready, 'own' in screen ? 'comparé à ses propres références validées (tests/approved), pas à la maquette' : 'écran pas encore construit');
         const open = async () => {
           const browser = await playwright.chromium.launch({ ...launchOptions, channel });
           const context = await browser.newContext({ baseURL, locale, timezoneId, storageState, viewport: { width: viewport.width, height: viewport.height } });

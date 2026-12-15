@@ -178,7 +178,7 @@ L'ajout et le retrait de formations, les limites de saisie des champs et la nouv
 - Simulateur par défaut ; un appel payant exige à la fois `AI_PROVIDER=claude`, une clé et `AI_ALLOW_PAID_CALLS=true`.
 - `ai_budget` n'a pas d'isolement par ligne : elle ne contient que le total dépensé par mois, sans donnée personnelle.
 - Adaptation, lettres et entretiens ne sont plus comparés aux maquettes, qui montraient des résultats simulés
-  préremplis. Leurs références visuelles seront créées après validation de ces trois écrans.
+  préremplis. Leurs références visuelles ont été validées le 15 décembre 2026 (voir plus bas).
 - Créateur : une carte « Assistant » est ajoutée au-dessus des conseils. Tableau de bord : le nombre de lettres
   est réel. Les maquettes restent intactes ; ces deux changements sont appliqués en mémoire à la comparaison.
 - Un modèle par fonction (Haiku simple, Sonnet complexe, Opus seulement sur autorisation), sans repli
@@ -186,6 +186,10 @@ L'ajout et le retrait de formations, les limites de saisie des champs et la nouv
 - Contrôle renforcé contre l'exagération des responsabilités, par familles de mots : il écarte plutôt trop que
   pas assez.
 - Comparaison des modèles : protocole et règle de décision fixés avant l'essai ([PROTOCOLE-IA.md](PROTOCOLE-IA.md)).
-- Références visuelles des trois écrans préparées (`tests/approved/ai.spec.ts`), comparées seulement après
-  validation : `npm run visual:approve -- ai.spec`.
+- Références visuelles des trois écrans validées le 15 décembre 2026 (`tests/approved/ai.spec.ts`, 18 images) ;
+  pour les refaire après un changement accepté : `npm run visual:approve -- ai.spec`.
+- Écran des lettres : « Ton » et « Longueur » placés au-dessus de leurs boutons, seul écart voulu avec la maquette.
+- Mobile : un test mesure l'écran réel (pas de défilement horizontal, rien sous la barre du bas) ; les anomalies
+  vues sur les captures de page entière sont des effets de capture.
+- État d'avancement et prochaines étapes : [ETAT.md](ETAT.md).
 - Détail : [IA.md](IA.md).

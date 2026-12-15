@@ -221,6 +221,28 @@ test('entretien : questions, réponse, retour, bilan et historique', async () =>
   await expect(page.locator('[data-report]')).toContainText('1 réponse(s) travaillée(s)');
 });
 
+test('sur mobile, aucun écran ne déborde et la barre du bas ne cache rien', async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const route of ['/adaptation', '/lettres', '/entretiens', '/documents', '/profil', `/createur?cv=${cvId}`]) {
+    await open(route);
+    const bad = await page.evaluate(async () => {
+      const wide = document.documentElement.scrollWidth - window.innerWidth;
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const bar = document.querySelector('nav.rail')!.getBoundingClientRect();
+      const last = [...document.querySelectorAll('div.app > *')].filter((n) => !n.matches('nav, dialog, script') && n.getBoundingClientRect().height > 0).pop()!;
+      if (!last) throw new Error('aucun contenu');
+      return { wide, hidden: Math.round(last.getBoundingClientRect().bottom - bar.top), who: `${last.tagName}.${last.className}`, pos: `${getComputedStyle(last).position}, défilement ${Math.round(scrollY)}/${document.documentElement.scrollHeight}, barre ${Math.round(bar.top)}-${Math.round(bar.bottom)}, bas du contenu ${Math.round(last.getBoundingClientRect().bottom)}` };
+    });
+    expect(bad.wide, `${route} : défilement horizontal`).toBeLessThanOrEqual(0);
+    expect(bad.hidden, `${route} : contenu sous la barre du bas (${bad.who}, ${bad.pos})`).toBeLessThanOrEqual(0);
+    /* La fenêtre telle qu'on la voit au bas de la page, et non la page entière : la barre est fixe. */
+    if (process.env.SHOTS) await page.waitForTimeout(1500);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/mobile${route.split('?')[0]!.replace('/', '-')}.png` });
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+});
+
 test('la consommation est visible, et retirer l’accord redemande l’autorisation', async () => {
   await open('/profil#confidentialite');
   await expect(page.locator('[data-usage]')).toContainText('sur 40');
