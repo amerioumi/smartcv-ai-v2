@@ -8,7 +8,8 @@ Mis à jour le 15 décembre 2026 (essai comparatif réalisé). Ce document perme
 |---|---|
 | 0 à 4 (socle, comptes, CV, documents, import et analyse ATS) | Validées, consolidées (étiquettes `phase-N` et `phase-N-consolidee`) |
 | 5 : assistant d'IA | Réalisée et validée **en simulation**. Optimisation avant activation faite (un modèle par fonction, plafond d'essai, contrôle renforcé, protocole comparatif). **Essai comparatif réel fait le 15 décembre 2026** : 30 appels, 0,2797 $ dépensés sur le plafond de 1 $ (reste 0,7203 $). L'application est restée en simulation (`AI_PROVIDER=mock`). **Évaluation détaillée, test de contrôle (0,0480 $) et routage définitif recommandé** (voir [EVALUATION-IA.md](EVALUATION-IA.md)) : Haiku pour correction, amélioration et adaptation, Sonnet pour le reste, aucun Opus. Total dépensé 0,3277 $ sur 1 $. En attente de la validation définitive de l'utilisateur |
-| 6 | **Non commencée.** Attend la validation de l'utilisateur |
+| 5 : clôture | **Validée le 15 décembre 2026** après la recette manuelle avec l'IA réelle (étiquette `phase-5-validee`). Consommation cumulée : 0,3371 $ sur 1 $ (50 appels : 40 d'essai, 10 de recette) |
+| 6 : candidatures | **En cours** (commencée le 15 décembre 2026 sur validation de l'utilisateur) |
 
 ## Prochaines étapes, dans l'ordre
 

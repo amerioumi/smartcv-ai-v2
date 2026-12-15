@@ -39,7 +39,7 @@ export const steps = [
 
 export const faq = [
   ['Qu’est-ce qu’un score ATS ?', 'Une estimation de la facilité avec laquelle un logiciel de tri de candidatures lit votre CV. Ce n’est pas une garantie d’entretien.'],
-  ['L’IA invente-t-elle des expériences ?', 'Aucune IA n’est active aujourd’hui. Quand elle le sera, elle reformulera ce que vous avez saisi, et vous validerez chaque proposition.'],
+  ['L’IA invente-t-elle des expériences ?', 'L’assistant corrige, reformule et propose, à partir de ce que vous avez saisi. Un contrôle écarte tout chiffre, outil, diplôme ou responsabilité absent de votre CV, et vous acceptez ou refusez chaque proposition. Rien n’est traité sans votre accord, et vos coordonnées ne sont jamais envoyées.'],
   ['Puis-je importer mon CV actuel ?', 'Oui, en PDF ou Word (.docx), jusqu’à 5 Mo. Vous vérifiez les champs avant l’enregistrement, et le fichier n’est pas conservé.'],
   ['Mes données sont-elles privées ?', 'Le principe du produit : vos documents vous appartiennent et sont supprimables à tout moment.'],
 ] as const;
