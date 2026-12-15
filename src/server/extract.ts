@@ -4,6 +4,7 @@ import 'server-only';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { FILE, type Extraction } from '@/features/import/types';
+import { logError } from '@/server/log';
 
 export class ExtractError extends Error {
   constructor(public code: 'TOO_BIG' | 'FORMAT' | 'UNREADABLE' | 'ENCRYPTED' | 'TOO_LONG' | 'BUSY') { super(code); }
@@ -24,8 +25,11 @@ function run(data: Buffer, options: ExtractOptions): Promise<Extraction> {
     /* Aucune variable de l'application n'est transmise ; Windows a besoin de SystemRoot. */
     const env = { NODE_ENV: 'production' as const, ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}) };
     const flags = [options.ocr ? '--ocr' : '', options.photo ? '--photo' : ''].filter(Boolean);
-    const child = spawn(process.execPath, ['--max-old-space-size=256', script, ...flags], { env, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+    const child = spawn(process.execPath, ['--max-old-space-size=256', script, ...flags], { env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
     const chunks: Buffer[] = [];
+    /* Les erreurs du lecteur (jamais le contenu du fichier) sont journalisées, masquées, pour diagnostiquer un hébergement. */
+    let problem = '';
+    child.stderr.on('data', (chunk: Buffer) => { if (problem.length < 600) problem += chunk.toString('utf8'); });
     let size = 0;
     const fail = () => { child.kill('SIGKILL'); reject(new ExtractError('UNREADABLE')); };
     const timer = setTimeout(fail, options.ocr ? OCR_TIMEOUT : TIMEOUT);
@@ -34,7 +38,7 @@ function run(data: Buffer, options: ExtractOptions): Promise<Extraction> {
     child.stdin.on('error', () => {});
     child.on('close', (code) => {
       clearTimeout(timer);
-      if (code !== 0) return reject(new ExtractError('UNREADABLE'));
+      if (code !== 0) { logError('Lecteur de fichiers', `sortie ${code} : ${problem.trim().split('\n').slice(0, 4).join(' | ')}`); return reject(new ExtractError('UNREADABLE')); }
       try {
         const result = JSON.parse(Buffer.concat(chunks).toString('utf8'));
         if (result.error) reject(new ExtractError(result.error));
