@@ -1,16 +1,20 @@
 # État d'avancement
 
-Mis à jour le 15 décembre 2026. Ce document permet de reprendre le travail sans l'historique des conversations.
+Mis à jour le 15 décembre 2026 (essai comparatif réalisé). Ce document permet de reprendre le travail sans l'historique des conversations.
 
 ## Où en est le projet
 
 | Phase | État |
 |---|---|
 | 0 à 4 (socle, comptes, CV, documents, import et analyse ATS) | Validées, consolidées (étiquettes `phase-N` et `phase-N-consolidee`) |
-| 5 : assistant d'IA | Réalisée et validée **en simulation**. Optimisation avant activation faite (un modèle par fonction, plafond d'essai, contrôle renforcé, protocole comparatif). Aucun appel payant n'a jamais été fait |
+| 5 : assistant d'IA | Réalisée et validée **en simulation**. Optimisation avant activation faite (un modèle par fonction, plafond d'essai, contrôle renforcé, protocole comparatif). **Essai comparatif réel fait le 15 décembre 2026** : 30 appels, 0,2797 $ dépensés sur le plafond de 1 $ (reste 0,7203 $). L'application est restée en simulation (`AI_PROVIDER=mock`). Attente de la notation à l'aveugle de l'utilisateur |
 | 6 | **Non commencée.** Attend la validation de l'utilisateur |
 
 ## Prochaines étapes, dans l'ordre
+
+Étapes 1 à 4 : **faites** (clé vérifiée, trois modèles disponibles, essai de 30 appels). Reste à partir de l'étape 5. La galerie à l'aveugle est dans `.local/ai-bench/2026-12-15T14-40-05-145Z-run/galerie.html`, avec rapport.md, cle.json et resultats.json (hors Git).
+
+Étapes 1 à 4 : **faites** (clé vérifiée, trois modèles disponibles, essai de 30 appels). Reste à partir de l'étape 5 : galerie à l'aveugle dans `.local/ai-bench/2026-12-15T14-40-05-145Z-run/galerie.html` (rapport.md, cle.json, resultats.json dans le même dossier ; ces fichiers ne sont pas dans Git).
 
 1. L'utilisateur crée son compte Anthropic, achète des crédits (5 $ minimum), fixe une limite de dépense et ajoute `ANTHROPIC_API_KEY=…` dans `.env`. Il laisse `AI_PROVIDER=mock`.
 2. Il confirme explicitement. **Avant cette confirmation : aucun appel, y compris la vérification de la clé.**

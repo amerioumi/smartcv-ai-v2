@@ -60,6 +60,18 @@ Pour chaque fonction :
 3. Si aucun n'y arrive, le meilleur est retenu et la consigne est retravaillée.
 4. Opus ne devient jamais le modèle d'une fonction sans votre accord (`AI_ALLOW_PREMIUM=true`).
 
+## Résultats de l'essai du 15 décembre 2026
+
+30 appels sur 30, aucun échec ni nouvel envoi, **0,2797 $** au total (attendu 0,7147 $) : Haiku 0,0061 $, Sonnet 0,0737 $, Opus 0,1998 $. Durée moyenne : Haiku 5,2 s, Sonnet 4,4 s, Opus 7,7 s. Suggestions écartées par le contrôle automatique : Haiku 7 sur 34, Sonnet 5 sur 32, Opus 1 sur 34.
+
+Lecture provisoire, avant la notation humaine : pour la correction, les questions et le retour sur entretien, les trois modèles se valent, donc Haiku suffit. Pour le résumé, Haiku et Sonnet ont réécrit les puces au lieu du résumé demandé, alors qu'Opus a produit le résumé. Opus écarte le moins d'invention mais coûte 3 à 4 fois plus que Sonnet. **Aucune décision n'est prise** : la règle ci-dessous s'applique aux notes de l'utilisateur.
+
+## Résultats de l'essai du 15 décembre 2026
+
+30 appels sur 30, aucun échec ni nouvel envoi, **0,2797 $** au total (attendu 0,7147 $) : Haiku 0,0061 $, Sonnet 0,0737 $, Opus 0,1998 $. Durée moyenne : Haiku 5,2 s, Sonnet 4,4 s, Opus 7,7 s. Suggestions écartées par le contrôle automatique : Haiku 7 sur 34, Sonnet 5 sur 32, Opus 1 sur 34.
+
+Lecture provisoire, avant la notation humaine : pour la correction, les questions et le retour sur entretien, les trois modèles se valent, donc Haiku suffit. Pour le résumé, Haiku et Sonnet ont réécrit les puces au lieu du résumé demandé, alors qu'Opus a produit le résumé. Opus écarte le moins de suggestions mais coûte 3 à 4 fois plus que Sonnet. **Aucune décision n'est prise** : la règle ci-dessus s'applique aux notes de l'utilisateur.
+
 ## Limites
 
 - Deux profils et un essai par modèle : de quoi repérer des écarts nets, pas établir une statistique. Les réponses varient d'un essai à l'autre.
