@@ -9,16 +9,17 @@ import { IconSpan, type IconName } from '@/ui/icons';
 import { LineChart } from '@/ui/LineChart';
 import { Ring } from '@/ui/Ring';
 import { AppHeader, AppShell } from '@/ui/shells';
+import { dayLabel, momentLabel, type Stats } from '@/features/applications/model';
 import { Actions, Breakdown, Pipeline, RecentDocs, Recos } from './widgets';
 
 const delay = (d: string) => ({ '--d': d }) as CSSProperties;
 const contents = { display: 'contents' } as const;
-/* CV, analyses et lettres sont réels ; les candidatures et leurs entretiens arrivent dans la phase suivante. */
-const kpis = (count: number, letters: number): [IconName, number, string, string][] => [['arrow', 12, 'candidatures (exemple)', '.1s'], ['user', 4, 'entretiens (exemple)', '.13s'], ['file', count, 'CV enregistrés', '.16s'], ['mail', letters, letters > 1 ? 'lettres enregistrées' : 'lettre enregistrée', '.19s']];
+/* Tout est réel : CV, analyses, lettres et candidatures viennent de la base de données. */
+const kpis = (count: number, letters: number, stats: Stats): [IconName, number, string, string][] => [['arrow', stats.active, stats.active > 1 ? 'candidatures actives' : 'candidature active', '.1s'], ['user', stats.upcomingInterviews, stats.upcomingInterviews > 1 ? 'entretiens à venir' : 'entretien à venir', '.13s'], ['file', count, 'CV enregistrés', '.16s'], ['mail', letters, letters > 1 ? 'lettres enregistrées' : 'lettre enregistrée', '.19s']];
 
 type Recent = { id: string; name: string; meta: string };
 
-export function DashboardScreen({ firstName, recent, count, letters, ats }: { firstName: string; recent: Recent[]; count: number; letters: number; ats: DashboardAts | null }) {
+export function DashboardScreen({ firstName, recent, count, letters, ats, apps }: { firstName: string; recent: Recent[]; count: number; letters: number; ats: DashboardAts | null; apps: Stats }) {
   const router = useRouter();
   return (
     <AppShell page="dashboard">
@@ -40,7 +41,7 @@ export function DashboardScreen({ firstName, recent, count, letters, ats }: { fi
         </section>
 
         <div className="kpis">
-          {kpis(count, letters).map(([icon, value, label, d]) => (
+          {kpis(count, letters, apps).map(([icon, value, label, d]) => (
             <article key={label} className="kpi glass spot rise" style={delay(d)}><IconSpan name={icon} className="tile-ico" /><CountUp value={value} /><span>{label}</span></article>
           ))}
         </div>
@@ -63,14 +64,16 @@ export function DashboardScreen({ firstName, recent, count, letters, ats }: { fi
         </section>
 
         <section className="tile a-pipe glass spot rise" style={delay('.24s')}>
-          <div className="card-head"><h3>Candidatures</h3><span className="muted small">exemple</span></div>
-          <div data-list="pipeline" style={contents}><Pipeline /></div>
+          <div className="card-head"><h3>Candidatures</h3>{apps.responseRate !== null && <span className="muted small">{apps.responseRate} % de réponses positives</span>}</div>
+          <div data-list="pipeline" style={contents}>{apps.active || apps.reached.sent ? <Pipeline data={[['À préparer', apps.byStatus.todo], ['Envoyées', apps.reached.sent], ['Entretiens', apps.reached.interview], ['Offres', apps.reached.offer]]} /> : <p className="muted small">Ajoutez une candidature pour suivre votre entonnoir.</p>}</div>
         </section>
 
         <section className="tile a-next glass spot rise" style={delay('.28s')}>
           <div className="card-head"><h3>Prochain entretien</h3></div>
-          <div className="date"><div className="day"><small>déc.</small><b className="num">17</b></div><div><b>Studio Lumen</b><div className="muted small">Jeudi, 14 h · entreprise fictive</div></div></div>
-          <button className="btn btn-ghost btn-sm" type="button" onClick={() => router.push('/entretiens')}>Préparer l’entretien</button>
+          {apps.next ? (
+            <div className="date"><div className="day"><small>{dayLabel(apps.next.interviewAt!.slice(0, 10)).split(' ')[1]}</small><b className="num">{Number(apps.next.interviewAt!.slice(8, 10))}</b></div><div><b>{apps.next.company}</b><div className="muted small">{momentLabel(apps.next.interviewAt!)}</div></div></div>
+          ) : <p className="muted small">Aucun entretien programmé.</p>}
+          <button className="btn btn-ghost btn-sm" type="button" onClick={() => router.push(apps.next ? `/candidatures?ouvrir=${apps.next.id}` : '/entretiens')}>{apps.next ? 'Ouvrir la candidature' : 'Préparer un entretien'}</button>
         </section>
 
         <section className="tile a-quick glass spot rise" style={delay('.32s')}>

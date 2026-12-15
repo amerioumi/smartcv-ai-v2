@@ -218,3 +218,42 @@ export const interview = pgTable('interview', {
   createdAt: at('created_at'),
   updatedAt: at('updated_at'),
 }, (t) => [index('interview_user_idx').on(t.userId, t.createdAt)]);
+
+/* ---- Phase 6 : suivi des candidatures. ---- */
+
+export const application = pgTable('application', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: userId(),
+  /* Les documents liés peuvent disparaître sans effacer la candidature. */
+  cvId: uuid('cv_id').references(() => cv.id, { onDelete: 'set null' }),
+  letterId: uuid('letter_id').references(() => letter.id, { onDelete: 'set null' }),
+  company: text('company').notNull(),
+  role: text('role').notNull(),
+  /* todo | sent | interview | offer | rejected */
+  status: text('status').notNull().default('todo'),
+  offerUrl: text('offer_url').notNull().default(''),
+  offerText: text('offer_text').notNull().default(''),
+  contactName: text('contact_name').notNull().default(''),
+  contactEmail: text('contact_email').notNull().default(''),
+  contactPhone: text('contact_phone').notNull().default(''),
+  notes: text('notes').notNull().default(''),
+  /* Dates du calendrier français : « AAAA-MM-JJ », et « AAAA-MM-JJ HH:MM » pour l'entretien (sans fuseau). */
+  appliedOn: text('applied_on'),
+  followUpOn: text('follow_up_on'),
+  interviewAt: text('interview_at'),
+  archivedAt: moment('archived_at'),
+  createdAt: at('created_at'),
+  updatedAt: at('updated_at'),
+}, (t) => [index('application_user_idx').on(t.userId, t.updatedAt)]);
+
+/* Historique : création, changements de statut, relances, archivage. */
+export const applicationEvent = pgTable('application_event', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: userId(),
+  applicationId: uuid('application_id').notNull().references(() => application.id, { onDelete: 'cascade' }),
+  /* created | status | followup | archived | restored */
+  kind: text('kind').notNull(),
+  fromStatus: text('from_status'),
+  toStatus: text('to_status'),
+  createdAt: at('created_at'),
+}, (t) => [index('application_event_idx').on(t.applicationId, t.createdAt), index('application_event_user_idx').on(t.userId)]);

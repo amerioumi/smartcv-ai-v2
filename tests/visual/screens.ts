@@ -16,7 +16,7 @@ export const screens = [
      d’une annonce saisis : ils ne sont plus comparés au pixel. Leurs références ont été validées le 15 décembre 2026 (tests/approved/ai.spec.ts). */
   { name: 'adaptation', mockup: 'adaptation', route: '/adaptation', ready: false, own: true },
   { name: 'lettres', mockup: 'lettres', route: '/lettres', ready: false, own: true },
-  { name: 'candidatures', mockup: 'candidatures', route: '/candidatures', ready: true },
+  { name: 'candidatures', mockup: 'candidatures', route: '/candidatures', ready: false, own: true }, /* Phase 6 : suivi réel, références dans tests/approved/candidatures.spec.ts */
   { name: 'entretiens', mockup: 'entretiens', route: '/entretiens', ready: false, own: true },
   { name: 'modeles', mockup: 'modeles', route: '/modeles', ready: true },
   { name: 'profil', mockup: 'profil', route: '/profil', ready: true },

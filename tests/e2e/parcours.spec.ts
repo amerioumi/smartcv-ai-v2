@@ -9,7 +9,6 @@ async function open(page: Page, route: string) {
   await page.goto(route);
   await page.waitForFunction(() => Object.keys(document.querySelector('button') ?? {}).some((k) => k.startsWith('__react')));
 }
-const toast = (page: Page) => page.locator('.toast');
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
 
 test('navigation : la barre latérale et la feuille « plus » sur mobile', async ({ page }) => {
@@ -27,21 +26,6 @@ test('créateur : un modèle demandé est proposé pour le CV ouvert', async ({ 
   await page.getByRole('dialog').getByRole('button', { name: 'Appliquer à ce CV' }).click();
   await expect(page.locator('[data-cv-live] .cv-fit > .cv').first()).toHaveClass(/v-filet/);
   await expect(page.locator('.hello .muted')).toHaveText('Enregistré');
-});
-
-test('candidatures : déplacer au menu, à la souris, puis ajouter', async ({ page }) => {
-  await open(page, '/candidatures');
-  const lane = (name: string) => page.getByRole('region', { name, exact: true });
-  await page.getByLabel('Étape de Atelier Sillage').selectOption('1');
-  await expect(toast(page)).toHaveText('Atelier Sillage → Envoyée');
-  await lane('Envoyée').locator('.job', { hasText: 'Nova Santé' }).dragTo(lane('Offre'));
-  await expect(lane('Offre').locator('.job')).toHaveCount(2);
-  await button(page, 'Ajouter').click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Entreprise').fill('Essai SA');
-  await dialog.getByLabel('Poste').fill('Designer');
-  await dialog.getByRole('button', { name: 'Ajouter' }).click();
-  await expect(lane('À envoyer').getByText('Essai SA')).toBeVisible();
 });
 
 test('modèles : filtrer, prévisualiser et utiliser', async ({ page }) => {

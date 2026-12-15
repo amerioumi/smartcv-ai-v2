@@ -18,11 +18,12 @@ export const Breakdown = ({ data = breakdown }: { data?: readonly (readonly [str
   </div>
 );
 
-export function Pipeline() {
-  const max = Math.max(...pipeline.map((p) => p[1]));
+/* Sans `data` : l'illustration de la page d'accueil ; sinon, l'entonnoir réel du compte. */
+export function Pipeline({ data = pipeline }: { data?: readonly (readonly [string, number])[] }) {
+  const max = Math.max(1, ...data.map((p) => p[1]));
   return (
     <div className="pipeline">
-      {pipeline.map(([label, value]) => (
+      {data.map(([label, value]) => (
         <div key={label} className="pipe" tabIndex={0} title={`${label} : ${value} candidature(s)`}>
           <b className="num">{value}</b><i style={{ '--h': `${(value / max) * 90}px` } as CSSProperties} />{label}
         </div>

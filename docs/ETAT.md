@@ -9,18 +9,18 @@ Mis à jour le 15 décembre 2026 (essai comparatif réalisé). Ce document perme
 | 0 à 4 (socle, comptes, CV, documents, import et analyse ATS) | Validées, consolidées (étiquettes `phase-N` et `phase-N-consolidee`) |
 | 5 : assistant d'IA | Réalisée et validée **en simulation**. Optimisation avant activation faite (un modèle par fonction, plafond d'essai, contrôle renforcé, protocole comparatif). **Essai comparatif réel fait le 15 décembre 2026** : 30 appels, 0,2797 $ dépensés sur le plafond de 1 $ (reste 0,7203 $). L'application est restée en simulation (`AI_PROVIDER=mock`). **Évaluation détaillée, test de contrôle (0,0480 $) et routage définitif recommandé** (voir [EVALUATION-IA.md](EVALUATION-IA.md)) : Haiku pour correction, amélioration et adaptation, Sonnet pour le reste, aucun Opus. Total dépensé 0,3277 $ sur 1 $. En attente de la validation définitive de l'utilisateur |
 | 5 : clôture | **Validée le 15 décembre 2026** après la recette manuelle avec l'IA réelle (étiquette `phase-5-validee`). Consommation cumulée : 0,3371 $ sur 1 $ (50 appels : 40 d'essai, 10 de recette) |
-| 6 : candidatures | **En cours** (commencée le 15 décembre 2026 sur validation de l'utilisateur) |
+| 6 : candidatures | **Réalisée, en attente de recette** (15 décembre 2026) : suivi Kanban réel, historique, rappels, statistiques, tableau de bord réel. Voir [CANDIDATURES.md](CANDIDATURES.md) et [RECETTE-PHASE-6.md](RECETTE-PHASE-6.md) |
+| 7 | **Non commencée.** Attend la validation de l'utilisateur |
 
 ## Prochaines étapes, dans l'ordre
 
-Faites : clé configurée par l’utilisateur, vérifiée, essai comparatif de 30 appels (0,2797 $) puis test de contrôle de 10 appels (0,0480 $), soit 0,3277 $ sur 1 $, évaluation détaillée par Claude ([EVALUATION-IA.md](EVALUATION-IA.md)), routage ajusté dans `src/server/ai/routing.ts`, prompt du résumé renforcé, protocole d'essai capable d'enregistrer les propositions écartées.
+Faites : phase 5 clôturée (recette de l'IA réelle validée, étiquette `phase-5-validee`, 0,3371 $ sur 1 $) ; phase 6 réalisée.
 
 À faire :
 
-1. **L'utilisateur valide définitivement** (ou corrige) les modèles retenus (voir [EVALUATION-IA.md](EVALUATION-IA.md)). Une contre-évaluation à l'aveugle est possible dans `.local/ai-bench/2026-12-15T14-40-05-145Z-run/galerie.html` (fichiers hors Git).
-2. Activation de l'assistant dans l'application, sur autorisation explicite : `AI_PROVIDER=claude` et `AI_ALLOW_PAID_CALLS=true` dans `.env` (`AI_ALLOW_PREMIUM` inutile tant qu'aucune fonction n'est confiée à Opus). Ne jamais relever le plafond de 1 $ sans demande.
-3. Facultatif : donner au contrôle le titre du poste visé, pour accepter « je recherche un poste de … » dans un résumé adapté.
-4. Bilan de la phase 5, puis validation avant la phase 6.
+1. **L'utilisateur teste la phase 6** avec [RECETTE-PHASE-6.md](RECETTE-PHASE-6.md) (`npm run recette:candidatures`), puis valide ou corrige. Les références visuelles du suivi (`tests/approved/__screens__/candidatures-*`) sont à valider avec lui.
+2. Facultatif : donner au contrôle de l'IA le titre du poste visé, pour accepter « je recherche un poste de … » dans un résumé adapté.
+3. Phase 7 : seulement après sa validation.
 
 ## Décisions validées
 

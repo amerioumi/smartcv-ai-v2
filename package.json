@@ -27,6 +27,7 @@
     "visual:approve": "node scripts/visual.mjs approve",
     "ai:compare": "node scripts/ai-compare.mjs",
     "recette:prepare": "node scripts/recette.mjs",
+    "recette:candidatures": "node scripts/recette-candidatures.mjs",
     "verify:maquettes": "node scripts/verify-maquettes.mjs",
     "check": "npm run verify:maquettes && npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e"
   },

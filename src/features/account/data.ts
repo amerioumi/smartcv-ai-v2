@@ -3,6 +3,7 @@ import { desc, eq } from 'drizzle-orm';
 import { exportAnalyses } from '@/features/ats/store';
 import { exportCvs } from '@/features/cv/store';
 import { listInterviews } from '@/features/interview/store';
+import { listApplications, listEvents } from '@/features/applications/store';
 import { listLetters } from '@/features/letters/store';
 import { getDb, withUser } from '@/server/db/client';
 import { aiUsage, auditLog, consent, profile, session, user } from '@/server/db/schema';
@@ -29,5 +30,5 @@ export async function exportData(userId: string) {
     securityEvents: await tx.select({ event: auditLog.event, createdAt: auditLog.createdAt }).from(auditLog).where(eq(auditLog.userId, userId)),
     aiRequests: await tx.select({ task: aiUsage.task, provider: aiUsage.provider, model: aiUsage.model, inputTokens: aiUsage.inputTokens, outputTokens: aiUsage.outputTokens, costMicroUsd: aiUsage.costMicro, status: aiUsage.status, result: aiUsage.result, createdAt: aiUsage.createdAt }).from(aiUsage).where(eq(aiUsage.userId, userId)),
   }));
-  return { exportedAt: new Date().toISOString(), account: identity, sessions, ...own, cvs: await exportCvs(userId), analyses: await exportAnalyses(userId), letters: await listLetters(userId), interviews: await listInterviews(userId) };
+  return { exportedAt: new Date().toISOString(), account: identity, sessions, ...own, cvs: await exportCvs(userId), analyses: await exportAnalyses(userId), letters: await listLetters(userId), applications: await listApplications(userId), applicationHistory: await listEvents(userId), interviews: await listInterviews(userId) };
 }

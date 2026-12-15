@@ -135,11 +135,15 @@ export async function approvedChanges(page: Page, mockup: string) {
       text('.a-reco h3', 'Recommandations');
       one('.a-reco .btn')!.innerHTML = '<span data-icon="scan">' + ui.icon('scan') + '</span>Analyser un CV';
       one('.a-reco [data-list]')!.innerHTML = empty('Lancez une analyse pour recevoir des recommandations.');
-      text('.a-pipe .card-head .muted', 'exemple');
+      /* Phase 6 : candidatures réelles. Le compte d’exemple n’en a pas : états vides. */
+      one('.a-pipe .card-head .muted')!.remove();
+      one('.a-pipe [data-list]')!.innerHTML = empty('Ajoutez une candidature pour suivre votre entonnoir.');
+      one('.a-next .date')!.outerHTML = empty('Aucun entretien programmé.');
+      one('.a-next .btn')!.textContent = 'Préparer un entretien';
       const labels = all('.kpi > span:not(.tile-ico)');
-      ['candidatures (exemple)', 'entretiens (exemple)', 'CV enregistrés', 'lettre enregistrée'].forEach((label, i) => { labels[i]!.textContent = label; });
+      ['candidature active', 'entretien à venir', 'CV enregistrés', 'lettre enregistrée'].forEach((label, i) => { labels[i]!.textContent = label; });
       /* Phase 5 : le nombre de lettres est réel, et le compte d’exemple n’en a pas. */
-      all('.kpi b')[3]!.textContent = '0';
+      [0, 1, 3].forEach((i) => { all('.kpi b')[i]!.textContent = '0'; });
       const rows = all('.a-docs li');
       rows[1]!.remove();
       rows.filter((row) => row.isConnected).forEach((row, i) => {

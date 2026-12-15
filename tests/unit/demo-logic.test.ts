@@ -5,7 +5,6 @@ import { score } from '@/features/cv/score';
 import { demoCv } from '@/features/demo/data';
 import { feedback, formatTime } from '@/features/interview/coach';
 import { composeLetter, countWords } from '@/features/letters/compose';
-import { countReached, DEMO_JOBS } from '@/features/pipeline/jobs';
 
 describe('saisies', () => {
   it('valide les adresses et les codes', () => {
@@ -44,15 +43,12 @@ describe('propositions acceptées', () => {
   });
 });
 
-describe('lettres et candidatures', () => {
+describe('lettres', () => {
   it('ajoute à la lettre l’en-tête, l’appel et la signature', () => {
     const text = composeLetter(demoCv, { company: 'Acme', role: 'Designer', who: '' }, 'sobre', 'Corps de la lettre.');
     expect(text).toContain(`${demoCv.name}\n${demoCv.email}`);
     expect(text).toContain('Madame, Monsieur,\n\nCorps de la lettre.');
     expect(text.endsWith(demoCv.name)).toBe(true);
     expect(countWords('  deux mots ')).toBe(2);
-  });
-  it('compte l’entonnoir en cumulé', () => {
-    expect([1, 2, 3, 4].map((lane) => countReached(DEMO_JOBS, lane))).toEqual([12, 7, 4, 1]);
   });
 });
