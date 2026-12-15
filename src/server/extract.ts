@@ -29,7 +29,7 @@ function run(data: Buffer, options: ExtractOptions): Promise<Extraction> {
     const chunks: Buffer[] = [];
     /* Les erreurs du lecteur (jamais le contenu du fichier) sont journalisées, masquées, pour diagnostiquer un hébergement. */
     let problem = '';
-    child.stderr.on('data', (chunk: Buffer) => { if (problem.length < 600) problem += chunk.toString('utf8'); });
+    child.stderr.on('data', (chunk: Buffer) => { if (problem.length < 1500) problem += chunk.toString('utf8'); });
     let size = 0;
     const fail = () => { child.kill('SIGKILL'); reject(new ExtractError('UNREADABLE')); };
     const timer = setTimeout(fail, options.ocr ? OCR_TIMEOUT : TIMEOUT);
@@ -38,7 +38,7 @@ function run(data: Buffer, options: ExtractOptions): Promise<Extraction> {
     child.stdin.on('error', () => {});
     child.on('close', (code) => {
       clearTimeout(timer);
-      if (code !== 0) { logError('Lecteur de fichiers', `sortie ${code} : ${problem.trim().split('\n').slice(0, 4).join(' | ')}`); return reject(new ExtractError('UNREADABLE')); }
+      if (code !== 0) { logError('Lecteur de fichiers', `sortie ${code} : ${problem.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 12).join(' | ')}`); return reject(new ExtractError('UNREADABLE')); }
       try {
         const result = JSON.parse(Buffer.concat(chunks).toString('utf8'));
         if (result.error) reject(new ExtractError(result.error));
