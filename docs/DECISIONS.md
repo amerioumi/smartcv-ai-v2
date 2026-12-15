@@ -203,3 +203,7 @@ L'ajout et le retrait de formations, les limites de saisie des champs et la nouv
 - Migrations de production par `scripts/migrate-prod.mjs` (drizzle-orm), sans drizzle-kit.
 - Hébergement recommandé : VPS européen + Docker Compose ; aucun achat ni déploiement sans votre accord (voir [PRODUCTION.md](PRODUCTION.md)).
 - Rapports : [SECURITE.md](SECURITE.md), [PERFORMANCES.md](PERFORMANCES.md), [ACCESSIBILITE.md](ACCESSIBILITE.md).
+
+## Phase 8 révisée
+
+- Le 15/12/2026 : SmartCV AI est un projet académique, non commercial. La phase 8 « monétisation » est remplacée par « déploiement gratuit et finalisation académique » : aucun hébergement payant, aucun domaine acheté, aucun paiement ni abonnement. Étude : [DEPLOIEMENT-GRATUIT.md](DEPLOIEMENT-GRATUIT.md). Architecture non modifiée avant validation.
