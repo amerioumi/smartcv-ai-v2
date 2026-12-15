@@ -1,6 +1,6 @@
-# Évaluation des 30 réponses de l'essai du 15 décembre 2026
+# Évaluation des essais du 15 décembre 2026 (30 réponses, puis 10 de contrôle)
 
-Évaluation faite par Claude (pas par l'utilisateur), sans nouvel appel payant, à partir des 30 réponses déjà générées. Elle remplace la notation à l'aveugle humaine tant que celle-ci n'est pas faite ; la galerie `galerie.html` reste disponible pour la contredire.
+Évaluation faite par Claude (pas par l'utilisateur). Les 30 premières réponses ont été notées sans nouvel appel payant ; 10 réponses de contrôle (0,0480 $) ont ensuite été ajoutées. Le routage définitif recommandé est en tête de la section « Modèles retenus ». Elle remplace la notation à l'aveugle humaine tant que celle-ci n'est pas faite ; la galerie `galerie.html` reste disponible pour la contredire.
 
 ## Méthode
 
@@ -12,46 +12,65 @@ Chaque réponse reçoit une note de 1 à 5 sur cinq critères, pondérés comme 
 - **Défaut éliminatoire (✗)** : une invention ou une exagération importante. Le modèle est écarté pour la fonction concernée.
 - **Choix** : parmi les modèles non éliminés, le plus cher n'est retenu que s'il dépasse le moins cher d'au moins 0,2 point ; sinon on garde le moins cher.
 
-## Classement par fonction (note pondérée sur 5)
+## Classement par fonction (note pondérée sur 5, moyenne de toutes les réponses)
 
-| Fonction | Classement |
-|---|---|
-| Correction | Haiku 4,85 > Sonnet 4,82 > Opus 4,72 |
-| Amélioration | Haiku 4,30 > Sonnet 4,15 > Opus 4,10 |
-| Résumé | Opus 4,40 > Sonnet 3,30 > Haiku 2,90 |
-| Adaptation à l’offre | Opus 4,13 > Haiku 4,00 > Sonnet 3,70 (éliminé) |
-| Lettre | Sonnet 4,45 > Haiku 3,80 > Opus 3,80 |
-| Questions d’entretien | Sonnet 4,80 > Opus 4,60 > Haiku 4,50 |
-| Retour sur une réponse | Opus 4,55 > Sonnet 4,00 > Haiku 3,30 (éliminé) |
+| Fonction | Classement | Réponses |
+|---|---|---|
+| Correction | Haiku 4,85 > Sonnet 4,82 > Opus 4,72 | 2 par modèle |
+| Amélioration | Haiku 4,30 > Sonnet 4,15 > Opus 4,10 | 2 par modèle |
+| Adaptation | Opus 4,13 > Haiku 4,06 > Sonnet 3,71 (éliminé) | Haiku et Sonnet 4, Opus 2 |
+| Résumé | Opus 4,40 > Sonnet 4,23 > Haiku 3,67 | Haiku et Sonnet 3, Opus 1 |
+| Lettre | Sonnet 4,45 > Haiku 3,80 = Opus 3,80 | 1 par modèle |
+| Questions | Sonnet 4,80 > Opus 4,60 > Haiku 4,50 | 1 par modèle |
+| Retour sur une réponse | Opus 4,55 > Sonnet 4,42 > Haiku 3,30 (éliminé) | Sonnet 3, Haiku et Opus 1 |
 
-## Modèles retenus
+Avec le seul nouveau prompt du résumé (test de contrôle), Sonnet obtient 4,7 et Haiku 3,9.
+
+## Modèles retenus : routage définitif recommandé
 
 | Fonction | Modèle | Pourquoi | Confiance |
 |---|---|---|---|
 | Correction | Haiku 5.5 | Résultats identiques aux deux autres, près de 20 fois moins cher que Sonnet | Haute |
 | Amélioration | Haiku 5.5 | Équivalent, 10 fois moins cher que Sonnet ; style un peu plus télégraphique | Moyenne |
-| Adaptation à l'offre | Haiku 5.5 | Sonnet éliminé (invention « plateforme métier » non vue par le contrôle). Opus à 4,13 contre 4,00 : l'écart ne justifie pas 30 fois le prix. Haiku propose moins (pas de reclassement des compétences en marketing) | Faible : à revoir après le test de contrôle ci-dessous |
-| Lettre de motivation | Sonnet 5.5 | Meilleure note ; Opus embellit (fidélité 3), Haiku est court et peu personnalisé | Moyenne |
-| Questions d'entretien | Sonnet 5.5 | Questions ancrées dans le CV et l'offre ; Haiku à 0,30 point, soit 0,006 $ d'écart | Moyenne |
-| Résumé | **Opus 5.5** | Seul modèle dont le résumé a été retenu par le contrôle (voir l'analyse ci-dessous) | Faible : un seul essai |
-| Retour sur une réponse | **Opus 5.5** | Haiku éliminé (« pris en charge la gestion » grandit « je me suis occupée »). Sonnet : piste de reformulation écartée, donc vide. Opus : analyse et piste complètes, avec crochets à compléter | Faible : un seul essai |
+| Adaptation à l'offre | Haiku 5.5 | Sonnet éliminé : dans deux essais indépendants il recopie l'annonce dans les puces (« au cœur d'une plateforme métier », « pour répondre à l'exigence de tests automatisés »). Opus à 4,13 contre 4,06 : l'écart ne justifie pas 35 fois le prix. Haiku propose moins, mais reste fidèle | Moyenne |
+| Résumé | **Sonnet 5.5** | Avec le nouveau prompt, résumé unique, fidèle et retenu 2 fois sur 2 (Opus n'a pas été retesté). Haiku l'écrit en liste de faits et réécrit des puces | Moyenne |
+| Lettre | Sonnet 5.5 | Meilleure note ; Opus embellit (fidélité 3), Haiku est court et peu personnalisé | Moyenne |
+| Questions d'entretien | Sonnet 5.5 | Questions ancrées dans le CV et l'offre ; Haiku à 0,30 point | Moyenne |
+| Retour sur une réponse | **Sonnet 5.5** | 3 essais, aucune invention ; 0,13 point sous Opus pour moitié moins cher. Haiku éliminé (« pris en charge la gestion ») | Moyenne |
 | Bilan d'entretien | Sonnet 5.5 | **Non testé** : attribution inchangée | Aucune |
 
-Opus ne sert que pour le résumé et le retour d'entretien, et uniquement si `AI_ALLOW_PREMIUM=true` (voir « Modifications »).
+**Plus aucune fonction n'est confiée à Opus** : `AI_ALLOW_PREMIUM` n'est donc pas nécessaire. Opus reste disponible par `AI_TASK_MODELS` si une fonction le justifie un jour.
 
-## Pourquoi Haiku et Sonnet n'ont pas produit de résumé
+## Test de contrôle (10 appels, 0,0480 $ sur un budget propre de 0,10 $)
 
-Le format de réponse n'est pas en cause : les 30 réponses ont été lues sans erreur (0 « réponse inexploitable »). Le résumé a bien été **proposé** par les trois modèles (Haiku 8 propositions dont 2 écartées, Sonnet 5 dont 1 écartée, Opus 6 dont 0), puis **écarté par le contrôle anti-invention** pour Haiku et Sonnet. Les textes écartés n'ont pas été conservés par l'essai : la cause exacte reste donc une déduction, étayée par trois constats.
+Haiku et Sonnet sur le résumé et l'adaptation (deux profils), Sonnet sur le retour d'entretien (deux profils), avec le nouveau prompt du résumé. Réponses limitées à 4 000 tokens, et chaque appel n'était envoyé que si son pire coût tenait dans le budget restant. Les réponses brutes, acceptées ou non, et les raisons des rejets sont conservées dans `resultats.json` et `rejets.md` du dossier de l'essai (hors Git).
 
-1. **Le contrôle est strict sur le vocabulaire.** Un résumé est comparé à tout le CV et rejeté si un mot de certaines familles (niveau, gestion, développement, vente…) n'y figure pas. Testé localement sur cinq résumés plausibles et fidèles : trois sont rejetés pour des mots anodins (« je maîtrise Canva », « développer mes compétences », « vente » pour « vendeuse »). Les deux autres passent, parce qu'ils reprennent les mots du CV.
-2. **Quand un résumé de Sonnet reste proche du texte d'origine, il passe** : en « amélioration », Sonnet a livré un résumé retenu (« Jeune diplômée en marketing, je recherche un poste dans ce domaine… »).
-3. **Opus reprend les faits du CV presque mot pour mot** (poste, employeur, années, licence, tâches), donc il ne déclenche pas le contrôle. Haiku et Sonnet écrivent un résumé « commercial » plus naturel.
+**Le nouveau prompt fonctionne.** Sonnet rend une seule proposition de résumé, fidèle, retenue 2 fois sur 2 (dont 1 sans le moindre rejet). Haiku rend un résumé en liste de faits et réécrit encore des puces, malgré la consigne.
 
-Le **prompt** a aussi sa part : il ne disait pas de s'en tenir aux mots du CV, ni de ne rendre qu'une seule proposition (Haiku et Sonnet ont ajouté des réécritures de puces hors sujet). Le prompt du résumé est donc renforcé (voir « Modifications »). Le **modèle** compte : Opus suit mieux la consigne de ne rien ajouter. Conclusion : Opus est retenu parce que c'est le seul dont le résultat est prouvé, mais ce choix est provisoire. Un test de contrôle de moins de 0,10 $ (résumé et adaptation, trois modèles, nouveau prompt, avec les propositions écartées enregistrées) dira si Sonnet suffit. Il demande votre autorisation.
+**Le contrôle écartait à tort trois propositions** :
+
+| Proposition écartée | Raison donnée | Verdict |
+|---|---|---|
+| Résumé de Haiku : « Diplômé d'un BUT informatique » | « Diplômé » absent du CV | Faux positif : le BUT figure au CV |
+| Adaptation de Haiku : « pratique de Node.js » | « Node » absent du CV | Faux positif : le CV dit « Node.js » |
+| Piste de reformulation de Sonnet : « une trame à compléter » | exagération (« complet ») | Faux positif : « compléter » est une consigne |
+
+**Et il a eu raison d'en écarter d'autres** : « base de données citée dans l'annonce » (annonce recopiée dans une puce), une compétence ajoutée à la liste, et « poste en marketing digital » dans le résumé (terme de l'annonce absent du CV ; rejet maintenu par prudence, voir les limites).
+
+## Ce qui a changé dans le contrôle anti-invention
+
+Trois corrections étroites, chacune testée dans `tests/unit/ai-guard.test.ts` avec le cas qui doit rester refusé :
+1. **« Compléter » n'est plus lu comme « complet »** (`complet` ne compte que s'il s'agit du mot lui-même). « Un projet complet de bout en bout » reste refusé.
+2. **« Node.js » vaut « Node »** (et `.net`, `.io`), sans que « Java » devienne « JavaScript ».
+3. **Un diplôme déjà au CV peut être cité** (« Diplômé d'un BUT informatique »), à condition que chaque mot qui suit (trois au plus) figure au CV. « Diplômé d'une licence en gestion », « Diplômé d'un BUT reconnu » ou « Diplômé » seul restent refusés.
+
+S'y ajoutent deux corrections du premier tour : développer **ses propres** compétences n'est plus un « développement » prêté à la personne, et « vendeuse » porte « vente ». Aucune protection n'est retirée : chiffres, outils, employeurs, noms propres, rangs, rôles de direction, niveaux (« maîtrise », « expert ») et résultats annoncés sont contrôlés comme avant. Rejouer les 10 réponses de contrôle avec le nouveau contrôle lève exactement les 3 faux positifs ci-dessus et rien d'autre.
 
 ## Limites de l'évaluation
 
-- Une à deux réponses par cas et par modèle : les écarts nets sont fiables, les petits écarts ne le sont pas.
+- Une à quatre réponses par cas et par modèle : les écarts nets sont fiables, les petits écarts ne le sont pas. Opus n'a pas été retesté avec le nouveau prompt.
+- Le résumé adapté à une annonce (« je recherche un poste en marketing digital ») reste rejeté tant que le contrôle ne connaît pas le titre du poste visé. C'est le côté prudent ; une évolution possible est de lui transmettre ce titre.
+- Les notes du contrôle de Haiku sur le profil développeur supposent le contrôle amélioré : avec l'ancien, ses deux propositions étaient rejetées à tort.
 - Évaluation par un modèle d'IA, qui peut avoir un biais (Claude évaluant Claude). La galerie à l'aveugle permet une contre-évaluation humaine.
 - Le contrôle automatique a laissé passer une invention (« plateforme métier », Sonnet) et en a écarté de fausses : il aide, il ne remplace pas la relecture de la personne.
 - CV fictifs courts (environ 1 300 tokens) : les coûts réels seront plus élevés avec de vrais CV.

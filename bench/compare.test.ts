@@ -6,47 +6,39 @@ import type { AiTask, Suggestions } from '../src/features/ai/types';
 import { matchOffer } from '../src/features/ats/keywords';
 import { billed, reserve, settle, totalSpend } from '../src/server/ai/budget';
 import { AiError } from '../src/server/ai/errors';
-import { escalations, inventions } from '../src/server/ai/guard';
-import { factsOf } from '../src/server/ai/redact';
 import { costMicro, PRICES, type PricedModel } from '../src/server/ai/pricing';
 import { getProvider, inputBound, paidAccess } from '../src/server/ai/provider';
-import { contentOf, TASKS } from '../src/server/ai/tasks';
-import { CASES, EXPECTED_OUTPUT } from './fixtures';
+import { contentOf, reviewSuggestions, suggestionProblems, TASKS } from '../src/server/ai/tasks';
+import { CASES, CONTROL, EXPECTED_OUTPUT } from './fixtures';
 
 const MODE = process.env.BENCH_MODE ?? 'plan';
 /* Du moins cher au plus cher : si le plafond interrompt l'essai, ce sont les derniers Opus qui manquent. */
-const MODELS: PricedModel[] = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'];
+/* Le test de contrôle exclut Opus (déjà mesuré) et borne la réponse : le pire cas d'un appel reste faible. */
+const CONTROL_MODE = MODE === 'control' || process.env.BENCH_SET === 'control';
+const MODELS: PricedModel[] = CONTROL_MODE ? ['claude-haiku-5-5', 'claude-sonnet-5-5'] : ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'];
+const CAP_CONTROL = Number(process.env.BENCH_CAP_USD ?? '0.10') * 1_000_000;
+const MAX_TOKENS_CONTROL = 4000;
 const dollars = (micro: number) => `${(micro / 1_000_000).toFixed(4).replace('.', ',')} $`;
 
 type Result = {
   case: string; task: AiTask; model: PricedModel; status: string; ms: number; input: number; output: number; cost: number; attempts: number;
   proposed: number; rejected: number; coverage: [number | null, number | null] | null; text: string;
   /* Propositions écartées par le contrôle, avec la raison : sans cela, on ne saurait pas pourquoi elles manquent. */
-  dropped?: string[];
+  dropped?: { id: string; after: string; reasons: string[] }[];
+  /* Réponse brute du modèle, acceptée ou non, pour pouvoir tout relire. */
+  raw?: unknown;
 };
 
-/* Les propositions brutes que le contrôle n'a pas retenues, et ce qu'il leur reproche. */
-function droppedOf(raw: { suggestions?: { target: string; experience: number | null; line: number | null; after: string }[] }, kept: Suggestions['suggestions'], profile: Parameters<typeof factsOf>[0]) {
-  const ids = new Set(kept.map((s) => s.id));
-  return (raw.suggestions ?? []).flatMap((s) => {
-    const id = `${s.target}:${s.target === 'bullet' ? s.experience : ''}:${s.target === 'bullet' ? s.line : ''}`;
-    if (ids.has(id)) return [];
-    const source = factsOf(profile);
-    const why = [...inventions(s.after, source), ...escalations(s.after, source)];
-    return [`${id} · ${why.join(', ') || 'doublon, identique ou hors CV'} · ${s.after}`];
-  });
-}
-
-const plan = () => CASES.flatMap((c) => Object.entries(c.tasks).flatMap(([name, input]) => MODELS.map((model) => {
+const plan = () => (CONTROL_MODE ? CONTROL : CASES).flatMap((c) => Object.entries(c.tasks).flatMap(([name, input]) => MODELS.map((model) => {
   const task = TASKS[name as AiTask];
-  const request = { system: task.system, content: contentOf(input), schema: task.schema, maxTokens: task.maxTokens, effort: task.effort };
+  const request = { system: task.system, content: contentOf(input), schema: task.schema, maxTokens: CONTROL_MODE ? Math.min(task.maxTokens, MAX_TOKENS_CONTROL) : task.maxTokens, effort: task.effort };
   const usage = (tokensIn: number, tokensOut: number) => costMicro(model, { input: tokensIn, output: tokensOut, cacheRead: 0, cacheWrite: 0 });
   return {
     case: c.name, task: name as AiTask, model, input, request,
     expected: usage(Math.ceil((request.system.length + request.content.length) / 3) + 600, EXPECTED_OUTPUT[name as AiTask]),
-    worst: usage(inputBound(request), task.maxTokens),
+    worst: usage(inputBound(request), request.maxTokens),
   };
-})));
+}))).filter((e) => !(CONTROL_MODE && e.task === 'feedback' && e.model !== 'claude-sonnet-5-5'));
 
 /* Texte lisible d'une réponse, pour la notation à l'aveugle. */
 function readable(data: unknown): string {
@@ -84,8 +76,10 @@ async function call(entry: ReturnType<typeof plan>[number]): Promise<Result> {
         coverage = [matchOffer(offer, [['cv', JSON.stringify(profile)]])?.score ?? null, matchOffer(offer, [['cv', JSON.stringify(after)]])?.score ?? null];
       }
       const rejected = (data as { rejected?: number; removed?: number }).rejected ?? (data as { removed?: number }).removed ?? 0;
-      const dropped = Array.isArray((data as Suggestions).suggestions) ? droppedOf(raw as never, (data as Suggestions).suggestions, (entry.input as { profile: Parameters<typeof factsOf>[0] }).profile) : undefined;
-      return { ...measured, status: 'ok', proposed: raw.suggestions?.length ?? 0, rejected, coverage, text: readable(data), dropped };
+      let dropped: Result['dropped'];
+      if (Array.isArray((data as Suggestions).suggestions)) dropped = reviewSuggestions(reply.raw, (entry.input as { profile: never }).profile, entry.task === 'correct').dropped;
+      else if (entry.task === 'feedback' && !(data as { suggestion: string }).suggestion) dropped = [{ id: 'suggestion', after: (reply.raw as { suggestion: string }).suggestion, reasons: suggestionProblems((reply.raw as { suggestion: string }).suggestion.trim().slice(0, 800), entry.input as never) }];
+      return { ...measured, status: 'ok', proposed: raw.suggestions?.length ?? 0, rejected, coverage, text: readable(data), dropped, raw: reply.raw };
     } catch {
       return { ...measured, status: 'réponse inexploitable' };
     }
@@ -105,7 +99,7 @@ function report(results: Result[], wanted: number, dir: string) {
     return `| ${PRICES[model].label} | ${ok.length}/${list.length} | ${dollars(sum(list, 'cost'))} | ${ok.length ? (sum(ok, 'ms') / ok.length / 1000).toFixed(1).replace('.', ',') : '—'} s | ${sum(ok, 'rejected')} sur ${sum(ok, 'proposed')} | ${sum(list, 'attempts')} |`;
   });
   const lines = results.map((r) => `| ${r.case} | ${r.task} | ${PRICES[r.model].label} | ${r.status} | ${dollars(r.cost)} | ${(r.ms / 1000).toFixed(1).replace('.', ',')} s | ${r.input} / ${r.output} | ${r.rejected} | ${r.coverage ? `${r.coverage[0]} → ${r.coverage[1]}` : ''} |`);
-  writeFileSync(`${dir}/rapport.md`, `# Comparaison des modèles — ${MODE === 'run' ? 'appels réels' : 'RÉPÉTITION avec le simulateur, aucune valeur de qualité'}
+  writeFileSync(`${dir}/rapport.md`, `# Comparaison des modèles — ${MODE === 'run' || MODE === 'control' ? 'appels réels' : 'RÉPÉTITION avec le simulateur, aucune valeur de qualité'}
 
 ${results.length} appel(s) sur ${wanted} prévus. Coût total : ${dollars(sum(results, 'cost'))}.
 
@@ -131,17 +125,20 @@ ${lines.join('\n')}
   writeFileSync(`${dir}/notation.md`, `# Fiches de notation\n\nNoter avant d'ouvrir cle.json.\n\n${sheets.join('\n')}`);
   writeFileSync(`${dir}/cle.json`, JSON.stringify(key, null, 2));
   writeFileSync(`${dir}/resultats.json`, JSON.stringify(results, null, 2));
+  /* Tout ce que le contrôle a écarté, avec la raison. */
+  const rejets = results.flatMap((r) => (r.dropped ?? []).map((d) => `### ${r.case} · ${r.task} · ${PRICES[r.model].label} · ${d.id}\n\nRaison : ${d.reasons.join(' ; ') || 'doublon ou identique à l’original'}\n\n> ${d.after.replace(/\n/g, '\n> ')}\n`));
+  writeFileSync(`${dir}/rejets.md`, `# Propositions écartées par le contrôle\n\n${rejets.join('\n') || 'Aucune.'}`);
 }
 
 it(`protocole comparatif (${MODE})`, async () => {
   const entries = plan();
   const total = (key: 'expected' | 'worst', model?: PricedModel) => entries.filter((e) => !model || e.model === model).reduce((n, e) => n + e[key], 0);
-  console.log(`\n${entries.length} appels prévus (${entries.length / MODELS.length} demandes × ${MODELS.length} modèles)`);
+  console.log(`\n${entries.length} appels prévus (${MODELS.length} modèles)`);
   for (const model of MODELS) console.log(`  ${PRICES[model].label.padEnd(20)} attendu ${dollars(total('expected', model))} · au pire ${dollars(total('worst', model))}`);
   console.log(`  Total                attendu ${dollars(total('expected'))} · au pire ${dollars(total('worst'))} · plus forte demande ${dollars(Math.max(...entries.map((e) => e.worst)))}`);
   if (MODE === 'plan') return;
 
-  if (MODE === 'run') {
+  if (MODE === 'run' || MODE === 'control') {
     if (!paidAccess()) throw new Error('Appels payants non configurés : AI_PROVIDER=claude, ANTHROPIC_API_KEY et AI_ALLOW_PAID_CALLS=true.');
     const spent = await totalSpend();
     console.log(`Déjà dépensé : ${dollars(spent.cost)} sur ${dollars(spent.cap)}.`);
@@ -151,10 +148,14 @@ it(`protocole comparatif (${MODE})`, async () => {
   const dir = `.local/ai-bench/${new Date().toISOString().replace(/[:.]/g, '-')}-${MODE}`;
   mkdirSync(dir, { recursive: true });
   const results: Result[] = [];
+  let runCost = 0;
   for (const entry of entries) {
+    /* Budget propre du test de contrôle : un appel dont le pire coût dépasserait le reste n'est pas envoyé. */
+    if (CONTROL_MODE && runCost + entry.worst > CAP_CONTROL) { console.log(`Budget du test : ${entry.case} · ${entry.task} · ${entry.model} non envoyée.`); continue; }
     try {
       const result = await call(entry);
       results.push(result);
+      runCost += result.cost;
       report(results, entries.length, dir);
       console.log(`${entry.case} · ${entry.task} · ${entry.model} : ${result.status}, ${dollars(result.cost)}`);
       /* Une clé ou un modèle refusé le sera à chaque fois : inutile d'insister. */

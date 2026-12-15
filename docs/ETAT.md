@@ -7,24 +7,24 @@ Mis à jour le 15 décembre 2026 (essai comparatif réalisé). Ce document perme
 | Phase | État |
 |---|---|
 | 0 à 4 (socle, comptes, CV, documents, import et analyse ATS) | Validées, consolidées (étiquettes `phase-N` et `phase-N-consolidee`) |
-| 5 : assistant d'IA | Réalisée et validée **en simulation**. Optimisation avant activation faite (un modèle par fonction, plafond d'essai, contrôle renforcé, protocole comparatif). **Essai comparatif réel fait le 15 décembre 2026** : 30 appels, 0,2797 $ dépensés sur le plafond de 1 $ (reste 0,7203 $). L'application est restée en simulation (`AI_PROVIDER=mock`). **Évaluation détaillée par Claude et routage ajusté** (voir [EVALUATION-IA.md](EVALUATION-IA.md)), en attente de validation de l'utilisateur |
+| 5 : assistant d'IA | Réalisée et validée **en simulation**. Optimisation avant activation faite (un modèle par fonction, plafond d'essai, contrôle renforcé, protocole comparatif). **Essai comparatif réel fait le 15 décembre 2026** : 30 appels, 0,2797 $ dépensés sur le plafond de 1 $ (reste 0,7203 $). L'application est restée en simulation (`AI_PROVIDER=mock`). **Évaluation détaillée, test de contrôle (0,0480 $) et routage définitif recommandé** (voir [EVALUATION-IA.md](EVALUATION-IA.md)) : Haiku pour correction, amélioration et adaptation, Sonnet pour le reste, aucun Opus. Total dépensé 0,3277 $ sur 1 $. En attente de la validation définitive de l'utilisateur |
 | 6 | **Non commencée.** Attend la validation de l'utilisateur |
 
 ## Prochaines étapes, dans l'ordre
 
-Faites : clé configurée par l'utilisateur, vérifiée (trois modèles disponibles), essai comparatif de 30 appels (0,2797 $ sur 1 $), évaluation détaillée par Claude ([EVALUATION-IA.md](EVALUATION-IA.md)), routage ajusté dans `src/server/ai/routing.ts`, prompt du résumé renforcé, protocole d'essai capable d'enregistrer les propositions écartées.
+Faites : clé configurée par l’utilisateur, vérifiée, essai comparatif de 30 appels (0,2797 $) puis test de contrôle de 10 appels (0,0480 $), soit 0,3277 $ sur 1 $, évaluation détaillée par Claude ([EVALUATION-IA.md](EVALUATION-IA.md)), routage ajusté dans `src/server/ai/routing.ts`, prompt du résumé renforcé, protocole d'essai capable d'enregistrer les propositions écartées.
 
 À faire :
 
-1. **L'utilisateur valide ou corrige** les modèles retenus (voir [EVALUATION-IA.md](EVALUATION-IA.md)). Une contre-évaluation à l'aveugle est possible dans `.local/ai-bench/2026-12-15T14-40-05-145Z-run/galerie.html` (fichiers hors Git).
-2. Test de contrôle, **payant, sur autorisation explicite** (moins de 0,10 $ sur les 0,72 $ restants) : résumé et adaptation avec le nouveau prompt, pour voir si Sonnet ou Haiku suffisent à la place d'Opus (les propositions écartées sont alors enregistrées avec leur raison).
-3. Activation de l'assistant dans l'application, sur autorisation explicite : `AI_PROVIDER=claude`, `AI_ALLOW_PAID_CALLS=true` et, tant que le résumé et le retour d'entretien sont confiés à Opus, `AI_ALLOW_PREMIUM=true`. Ne jamais relever le plafond de 1 $ sans demande.
+1. **L'utilisateur valide définitivement** (ou corrige) les modèles retenus (voir [EVALUATION-IA.md](EVALUATION-IA.md)). Une contre-évaluation à l'aveugle est possible dans `.local/ai-bench/2026-12-15T14-40-05-145Z-run/galerie.html` (fichiers hors Git).
+2. Activation de l'assistant dans l'application, sur autorisation explicite : `AI_PROVIDER=claude` et `AI_ALLOW_PAID_CALLS=true` dans `.env` (`AI_ALLOW_PREMIUM` inutile tant qu'aucune fonction n'est confiée à Opus). Ne jamais relever le plafond de 1 $ sans demande.
+3. Facultatif : donner au contrôle le titre du poste visé, pour accepter « je recherche un poste de … » dans un résumé adapté.
 4. Bilan de la phase 5, puis validation avant la phase 6.
 
 ## Décisions validées
 
 - Design « Horizon Liquid Glass » : `design-preview/` est la référence et ne se modifie jamais.
-- Un modèle par fonction : Haiku 5.5 (correction, amélioration, adaptation), Sonnet 5.5 (lettre, questions, bilan), Opus 5.5 (résumé, retour d’entretien) seulement avec `AI_ALLOW_PREMIUM=true` ; routage provisoire (voir EVALUATION-IA.md). Aucun changement automatique de modèle.
+- Un modèle par fonction : Haiku 5.5 (correction, amélioration, adaptation), Sonnet 5.5 (résumé, lettre, questions, retour d’entretien, bilan), aucun Opus (réservé à `AI_ALLOW_PREMIUM=true`) ; routage validé à titre provisoire (voir EVALUATION-IA.md). Aucun changement automatique de modèle.
 - Plafond d'essai global de 1 $, coût maximal réservé avant chaque appel, reprises comptées.
 - Références visuelles de l'ATS, de l'adaptation, des lettres et des entretiens validées (24 images dans `tests/approved/__screens__/`). Pour les refaire après un changement accepté : `npm run visual:approve` (ou `-- ai.spec`).
 - Écran des lettres : « Ton » et « Longueur » sont au-dessus de leurs boutons, ce qui s'écarte de la maquette sur ce point précis.

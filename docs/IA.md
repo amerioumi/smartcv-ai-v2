@@ -28,15 +28,15 @@ Pour ajouter un fournisseur, écrire un objet `Provider` et le choisir dans `get
 | Niveau | Modèle | Fonctions |
 |---|---|---|
 | Simple | Claude Haiku 5.5 | correction d'orthographe, amélioration, adaptation à une offre |
-| Complexe | Claude Sonnet 5.5 | lettre, questions d'entretien, bilan d'entretien (non testé) |
-| Premium | Claude Opus 5.5 | résumé, retour sur une réponse d'entretien |
+| Complexe | Claude Sonnet 5.5 | résumé, lettre, questions et retour d'entretien, bilan d'entretien (non testé) |
+| Premium | Claude Opus 5.5 | aucune fonction : Sonnet a suffi partout |
 
 La répartition est dans `src/server/ai/routing.ts`. `AI_TASK_MODELS=adapt=claude-haiku-5-5,…` change une
 fonction sans toucher au code. Confier une fonction à Opus exige en plus `AI_ALLOW_PREMIUM=true`, sinon
 l'application refuse de démarrer quand les appels payants sont activés (aucun repli vers un autre modèle).
 Cette répartition vient de l'essai comparatif du 15 décembre 2026 : voir [EVALUATION-IA.md](EVALUATION-IA.md).
-Elle reste provisoire jusqu'à la validation de l'utilisateur. Pour tout confier à Sonnet :
-`AI_TASK_MODELS=summary=claude-sonnet-5-5,feedback=claude-sonnet-5-5`.
+Elle est celle recommandée après le test de contrôle ; l'utilisateur l'a validée à titre provisoire. Exemple de
+réattribution : `AI_TASK_MODELS=adapt=claude-sonnet-5-5,summary=claude-haiku-5-5`.
 
 **Aucun changement automatique de modèle.** Le repli côté serveur d'Anthropic (`fallbacks`) n'est pas demandé :
 un modèle qui refuse ou échoue donne une erreur, jamais une reprise sur un autre modèle.
@@ -68,14 +68,14 @@ Coûts **mesurés** lors de l'essai du 15 décembre 2026, sur des CV fictifs cou
 | Corriger l'orthographe | Haiku | 0,0003 $ |
 | Améliorer les descriptions | Haiku | 0,0007 $ |
 | Adapter à une offre | Haiku | 0,0009 $ |
-| Proposer un résumé | Opus | 0,030 $ |
+| Proposer un résumé | Sonnet | 0,0055 $ |
 | Lettre de motivation | Sonnet | 0,009 $ |
 | Questions d'entretien (5) | Sonnet | 0,006 $ |
-| Retour sur une réponse | Opus | 0,019 $ |
-| Entretien complet (questions, 5 retours, bilan estimé 0,015 $) | Sonnet puis Opus | environ 0,11 $ |
-| Candidature complète (adaptation, amélioration, résumé, lettre, entretien) | | environ 0,16 $ |
+| Retour sur une réponse | Sonnet | 0,009 $ |
+| Entretien complet (questions, 5 retours, bilan estimé 0,015 $) | Sonnet | environ 0,07 $ |
+| Candidature complète (adaptation, amélioration, résumé, lettre, entretien) | | environ 0,08 $ |
 
-Avec les 0,72 $ restants du plafond d'essai, cela représente environ quatre candidatures complètes sur CV courts.
+Dépenses d'essai : 0,2797 $ puis 0,0480 $, soit 0,3277 $ sur le plafond de 1 $. Il reste 0,6723 $, soit environ huit candidatures complètes sur CV courts, quatre à cinq avec de vrais CV.
 
 L'analyse des attentes d'une annonce et les scores ATS sont calculés par des règles : ils ne coûtent rien.
 

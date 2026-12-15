@@ -31,7 +31,7 @@ const OWNING: Family[] = [
 ];
 /* Amplifier : autonomie, niveau, ampleur. */
 const BOOSTING: Family[] = [
-  family('autonomie', 'seul|autonom|independam'), family('totalité', 'entier|entierement|integral|complet|totalite|totalement|de bout en bout|de a a z'),
+  family('autonomie', 'seul|autonom|independam'), family('totalité', 'entier|entierement|integral|complet(?:es?|s|ement)?(?![a-z])|totalite|totalement|de bout en bout|de a a z'),
   family('niveau', 'expert|expertise|maitris|avance|approfondi|confirme|reconnu|senior|solide'), family('ampleur', 'majeur|significati|fortement|considerabl|nettement|massif|ambitieu|complexe'),
   family('envergure', 'international|transverse|transversal|strategi'),
 ];
@@ -43,6 +43,12 @@ const RESULTS: Family[] = [
 /* Une simple participation : elle doit rester dite comme telle. */
 const HELPING = /(?<![\p{L}])(particip|contribu|aide|aider|assist|soutien|soutenu|appui|appuy|collabor|epaul|sous la (supervision|direction|responsabilite)|stagiaire)/u;
 
+/* Développer ses propres compétences n'attribue aucune réalisation : seul ce tour est mis de côté, le reste de la phrase reste contrôlé. */
+const SELF_DEVELOPMENT = /developp\p{L}*\s+(?:(?:mes|ses|ma|mon|nos|leurs)\s+)(?:competences?|connaissances?|savoir[- ]faire|experiences?|polyvalence|capacites?|aptitudes?)/gu;
+/* Un métier dit la même chose que l'activité qu'il exerce : « vendeuse » porte la vente. */
+const DERIVED: [RegExp, string][] = [[/(?<![\p{L}])vendeu(?:r|se)s?(?![\p{L}])/u, 'vente']];
+const withDerived = (source: string) => [source, ...DERIVED.filter(([from]) => from.test(fold(source))).map(([, to]) => to)].join('\n');
+
 const added = (families: Family[], after: string, source: string) => families.filter(([, roots]) => roots.test(after) && !roots.test(source)).map(([label]) => label);
 
 /* Ce que `after` prête à la personne et que `source` ne disait pas. `source` est le passage réécrit et son
@@ -50,7 +56,7 @@ const added = (families: Family[], after: string, source: string) => families.fi
    réécrit : c'est lui qui dit s'il s'agissait d'une simple participation (un intitulé « Assistante » non). */
 export function escalations(after: string, source: string, original = source): string[] {
   const [next, known] = [fold(after), fold(source)];
-  const found = added([...LEADING, ...OWNING, ...BOOSTING, ...RESULTS], next, known);
+  const found = added([...LEADING, ...OWNING, ...BOOSTING, ...RESULTS], next.replace(SELF_DEVELOPMENT, ' '), known);
   if (HELPING.test(fold(original)) && !HELPING.test(next)) found.push('participation devenue action');
   return found;
 }
@@ -60,17 +66,33 @@ export function escalations(after: string, source: string, original = source): s
 export const letterEscalations = (sentence: string, source: string): string[] =>
   added([...LEADING, ...BOOSTING.slice(0, 3)], fold(sentence), fold(source));
 
-export function inventions(after: string, source: string): string[] {
+const FILLER = new Set(['de', 'du', 'des', 'un', 'une', 'la', 'le', 'les', 'en', 'et', 'd', 'l']);
+/* « Diplômé d'un BUT informatique » : admis seulement si chaque mot qui suit (jusqu'à trois) se lit déjà dans le CV. */
+function degreeAlreadyKnown(after: string, end: number, known: Set<string>): boolean {
+  const next = tokens(after.slice(end, end + 60).split(/[.,;:()\n]/)[0] ?? '');
+  const words = next.filter((w) => !FILLER.has(w)).slice(0, 3);
+  return words.length > 0 && words.every((w) => known.has(w));
+}
+/* Un nom d'outil écrit « Node.js » dans le CV se retrouve sous « Node ». */
+const spelledInSource = (term: string, source: string) =>
+  new RegExp(`(?<![\\p{L}\\p{N}])${fold(term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\.(?:js|net|io))?(?![\\p{L}\\p{N}+#])`, 'u').test(fold(source));
+
+export function inventions(after: string, rawSource: string): string[] {
+  const source = withDerived(rawSource);
   const known = new Set(tokens(source));
   const figures = new Set(numbers(source));
   const found = new Set<string>();
   for (const n of numbers(after)) if (!figures.has(n)) found.add(n);
-  for (const { term } of offerTerms(after)) if (!contains(source, term)) found.add(term);
+  for (const { term } of offerTerms(after)) if (!contains(source, term) && !spelledInSource(term, source)) found.add(term);
   for (const match of after.matchAll(PROPER)) {
     const parts = tokens(match[0]);
     if (parts.some((p) => p.length > 1 && !known.has(p))) found.add(match[0]);
   }
-  for (const match of after.matchAll(CLAIMS)) if (!fold(source).includes(fold(match[0]))) found.add(match[0]);
+  for (const match of after.matchAll(CLAIMS)) {
+    if (fold(source).includes(fold(match[0]))) continue;
+    if (/^diplom/.test(fold(match[0])) && degreeAlreadyKnown(after, (match.index ?? 0) + match[0].length, known)) continue;
+    found.add(match[0]);
+  }
   return [...found];
 }
 

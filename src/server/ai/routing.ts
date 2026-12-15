@@ -7,13 +7,13 @@ import { PRICES, type PricedModel } from './pricing';
 export type Tier = 'simple' | 'complex' | 'premium';
 export const TIER_MODELS: Record<Tier, PricedModel> = { simple: 'claude-haiku-5-5', complex: 'claude-sonnet-5-5', premium: 'claude-opus-5-5' };
 
-/* Attribution issue de l'essai comparatif du 15 décembre 2026 (docs/EVALUATION-IA.md). Pour changer le modèle
-   d'une fonction, modifier une ligne ici, ou sans toucher au code : AI_TASK_MODELS=fonction=modèle.
-   Les fonctions « premium » (Opus) exigent AI_ALLOW_PREMIUM=true dès que le fournisseur payant est actif. */
+/* Attribution issue de l'essai comparatif et du test de contrôle du 15 décembre 2026 (docs/EVALUATION-IA.md).
+   Pour changer le modèle d'une fonction, modifier une ligne ici, ou sans toucher au code :
+   AI_TASK_MODELS=fonction=modèle. Les fonctions « premium » (Opus) exigent AI_ALLOW_PREMIUM=true dès que le
+   fournisseur payant est actif ; aucune n'est confiée à Opus aujourd'hui, Sonnet ayant suffi partout. */
 export const TASK_TIERS: Record<AiTask, Tier> = {
   correct: 'simple', improve: 'simple', adapt: 'simple',
-  questions: 'complex', letter: 'complex', bilan: 'complex',
-  summary: 'premium', feedback: 'premium',
+  summary: 'complex', letter: 'complex', questions: 'complex', feedback: 'complex', bilan: 'complex',
 };
 
 const isTask = (value: string): value is AiTask => Object.hasOwn(TASK_TIERS, value);

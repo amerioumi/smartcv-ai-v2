@@ -96,3 +96,42 @@ describe('données transmises', () => {
     expect(scrubber('Ana Li')('De 2019 - 2023, 12 000 dossiers')).toBe('De 2019 - 2023, 12 000 dossiers');
   });
 });
+
+describe('reformulation légitime ou ajout factuel', () => {
+  const cv = 'Assistante marketing. Vendeuse à la Librairie des Quais. Accueil et conseil des clients. Excel, Canva.';
+  it('accepte de développer ses propres compétences', () => {
+    expect(escalations('Je cherche un poste pour développer mes compétences en marketing.', cv, 'Jeune diplômée')).toEqual([]);
+    expect(escalations('Je souhaite développer ma polyvalence.', cv, 'Jeune diplômée')).toEqual([]);
+  });
+  it('refuse toujours de lui prêter un développement, un niveau ou une direction', () => {
+    expect(escalations('J’ai développé une application mobile.', cv)).toContain('développement');
+    expect(escalations('Je développe mes compétences et je maîtrise Canva.', cv)).toContain('niveau');
+    expect(escalations('J’ai développé mon expertise et piloté la refonte.', cv)).toEqual(expect.arrayContaining(['niveau', 'pilotage']));
+  });
+  it('reconnaît « vente » dans « vendeuse », mais pas hors d’un métier de vente', () => {
+    expect(inventions('Une première expérience en vente.', cv)).toEqual([]);
+    expect(inventions('Une première expérience en vente.', 'Assistante marketing. Excel, Canva.')).toContain('vente');
+  });
+  it('relève toujours un chiffre ou un outil, même dans une phrase légitime', () => {
+    expect(inventions('Vendeuse pendant 3 ans, à l’aise avec Photoshop.', cv).join(' ')).toMatch(/3.*Photoshop|Photoshop.*3/);
+  });
+});
+
+describe('faux positifs corrigés, protections intactes', () => {
+  const cv = 'Développeur web. Node.js, TypeScript, PostgreSQL. BUT informatique, 2017 – 2020.';
+  it('admet un diplôme déjà au CV, pas un diplôme nouveau', () => {
+    expect(inventions('Diplômé d’un BUT informatique (2017 – 2020).', cv)).toEqual([]);
+    expect(inventions('Diplômé d’une licence en gestion.', cv).join(' ')).toMatch(/Diplômé/);
+    expect(inventions('Diplômé d’un BUT informatique reconnu.', cv).join(' ')).toMatch(/Diplômé/);
+    expect(inventions('Diplômé.', cv).join(' ')).toMatch(/Diplômé/);
+  });
+  it('reconnaît Node.js sous « Node », sans confondre Java et JavaScript', () => {
+    expect(inventions('Pratique de Node.js, TypeScript et PostgreSQL.', cv)).toEqual([]);
+    expect(inventions('Pratique de Java.', 'Développeur web. JavaScript.')).toContain('Java');
+  });
+  it('lit « à compléter » comme une consigne, et « projet complet » comme une exagération', () => {
+    expect(escalations('Voici une trame à compléter avec vos éléments [précisez].', cv, 'Je corrigeais des lenteurs')).toEqual([]);
+    expect(escalations('J’ai mené le projet de manière complète.', cv)).toContain('totalité');
+    expect(escalations('Un projet complet de bout en bout.', cv)).toContain('totalité');
+  });
+});

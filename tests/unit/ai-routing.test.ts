@@ -7,20 +7,21 @@ const base = { DATABASE_URL: 'postgres://u@localhost/x', AUTH_SECRET: 'x'.repeat
 const valid = (extra: Record<string, string>) => envSchema.safeParse({ ...base, ...extra }).success;
 
 describe('modèle par fonction', () => {
-  it('suit les résultats de l’essai comparatif : Haiku, Sonnet, et Opus pour le résumé et le retour d’entretien', () => {
+  it('suit les résultats des essais : Haiku pour le simple, Sonnet pour le reste, Opus pour rien', () => {
     expect(['correct', 'improve', 'adapt'].map((t) => modelFor(t as keyof typeof TASK_TIERS, ''))).toEqual(Array(3).fill('claude-haiku-5-5'));
-    expect(['questions', 'letter', 'bilan'].map((t) => modelFor(t as keyof typeof TASK_TIERS, ''))).toEqual(Array(3).fill('claude-sonnet-5-5'));
-    expect(premiumTasks('')).toEqual(['summary', 'feedback']);
+    expect(['summary', 'letter', 'questions', 'feedback', 'bilan'].map((t) => modelFor(t as keyof typeof TASK_TIERS, ''))).toEqual(Array(5).fill('claude-sonnet-5-5'));
+    expect(premiumTasks('')).toEqual([]);
   });
-  it('se réattribue sans toucher au code, y compris vers un modèle moins cher', () => {
-    expect(premiumTasks('summary=claude-sonnet-5-5, feedback=claude-sonnet-5-5')).toEqual([]);
-    expect(valid({ AI_PROVIDER: 'claude', AI_ALLOW_PAID_CALLS: 'true', AI_TASK_MODELS: 'summary=claude-sonnet-5-5, feedback=claude-sonnet-5-5' })).toBe(true);
+  it('se réattribue sans toucher au code, vers moins cher ou plus cher', () => {
+    expect(modelFor('summary', 'summary=claude-haiku-5-5')).toBe('claude-haiku-5-5');
+    expect(premiumTasks('summary=claude-opus-5-5')).toEqual(['summary']);
   });
-  it('n’active le payant qu’avec l’accord pour Opus, sans repli vers un autre modèle', () => {
+  it('n’active le payant avec Opus que sur autorisation, sans repli vers un autre modèle', () => {
+    const paid = { AI_PROVIDER: 'claude', AI_ALLOW_PAID_CALLS: 'true' };
     expect(valid({ AI_PROVIDER: 'mock' })).toBe(true);
-    expect(valid({ AI_PROVIDER: 'claude', AI_ALLOW_PAID_CALLS: 'false' })).toBe(true);
-    expect(valid({ AI_PROVIDER: 'claude', AI_ALLOW_PAID_CALLS: 'true' })).toBe(false);
-    expect(valid({ AI_PROVIDER: 'claude', AI_ALLOW_PAID_CALLS: 'true', AI_ALLOW_PREMIUM: 'true' })).toBe(true);
+    expect(valid(paid)).toBe(true);
+    expect(valid({ ...paid, AI_TASK_MODELS: 'summary=claude-opus-5-5' })).toBe(false);
+    expect(valid({ ...paid, AI_TASK_MODELS: 'summary=claude-opus-5-5', AI_ALLOW_PREMIUM: 'true' })).toBe(true);
   });
   it('accepte une autre attribution, fonction par fonction', () => {
     expect(modelFor('adapt', 'adapt=claude-haiku-5-5, letter=claude-sonnet-5-5')).toBe('claude-haiku-5-5');

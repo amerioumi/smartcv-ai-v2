@@ -72,6 +72,10 @@ Lecture provisoire, avant la notation humaine : pour la correction, les question
 
 Lecture provisoire, avant la notation humaine : pour la correction, les questions et le retour sur entretien, les trois modèles se valent, donc Haiku suffit. Pour le résumé, Haiku et Sonnet ont réécrit les puces au lieu du résumé demandé, alors qu'Opus a produit le résumé. Opus écarte le moins de suggestions mais coûte 3 à 4 fois plus que Sonnet. L'évaluation détaillée, la règle appliquée et les modèles retenus sont dans [EVALUATION-IA.md](EVALUATION-IA.md). Les routes sont provisoires jusqu'à la validation de l'utilisateur.
 
+## Test de contrôle
+
+`AI_PROVIDER=claude AI_ALLOW_PAID_CALLS=true BENCH_CAP_USD=0.10 npm run ai:compare -- control --confirm` : résumé, adaptation et retour d'entretien, sans Opus, avec un budget propre en plus du plafond global (un appel dont le pire coût dépasserait le reste n'est pas envoyé). `BENCH_SET=control npm run ai:compare -- rehearse` le répète gratuitement avec le simulateur. Le dossier du rapport contient `resultats.json` (réponses brutes comprises) et `rejets.md` (propositions écartées et raisons). Résultats : [EVALUATION-IA.md](EVALUATION-IA.md).
+
 ## Limites
 
 - Deux profils et un essai par modèle : de quoi repérer des écarts nets, pas établir une statistique. Les réponses varient d'un essai à l'autre.

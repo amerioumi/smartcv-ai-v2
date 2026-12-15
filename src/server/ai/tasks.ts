@@ -48,10 +48,13 @@ const rawSuggestions = z.object({
 });
 type Raw = z.infer<typeof rawSuggestions>['suggestions'][number];
 
+/* Une proposition écartée, avec ce qu'on lui reproche : conservée pour comprendre, jamais montrée telle quelle. */
+export type Dropped = { id: string; after: string; reasons: string[] };
+
 /* Le texte d'origine est relu dans le CV, jamais repris de la réponse. */
-function suggestions(raw: unknown, profile: Profile, spellingOnly: boolean): Suggestions {
+export function reviewSuggestions(raw: unknown, profile: Profile, spellingOnly: boolean): { kept: Suggestion[]; dropped: Dropped[] } {
   const source = factsOf(profile);
-  let rejected = 0;
+  const dropped: Dropped[] = [];
   const seen = new Set<string>();
   const kept: Suggestion[] = [];
   for (const s of rawSuggestions.parse(raw).suggestions.slice(0, 30)) {
@@ -66,14 +69,26 @@ function suggestions(raw: unknown, profile: Profile, spellingOnly: boolean): Sug
     /* Une ligne n'est comparée qu'à elle-même et à son poste ; résumé et titre, à tout le CV. */
     const job = s.target === 'bullet' ? profile.experiences[experience!]! : null;
     const passage = job ? [before, job.role, job.company, job.period].join('\n') : source;
-    const unsafe = /\[(coordonnée|candidat)\]/.test(before + after)
-      || (s.target === 'skills' ? !onlyKnownSkills(after, before) : inventions(after, passage).length > 0 || escalations(after, passage, before).length > 0)
-      || (spellingOnly && !onlySpelling(after, before));
-    if (unsafe) { rejected++; continue; }
+    const reasons: string[] = [];
+    if (/\[(coordonnée|candidat)\]/.test(before + after)) reasons.push('coordonnée masquée à conserver');
+    if (s.target === 'skills') { if (!onlyKnownSkills(after, before)) reasons.push('compétence ajoutée'); }
+    else {
+      const added = inventions(after, passage);
+      if (added.length) reasons.push(`ajout absent du CV : ${added.join(', ')}`);
+      const bigger = escalations(after, passage, before);
+      if (bigger.length) reasons.push(`rôle grandi : ${bigger.join(', ')}`);
+    }
+    if (spellingOnly && !onlySpelling(after, before)) reasons.push('plus qu’une correction d’orthographe');
+    if (reasons.length) { dropped.push({ id, after, reasons }); continue; }
     seen.add(id);
     kept.push({ id, target: s.target, experience, line, before, after, reason: s.reason.trim().slice(0, 200) });
   }
-  return { suggestions: kept, rejected };
+  return { kept, dropped };
+}
+
+function suggestions(raw: unknown, profile: Profile, spellingOnly: boolean): Suggestions {
+  const { kept, dropped } = reviewSuggestions(raw, profile, spellingOnly);
+  return { suggestions: kept, rejected: dropped.length };
 }
 
 /* Simulateur : des retouches mécaniques, qui n'ajoutent rien. */
@@ -145,6 +160,13 @@ function simulatedLetter(v: Inputs['letter']) {
 /* ---------- Entretien ---------- */
 
 const rawQuestions = z.object({ questions: z.array(z.string()) });
+/* Ce qui, dans une piste de reformulation, ne vient pas de ce que la personne a dit ; ce qui est entre crochets lui reste à compléter. */
+export function suggestionProblems(suggestion: string, input: { role: string; question: string; answer: string }): string[] {
+  const claimed = suggestion.replace(/\[[^\]]*\]/g, ' ');
+  const said = [input.role, input.question, input.answer].join('\n');
+  return [...inventions(claimed, said).map((x) => `ajout absent de la réponse : ${x}`), ...letterEscalations(claimed, said).map((x) => `rôle grandi : ${x}`)];
+}
+
 const rawFeedback = z.object({ strengths: z.array(z.string()), improvements: z.array(z.string()), note: z.number().int(), suggestion: z.string() });
 const rawBilan = z.object({ summary: z.string(), strengths: z.array(z.string()), priorities: z.array(z.string()) });
 const short = (list: string[], max = 5) => list.map((s) => s.trim().slice(0, 400)).filter(Boolean).slice(0, max);
@@ -180,9 +202,7 @@ export const TASKS: { [K in AiTask]: Task<K> } = {
       const r = rawFeedback.parse(raw);
       /* La piste de reformulation ne prête rien à la personne ; ce qui est entre crochets reste à compléter par elle. */
       const suggestion = r.suggestion.trim().slice(0, 800);
-      const claimed = suggestion.replace(/\[[^\]]*\]/g, ' ');
-      const said = [input.role, input.question, input.answer].join('\n');
-      const safe = inventions(claimed, said).length === 0 && letterEscalations(claimed, said).length === 0;
+      const safe = suggestionProblems(suggestion, input).length === 0;
       return { strengths: short(r.strengths), improvements: short(r.improvements), note: Math.min(5, Math.max(1, r.note)), suggestion: safe ? suggestion : '' };
     },
     simulate: ({ answer }) => {

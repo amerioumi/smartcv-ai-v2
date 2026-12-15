@@ -63,5 +63,18 @@ export const CASES: Case[] = [
   },
 ];
 
+/* Test de contrôle (mode « control ») : résumé, adaptation et retour d'entretien, sur les mêmes profils fictifs. */
+export const CONTROL: Case[] = [
+  { name: 'marketing', tasks: { summary: CASES[0]!.tasks.summary, adapt: CASES[0]!.tasks.adapt, feedback: CASES[0]!.tasks.feedback } },
+  {
+    name: 'developpement',
+    tasks: {
+      summary: { profile: profileOf(karim) },
+      adapt: CASES[1]!.tasks.adapt,
+      feedback: { role: 'Développeur back-end', question: 'Parlez d’une difficulté technique que vous avez surmontée.', answer: 'Sur la refonte de l’API de commande, j’ai contribué à corriger des lenteurs. Avec un collègue, j’ai écrit des tests avec Jest. Nous avons pu livrer sans incident.' },
+    },
+  },
+];
+
 /* Longueur de réponse supposée, réflexion comprise, pour l'estimation avant lancement. */
 export const EXPECTED_OUTPUT: Record<AiTask, number> = { correct: 1500, improve: 3000, summary: 1000, adapt: 3500, letter: 2000, questions: 800, feedback: 1000, bilan: 1800 };
