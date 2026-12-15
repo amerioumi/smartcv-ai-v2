@@ -58,7 +58,7 @@ Le projet est en ligne à **https://smartcv-ai-v2.vercel.app** (dépôt privé G
 - Le noyau de reconnaissance de caractères doit être joint en entier : le processeur de Vercel choisit la variante « relaxedsimd ».
 - Vercel Hobby refuse les déploiements dont l'auteur du commit n'est pas membre de l'équipe : `npm run deploy:vercel` envoie les fichiers suivis par Git depuis une copie sans dossier `.git`.
 - Les erreurs du lecteur de fichiers sont désormais journalisées (masquées) : `npx vercel logs --environment production --query 'level:error'`.
-- Gmail : la connexion SMTP depuis Vercel atteint bien smtp.gmail.com:465 (le serveur a répondu « identifiants refusés » aux valeurs provisoires) : seul le compte reste à renseigner.
+- Gmail : la connexion SMTP depuis Vercel atteint bien smtp.gmail.com:465 (le serveur a répondu « identifiants refusés » aux valeurs provisoires) : **Gmail est configuré** (mot de passe d'application posé en variable sensible `SMTP_URL`, identifiants acceptés par Gmail). Parcours vérifié en ligne avec une adresse jetable : inscription avec code d'invitation, envoi du code de confirmation, confirmation du compte, connexion, demande de réinitialisation, nouveau mot de passe (l'ancien est refusé). Les codes à usage unique étant stockés hachés, le test a substitué un code connu en base ; la livraison dans la boîte reste à constater visuellement. Comptes de test supprimés.
 
 Mesures en ligne (compte de test, sans IA) : export Word 0,1 à 0,5 s ; PDF 7,4 s au premier export puis 3,9 s ; import d'un PDF texte 1,3 s ; OCR d'un PDF numérisé 4,7 s.
 
