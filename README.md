@@ -13,6 +13,16 @@ SmartCV AI est une application web de **création et d'optimisation de CV assist
 
 ![Créateur de CV](docs/guide/img/createur.jpg)
 
+### Aperçu
+
+| Tableau de bord | Analyse ATS | Suivi des candidatures |
+|---|---|---|
+| ![Tableau de bord](docs/guide/img/tableau-de-bord.jpg) | ![Analyse ATS](docs/guide/img/analyse-ats.jpg) | ![Candidatures](docs/guide/img/candidatures.jpg) |
+| **Adaptation à une offre** | **Lettres de motivation** | **Version mobile** |
+| ![Adaptation](docs/guide/img/adaptation.jpg) | ![Lettres](docs/guide/img/lettres.jpg) | ![Créateur sur mobile](docs/guide/img/createur-mobile.jpg) |
+
+Toutes les captures sont dans [docs/guide/img/](docs/guide/img/) ; le [guide utilisateur](docs/guide/GUIDE-UTILISATEUR.md) les commente écran par écran.
+
 ## Fonctionnalités
 
 - **Comptes sécurisés** : inscription sur invitation, confirmation par code envoyé par e-mail, mot de passe oublié, double authentification (application TOTP), export et suppression complète des données (RGPD).
@@ -45,22 +55,43 @@ Tous les diagrammes (déploiement, base de données, flux d'inscription, d'expor
 
 ## Installation locale
 
-Prérequis : Node 24 ou plus récent, Microsoft Edge (tests de navigateur) et PostgreSQL 18 portable placé dans `.local/pgsql/` (extraire `bin`, `lib` et `share` de l'archive officielle `postgresql-18.7-4-windows-x64-binaries.zip`, aucune installation système).
+### Prérequis
+
+- **Node.js 24** ou plus récent (npm inclus).
+- **PostgreSQL 17 ou plus récent** (binaires `initdb`, `pg_ctl`, `psql`, `pg_dump`). Deux possibilités :
+  - archive portable (sans installation système) : extraire `bin`, `lib` et `share` dans `.local/pgsql/` (testé avec la version 18.7 ; Windows : `postgresql-18.7-4-windows-x64-binaries.zip`) ;
+  - PostgreSQL déjà installé : définir la variable d'environnement `PG_BIN` avec son dossier `bin` (par exemple `PG_BIN=/usr/lib/postgresql/17/bin`).
+- **Microsoft Edge** ou Chromium, pour l'export PDF et les tests de navigateur (voir `PDF_BROWSER_CHANNEL` ci-dessous).
+
+### Démarrage
 
 ```
+git clone https://github.com/amerioumi/smartcv-ai-v2.git
+cd smartcv-ai-v2
 npm ci
-npm run db:init      # crée .env (mots de passe aléatoires) et la base
-npm run db:start
+npm run db:init      # crée .env (mots de passe aléatoires) et le dossier de la base
+npm run db:start     # démarre PostgreSQL sur le port 5433
 npm run db:setup     # rôles et bases
 npm run db:migrate   # tables (développement et test)
 npm run dev
 ```
 
-Puis ouvrir http://localhost:3000. Créez un compte sur `/inscription` ; en local les e-mails arrivent dans la boîte de développement http://localhost:3000/dev/boite-mail. La page `/ecrans` liste tous les écrans. `npm run db:stop` arrête la base.
+Puis ouvrir http://localhost:3000. Créez un compte sur `/inscription` ; en local, les e-mails (code de confirmation) arrivent dans la boîte de développement http://localhost:3000/dev/boite-mail. La page `/ecrans` liste tous les écrans. `npm run db:stop` arrête la base. Pour la version construite : `npm run build` puis `npm run start`.
 
-L'assistant d'IA fonctionne par défaut en **simulation** (aucun appel, aucun coût). Pour l'IA réelle, voir [docs/IA.md](docs/IA.md) : clé dans `.env` (jamais dans Git) et `AI_ALLOW_PAID_CALLS=true`.
+### Configuration
 
-Pour essayer la version construite : `npm run build` puis `npm run start`.
+`npm run db:init` génère le fichier `.env` (ignoré par Git) à partir de [.env.example](.env.example), avec des mots de passe aléatoires. Variables à connaître :
+
+| Variable | Rôle |
+|---|---|
+| `DATABASE_URL`, `DATABASE_ADMIN_URL` | Connexion applicative (droits restreints, sécurité par ligne) et connexion de migration |
+| `TEST_DATABASE_URL`, `TEST_DATABASE_ADMIN_URL` | Base distincte pour les tests |
+| `AUTH_SECRET` | Secret de session (généré automatiquement en local) |
+| `EMAIL_TRANSPORT` | Boîte de développement en local ; SMTP Gmail en ligne |
+| `PDF_BROWSER_CHANNEL` | Navigateur de l'export PDF : `msedge` par défaut ; vide pour le Chromium de Playwright (Linux, macOS) |
+| `AI_PROVIDER`, `AI_ALLOW_PAID_CALLS` | IA en **simulation** par défaut (aucun appel, aucun coût) |
+
+L'IA réelle n'est pas nécessaire pour essayer l'application. Pour l'activer : [docs/IA.md](docs/IA.md) (clé dans `.env`, jamais dans Git, et `AI_ALLOW_PAID_CALLS=true`). **Aucun secret n'est versionné** : le dépôt ne contient que des fichiers d'exemple (`.env.example`, `deploy/*.example`).
 
 ## Vérifier
 
@@ -71,7 +102,7 @@ Pour essayer la version construite : `npm run build` puis `npm run start`.
 | `npm run vercel:check -- <url>` | Contrôle d'une instance en ligne (santé, en-têtes, protections, exports) |
 | `npm run load`, `npm run perf`, `npm run exports:time` | Mesures de charge, de chargement et d'export |
 
-Résultats : 321 tests unitaires et d'intégration, 87 parcours de navigateur, 92 comparaisons visuelles, tous réussis. Bilan complet : [BILAN-QUALITE.md](docs/cloture/BILAN-QUALITE.md).
+Résultats (version 2.0.1, voir le [journal des changements](CHANGELOG.md)) : 321 tests unitaires et d'intégration, 87 parcours de navigateur, 92 comparaisons visuelles, tous réussis. Bilan complet : [BILAN-QUALITE.md](docs/cloture/BILAN-QUALITE.md).
 
 ## Déploiement
 

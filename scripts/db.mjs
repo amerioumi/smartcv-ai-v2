@@ -8,7 +8,9 @@ import pg from 'pg';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const at = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
-const bin = (name) => at(`.local/pgsql/bin/${name}${process.platform === 'win32' ? '.exe' : ''}`);
+/* PostgreSQL portable dans .local/pgsql, ou celui du poste : variable PG_BIN = dossier « bin » d'une installation de PostgreSQL 17 ou plus récent. */
+const exe = (name) => `${name}${process.platform === 'win32' ? '.exe' : ''}`;
+const bin = (name) => (process.env.PG_BIN ? `${process.env.PG_BIN.replace(/[\\/]+$/, '')}/${exe(name)}` : at(`.local/pgsql/bin/${exe(name)}`));
 const data = at('.local/pgdata');
 const envFile = at('.env');
 const PORT = 5433;
@@ -56,7 +58,7 @@ function env(name) {
 }
 
 function init() {
-  if (!existsSync(bin('initdb'))) fail('Binaires PostgreSQL absents de .local/pgsql (voir README).');
+  if (!existsSync(bin('initdb'))) fail('Binaires PostgreSQL introuvables : placez-les dans .local/pgsql ou définissez PG_BIN (voir README).');
   ensureEnv();
   process.loadEnvFile(envFile);
   if (existsSync(`${data}/PG_VERSION`)) return console.log('Base déjà initialisée.');
