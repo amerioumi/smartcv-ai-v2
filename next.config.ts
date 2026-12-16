@@ -29,7 +29,7 @@ const nextConfig: NextConfig = {
   /* Chargés tels quels par Node, jamais regroupés : le navigateur des exports PDF et le moteur de lecture des images. */
   serverExternalPackages: ['playwright-core', '@sparticuz/chromium-min', 'sharp'],
   /* playwright-core lit browsers.json et d'autres fichiers que le traçage ne voit pas (erreur constatée sur Vercel) : on joint tout le paquet aux routes PDF. */
-  outputFileTracingIncludes: { '/api/import': extractor, '/api/cv/*/pdf': ['./node_modules/playwright-core/**/*'], '/api/letters/*/pdf': ['./node_modules/playwright-core/**/*'] },
+  outputFileTracingIncludes: { '/api/import': extractor, '/api/analyses': [...extractor, './node_modules/playwright-core/**/*'], '/api/cv/*/pdf': ['./node_modules/playwright-core/**/*'], '/api/letters/*/pdf': ['./node_modules/playwright-core/**/*'] },
   reactStrictMode: true,
   experimental: { cpus: 2, ...(appHost ? { serverActions: { allowedOrigins: [appHost] } } : {}) },
   turbopack: { root: fileURLToPath(new URL('.', import.meta.url)) },

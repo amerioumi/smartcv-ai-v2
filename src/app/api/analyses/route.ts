@@ -12,6 +12,9 @@ import { PdfBusy, renderPdf } from '@/server/pdf';
 import { fileFrom, refuse, sameOrigin } from '@/server/upload';
 import { logError } from '@/server/log';
 
+/* Durée maximale sur l'hébergement serverless : lecture d'un fichier, ou génération puis lecture du PDF d'un CV. */
+export const maxDuration = 120;
+
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return refuse(403, 'Demande refusée.');
   const session = await getSession();
