@@ -32,6 +32,7 @@ Faites : phase 5 clôturée (recette de l'IA réelle validée, étiquette `phase
 
 ## Limites connues
 
+- Incident corrigé en ligne (16 décembre 2026) : l'analyse ATS d'un fichier échouait sur Vercel (« Connexion impossible ») parce que la fonction /api/analyses n'embarquait pas playwright-core ; les tests locaux ne peuvent pas voir ce type d'erreur, propre au traçage de l'hébergeur. Correctif dans next.config.ts ; `npm run vercel:check` teste désormais aussi l'import et l'analyse ATS. Toute nouvelle route qui charge des fichiers à l'exécution doit être ajoutée à outputFileTracingIncludes et vérifiée en ligne.
 - La qualité des modèles n'est pas mesurée : tout vient du simulateur et d'un faux service local. Les coûts sont des estimations. La conformité du fournisseur Claude à l'API réelle reste à confirmer par le premier essai.
 - Le contrôle contre l'exagération repose sur des familles de mots : il peut laisser passer une exagération dite autrement, ou écarter à tort une bonne reformulation. La relecture humaine reste nécessaire.
 - Un accord de traitement des données avec Anthropic reste à signer avant une mise en service ; le traitement peut avoir lieu hors de l'Union européenne.

@@ -51,6 +51,19 @@ if (email && password) {
       const bytes = Buffer.from(await pdf.arrayBuffer());
       check(pdf.status === 200 && bytes.subarray(0, 5).toString() === '%PDF-', 'Export PDF (Chromium allégé)', `${p} ms, ${pdf.status}${pdf.status === 200 ? `, ${Math.round(bytes.length / 1024)} Ko` : ''}`);
       if (pdf.status === 200) { const [again, a] = await time(() => fetch(`${base}/api/cv/${id}/pdf`, { headers })); check(again.status === 200, 'Second export PDF', `${a} ms`); }
+      /* Import et analyse ATS : ces routes chargent chacune leurs propres fichiers sur l'hébergeur (une panne de ce type est restée invisible). Le PDF exporté plus haut sert de fichier de test. */
+      const send = (route, name, type) => { const form = new FormData(); form.set('file', new Blob([bytes], { type }), name); form.set('offer', 'Chef de projet digital : gestion de projet, méthode agile, SEO.'); return time(() => fetch(`${base}${route}`, { method: 'POST', headers, body: form })); };
+      if (pdf.status === 200) {
+        const [imp, i] = await send('/api/import', 'cv.pdf', 'application/pdf');
+        const impBody = await imp.json().catch(() => null);
+        check(imp.status === 200 && impBody?.ok === true, 'Import d’un PDF', `${i} ms, ${imp.status}`);
+        const [ats, f] = await send('/api/analyses', 'cv.pdf', 'application/pdf');
+        const atsBody = await ats.json().catch(() => null);
+        check(ats.status === 200 && atsBody?.ok === true && atsBody.data?.result?.rules?.length > 0, 'Analyse ATS d’un fichier PDF', `${f} ms, ${ats.status}`);
+      }
+      const [own, o] = await time(() => fetch(`${base}/api/analyses`, { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify({ cvId: id, offer: '' }) }));
+      const ownBody = await own.json().catch(() => null);
+      check(own.status === 200 && ownBody?.ok === true, 'Analyse ATS d’un CV créé dans l’application', `${o} ms, ${own.status}`);
     }
   }
 } else console.log('• Connexion, PDF et Word non testés (CHECK_EMAIL et CHECK_PASSWORD absents).');
