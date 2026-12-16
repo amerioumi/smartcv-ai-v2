@@ -22,8 +22,8 @@ Durée visée : **20 minutes** de présentation + démonstration, puis questions
 | 8-10 | **4. Démo : compte** | Inscription avec code d'invitation, **e-mail reçu en direct**, confirmation, double authentification (aperçu) | site |
 | 10-14 | **5. Démo : CV et IA** | Créateur : saisie, aperçu A4, modèles, photo ; export PDF et Word ; **analyse ATS** ; IA réelle : correction puis résumé (badge Claude, accord demandé, propositions une à une) | site |
 | 14-16 | **6. Démo : candidatures et mobile** | Kanban, rappels, statistiques ; même écran sur le téléphone | site, téléphone |
-| 16-18 | 7. Qualité et sécurité | 306 + 87 + 92 tests ; isolation par ligne (démonstration : un compte ne voit pas l'autre) ; plafond IA ; WCAG 0 violation | [BILAN-QUALITE](BILAN-QUALITE.md) |
-| 18-19 | 8. Coûts et limites | 0 € d'hébergement ; IA : 0,34 $ dépensés au total, plafond 0,65 $ en production ; limites assumées | [COUTS-ET-LIMITES](COUTS-ET-LIMITES.md) |
+| 16-18 | 7. Qualité et sécurité | 321 + 87 + 92 = 500 tests ; isolation par ligne (démonstration : un compte ne voit pas l'autre) ; plafond IA ; WCAG 0 violation | [BILAN-QUALITE](BILAN-QUALITE.md) |
+| 18-19 | 8. Coûts et limites | 0 € d'hébergement ; IA : 0,39 $ dépensés au total, plafond 0,65 $ en production ; limites assumées | [COUTS-ET-LIMITES](COUTS-ET-LIMITES.md) |
 | 19-20 | 9. Conclusion | Ce qui a été appris, suites possibles | – |
 
 ## Points forts à souligner

@@ -71,7 +71,7 @@ Pour essayer la version construite : `npm run build` puis `npm run start`.
 | `npm run vercel:check -- <url>` | Contrôle d'une instance en ligne (santé, en-têtes, protections, exports) |
 | `npm run load`, `npm run perf`, `npm run exports:time` | Mesures de charge, de chargement et d'export |
 
-Résultats : 306 tests unitaires et d'intégration, 87 parcours de navigateur, 92 comparaisons visuelles, tous réussis. Bilan complet : [BILAN-QUALITE.md](docs/cloture/BILAN-QUALITE.md).
+Résultats : 321 tests unitaires et d'intégration, 87 parcours de navigateur, 92 comparaisons visuelles, tous réussis. Bilan complet : [BILAN-QUALITE.md](docs/cloture/BILAN-QUALITE.md).
 
 ## Déploiement
 

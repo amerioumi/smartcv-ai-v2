@@ -8,13 +8,13 @@ Audit de clôture, 15 décembre 2026, version déployée sur https://smartcv-ai-
 
 | Mesure | Résultat |
 |---|---|
-| Tests unitaires et d'intégration (Vitest, base PostgreSQL réelle) | **306 / 306** réussis (30 fichiers) |
+| Tests unitaires et d'intégration (Vitest, base PostgreSQL réelle) | **321 / 321** réussis (32 fichiers ; 306 en v2.0.0, 15 ajoutés en v2.0.1) |
 | Parcours de navigateur (Playwright, Edge, build de production) | **87 / 87** réussis |
 | Comparaisons visuelles aux maquettes (3 formats × 2 thèmes) | **92 / 92** réussies |
 | Analyse du code (ESLint) et types (TypeScript) | 0 erreur |
-| Contrôles en ligne (`vercel:check`) | tous réussis : santé, HSTS, CSP, anti-encadrement, inscription refusée sans invitation, crons protégés, connexion, export Word, export PDF |
+| Contrôles en ligne (`vercel:check`) | tous réussis : santé, HSTS, CSP, anti-encadrement, inscription refusée sans invitation, crons protégés, connexion, export Word, export PDF, import, analyse ATS d’un fichier et d’un CV créé (16 contrôles depuis la v2.0.1) |
 | Parcours e-mail réel (inscription, confirmation, réinitialisation) | validé par l'utilisateur sur sa boîte Gmail |
-| Appel IA réel en production | 1 appel (Haiku 5.5, 0,000472 $), réponse du vrai modèle, simulation désactivée |
+| Appel IA réel en production | v2.0.0 : 1 appel (Haiku 5.5, 0,000472 $). v2.0.1 : les 8 fonctions IA essayées en réel, voir [VALIDATION-v2.0.1.md](VALIDATION-v2.0.1.md) |
 
 ## 2. Fonctions et preuves
 

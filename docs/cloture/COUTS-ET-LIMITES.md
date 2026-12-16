@@ -11,8 +11,8 @@
 | Dépôt de code (GitHub, privé) | **0 €** | |
 | Outils de test (Playwright, Vitest, Edge) | **0 €** | Open source |
 | **IA : essai comparatif et recette (local)** | **0,3371 $** | 50 appels (40 d'essai, 10 de recette), décembre 2026, plafond d'essai de 1 $ |
-| **IA : production** | **0,000472 $** | 1 appel réel (Haiku 5.5, 1 997 tokens en entrée, 543 en sortie) |
-| **Total réellement dépensé** | **≈ 0,34 $** | Aucun abonnement, aucun achat |
+| **IA : production** | **0,0563 $** | 16 appels réels : 1 d’essai (0,000472 $), 5 du compte de l’étudiant, 10 de la validation v2.0.1 (0,0376 $). Détail : [VALIDATION-v2.0.1.md](VALIDATION-v2.0.1.md) |
+| **Total réellement dépensé** | **≈ 0,39 $** | Aucun abonnement, aucun achat |
 
 Les montants de l'IA sont les coûts **enregistrés par l'application** à chaque appel (table `ai_usage`) à partir des tokens facturés, aux tarifs publics d'Anthropic en décembre 2026 (Haiku 5.5 : 0,10 / 0,50 $ par million de tokens ; Sonnet 5.5 : 2 / 10 $). Ils n'incluent ni taxes ni change. Les crédits utilisés sont ceux déjà détenus par l'étudiant.
 

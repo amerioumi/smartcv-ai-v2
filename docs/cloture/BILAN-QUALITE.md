@@ -8,10 +8,10 @@ Synthèse de clôture. Les audits détaillés restent dans [SECURITE.md](../SECU
 |---|---|---|---|
 | Unitaires | Vitest | 16 fichiers | Règles pures : score ATS, mots-clés, gardes de l'IA, routage et coûts, avis de candidatures, journaux, environnement, export Word, import |
 | Intégration | Vitest + PostgreSQL réel | 14 fichiers | Isolement par ligne, authentification, invitation, CV, photo, import, analyses, IA (fournisseur simulé et faux service Claude), rappels, RGPD, empaquetage serverless |
-| **Total Vitest** | | **306 tests, 30 fichiers** | Tous réussis |
+| **Total Vitest** | | **321 tests, 32 fichiers** (306 en v2.0.0 + 15 de non-régression en v2.0.1) | Tous réussis |
 | Parcours de navigateur | Playwright (Edge) sur le build de production | **87 tests** | Parcours utilisateurs complets, accessibilité (axe-core), clavier, en-têtes de sécurité, exports |
 | Comparaison visuelle | Playwright | **92 captures** | Chaque écran, 3 formats (ordinateur, tablette, mobile) × 2 thèmes, contre les maquettes validées ou des références validées |
-| Contrôle en ligne | `npm run vercel:check` | 13 contrôles | Santé, HSTS, CSP, anti-encadrement, inscription refusée sans invitation, crons protégés, boîte de développement absente, connexion, exports Word et PDF |
+| Contrôle en ligne | `npm run vercel:check` | 16 contrôles (13 en v2.0.0 ; import et analyse ATS ajoutés en v2.0.1) | Santé, HSTS, CSP, anti-encadrement, inscription refusée sans invitation, crons protégés, boîte de développement absente, connexion, exports Word et PDF |
 | Analyse statique | ESLint, `tsc` | – | 0 erreur |
 
 Autres vérifications : empreintes SHA-256 des maquettes (le dossier `design-preview/` n'a jamais été modifié), parcours réel de confirmation et de réinitialisation par e-mail sur une vraie boîte Gmail, un appel IA réel en production.
