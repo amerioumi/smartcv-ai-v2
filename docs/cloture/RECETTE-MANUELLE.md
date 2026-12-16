@@ -4,7 +4,7 @@
 
 - Adresse : https://smartcv-ai-v2.vercel.app
 - Prérequis : un code d'invitation (fichier `.local/prod/invitations.txt`, jamais dans Git) et une boîte e-mail accessible.
-- **Coût de l'IA :** les cases marquées 💲 déclenchent un appel IA réel (≈ 0,0003 à 0,01 $ chacun, plafond global 0,65 $, 6 appels par compte et par jour). Ne les cocher que si l'on veut tester l'IA réelle.
+- **Coût de l'IA :** les cases marquées 💲 déclenchent un appel IA réel (≈ 0,0003 à 0,01 $ chacun, plafond global 0,65 $, 100 appels par compte et par jour). Ne les cocher que si l'on veut tester l'IA réelle.
 - Appareils conseillés : un ordinateur (Chrome ou Edge, 1440 px), un téléphone (Chrome Android ou Safari iPhone). Tester au moins une fois en thème clair et en thème sombre (bouton soleil).
 
 Notation : ☐ à faire · ✔ conforme · ✘ anomalie (noter l'écran et la capture).
@@ -58,7 +58,7 @@ Notation : ☐ à faire · ✔ conforme · ✘ anomalie (noter l'écran et la ca
 | D5 | Lettre de motivation (entreprise, poste, ton, longueur) | Lettre cohérente avec le CV, modifiable, exportable | ☐ | ☐ |
 | D6 | Entretien : questions, répondre, retour | Retour utile ; bilan en fin de séance | ☐ | ☐ |
 | D7 | Profil › Confidentialité : consommation de l'assistant | Appels et coût affichés, jamais « simulation » en production | ☐ | ☐ |
-| D8 | Dépasser 6 appels dans la journée | Refus clair, aucun appel supplémentaire | ☐ | ☐ |
+| D8 | Dépasser 100 appels dans la journée (à vérifier en IA simulée ou en local, avec AI_USER_DAILY_CALLS réglé bas : en ligne, cela consommerait le budget) | Refus clair, aucun appel supplémentaire | ☐ | ☐ |
 
 ## E. Candidatures
 

@@ -60,7 +60,7 @@ Vercel Hobby (région `fra1`), Neon PostgreSQL 17 (Francfort, pooleur), Gmail. D
 | IA | `AI_PROVIDER` (`mock` ou `claude`), `ANTHROPIC_API_KEY`, `AI_ALLOW_PAID_CALLS`, `AI_TASK_MODELS`, `AI_ALLOW_PREMIUM`, `AI_TOTAL_CAP_USD`, `AI_USER_DAILY_CALLS`, `AI_USER_DAILY_USD`, `AI_USER_MONTHLY_USD`, `AI_GLOBAL_MONTHLY_USD` | L'IA réelle exige `claude` + clé + `AI_ALLOW_PAID_CALLS=true` |
 | Divers | `AUTH_RATE_LIMIT` | Limite d'authentification |
 
-Production actuelle : IA réelle, `AI_TOTAL_CAP_USD=0.65`, 6 appels/jour, 0,10 $/jour, 0,30 $/mois par compte, `SIGNUP_MODE=invite`. Les valeurs sensibles sont des variables sensibles Vercel (non relisibles).
+Production actuelle : IA réelle, `AI_TOTAL_CAP_USD=0.65`, 100 appels par jour et par compte (limite commune à toutes les fonctions d'IA), 0,50 $/jour et 0,65 $/mois par compte (6 appels, 0,10 $ et 0,30 $ avant le 16 décembre 2026), `SIGNUP_MODE=invite`. Les valeurs sensibles sont des variables sensibles Vercel (non relisibles).
 
 ## 4. Base de données
 

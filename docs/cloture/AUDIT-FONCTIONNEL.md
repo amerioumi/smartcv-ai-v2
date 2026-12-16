@@ -83,7 +83,7 @@ Audit de clôture, 15 décembre 2026, version déployée sur https://smartcv-ai-
 1. **Premier export PDF en ligne lent (≈ 7 s)** : le navigateur allégé démarre à froid. Constaté, accepté ; ensuite ≈ 1 s.
 2. **Veille de la base (Neon) et des fonctions** : la première requête après une pause réveille la base (≈ 0,3 s mesuré).
 3. **Rappels par e-mail quotidiens** et non plus à l'heure près : limite de Vercel Hobby (une exécution par jour).
-4. **Le compte professeur et le compte personnel partagent les mêmes limites d'IA** (6 appels par jour et par compte), et le plafond global (0,65 $) est partagé.
+4. **Le compte professeur et le compte personnel partagent les mêmes limites d'IA** (100 appels par jour et par compte depuis le 16 décembre 2026 ; 6 auparavant), et le plafond global (0,65 $) est partagé.
 5. **Docker et les fichiers `deploy/`** : fournis mais jamais exécutés (Docker absent). Hors du chemin de déploiement retenu.
 6. **Aucun test sur appareil mobile physique** : le mobile est vérifié en émulation (390 px, tactile). Voir la recette manuelle.
 

@@ -178,7 +178,7 @@ flowchart TD
   B -- oui --> C{Mode réel autorisé ?<br/>AI_PROVIDER=claude et AI_ALLOW_PAID_CALLS=true}
   C -- non --> S[Simulateur local, 0 $]
   C -- oui --> D[Verrou par compte]
-  D --> E{Quotas : 6 appels/jour,<br/>0,10 $/jour, 0,30 $/mois par compte ?<br/>Plafond global 0,65 $ ?}
+  D --> E{Quotas : 100 appels/jour,<br/>0,50 $/jour, 0,65 $/mois par compte ?<br/>Plafond global 0,65 $ ?}
   E -- dépassé --> X[Refus clair, aucun appel]
   E -- ok --> F{Même demande déjà faite ?}
   F -- oui --> G[Réponse en cache, 0 $]

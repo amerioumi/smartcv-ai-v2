@@ -74,7 +74,7 @@ Premier export PDF d'une instance : de 5 à 20 s (téléchargement du Chromium).
 
 ## 5. IA réelle avec quotas stricts
 
-Tant que `AI_PROVIDER=mock`, aucun crédit n'est utilisé. Pour l'activer (vous seul, après le contrôle) : `AI_PROVIDER=claude`, `AI_ALLOW_PAID_CALLS=true`, `ANTHROPIC_API_KEY=…`, puis redéployer. Plafonds du fichier d'exemple : 1 $ au total (`AI_TOTAL_CAP_USD`), 6 demandes, 0,10 $ par jour et 0,30 $ par mois par compte, 1 $ par mois pour toute l'application. Ces compteurs sont **enregistrés dans la base Neon** : une base neuve repart de zéro (les 0,3371 $ déjà dépensés en local n'y figurent pas). Les modèles restent Haiku 5.5 et Sonnet 5.5, sans Opus. Pour couper tout de suite : `AI_ALLOW_PAID_CALLS=false` et redéployer. Fixez aussi une limite de dépense dans la console Anthropic comme filet de sécurité.
+Tant que `AI_PROVIDER=mock`, aucun crédit n'est utilisé. Pour l'activer (vous seul, après le contrôle) : `AI_PROVIDER=claude`, `AI_ALLOW_PAID_CALLS=true`, `ANTHROPIC_API_KEY=…`, puis redéployer. Plafonds du fichier d'exemple : 1 $ au total (`AI_TOTAL_CAP_USD`), 100 demandes, 0,50 $ par jour et 0,65 $ par mois par compte, 0,65 $ par mois pour toute l'application (valeurs de production depuis le 16 décembre 2026 ; le fichier d'exemple les reprend). Ces compteurs sont **enregistrés dans la base Neon** : une base neuve repart de zéro (les 0,3371 $ déjà dépensés en local n'y figurent pas). Les modèles restent Haiku 5.5 et Sonnet 5.5, sans Opus. Pour couper tout de suite : `AI_ALLOW_PAID_CALLS=false` et redéployer. Fixez aussi une limite de dépense dans la console Anthropic comme filet de sécurité.
 
 ## 6. Donner l'accès au professeur
 

@@ -16,7 +16,7 @@ Vous disposez ensuite d'un espace entièrement privé : personne d'autre, y comp
 | Point | Explication |
 |---|---|
 | **Hébergement gratuit** | La première page après une pause peut mettre 1 à 3 s (la base de données se réveille). Le **premier export PDF** prend jusqu'à 10 s (le moteur de rendu démarre), les suivants environ 1 s. |
-| **IA réelle, budget plafonné** | L'assistant utilise de vrais modèles Claude. Le budget total est plafonné à **0,65 $** pour tout le projet et à **6 appels par compte et par jour** : merci de n'en déclencher que quelques-uns. Un appel coûte entre 0,0003 et 0,01 $. Si la limite est atteinte, un message l'explique ; rien n'est facturé au-delà. |
+| **IA réelle, budget plafonné** | L'assistant utilise de vrais modèles Claude. Le budget total est plafonné à **0,65 $** pour tout le projet et à **100 appels par compte et par jour** : merci de n'en déclencher que quelques-uns. Un appel coûte entre 0,0003 et 0,01 $. Si la limite est atteinte, un message l'explique ; rien n'est facturé au-delà. |
 | **Données** | L'assistant n'envoie à Anthropic ni votre nom, ni votre e-mail, ni votre téléphone, ni votre photo : seulement le contenu du CV (titre, résumé, expériences, compétences). Il demande votre accord avant le premier envoi. |
 | **Pas de paiement** | La page « Tarifs » est une présentation : aucun paiement n'existe dans ce projet. |
 

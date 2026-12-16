@@ -33,7 +33,7 @@ Avec de vrais CV et annonces, prévoir 1,5 à 2 fois plus. Le score ATS et l'ana
 
 ### Budget de production
 
-Plafond global fixé à **0,65 $** (variable `AI_TOTAL_CAP_USD`), avec 6 appels, 0,10 $ par jour et 0,30 $ par mois et par compte. Reste disponible après l'essai : 0,649528 $, soit environ huit candidatures complètes sur CV courts. L'application refuse d'appeler l'IA au-delà ; une limite mensuelle de dépense côté console Anthropic (5 $) et l'absence de recharge automatique sont le second verrou (à vérifier par l'étudiant dans la console).
+Plafond global fixé à **0,65 $** (variable `AI_TOTAL_CAP_USD`), avec, depuis le 16 décembre 2026, 100 appels, 0,50 $ par jour et 0,65 $ par mois et par compte (6 appels, 0,10 $ et 0,30 $ auparavant). Le plafond global reste le verrou principal : à environ 0,004 $ l'appel en moyenne, 100 appels représentent près de 0,40 $, soit les deux tiers du budget total. Reste disponible après l'essai : 0,649528 $, soit environ huit candidatures complètes sur CV courts. L'application refuse d'appeler l'IA au-delà ; une limite mensuelle de dépense côté console Anthropic (5 $) et l'absence de recharge automatique sont le second verrou (à vérifier par l'étudiant dans la console).
 
 ## 2. Limites du projet
 

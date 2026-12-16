@@ -1,5 +1,9 @@
 # Journal des changements
 
+## Quotas d'IA (16 décembre 2026, configuration de production, sans changement de code)
+
+- Limite quotidienne par compte, toutes fonctions d'IA confondues : **6 → 100 appels**, pour tous les comptes existants et futurs. Les limites en dollars par compte passent de 0,10 $/jour et 0,30 $/mois à 0,50 $/jour et 0,65 $/mois, sinon elles bloqueraient bien avant 100 appels. Le plafond global de 0,65 $, le verrou d'une demande à la fois par compte et l'historique des consommations sont inchangés.
+
 ## 2.0.1 (préparée le 16 décembre 2026, en attente de validation manuelle)
 
 Corrections, sans changement de design ni retrait de fonction. Détail et preuves : [docs/cloture/VALIDATION-v2.0.1.md](docs/cloture/VALIDATION-v2.0.1.md).
