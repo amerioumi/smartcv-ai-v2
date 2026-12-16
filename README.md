@@ -132,6 +132,10 @@ Le déploiement gratuit sur Vercel Hobby, Neon et Gmail est décrit dans [DEPLOI
 | [docs/SECURITE.md](docs/SECURITE.md), [docs/PERFORMANCES.md](docs/PERFORMANCES.md), [docs/ACCESSIBILITE.md](docs/ACCESSIBILITE.md) | Audits de la phase 7 |
 | [docs/IA.md](docs/IA.md), [docs/EVALUATION-IA.md](docs/EVALUATION-IA.md), [docs/ATS.md](docs/ATS.md) | IA, évaluation des modèles, score ATS |
 
+## Transparence sur les outils d'assistance
+
+Le développement de ce projet a été **assisté par Claude Code** (outil de programmation assistée par IA d'Anthropic), utilisé comme assistant pour écrire et relire du code, des tests et de la documentation, et pour lancer les vérifications. Les objectifs, les choix de conception, la validation de chaque phase et les décisions de mise en ligne ont été pris et validés par l'auteur, seul auteur et propriétaire du dépôt. Cet usage est distinct de l'assistant d'IA intégré au produit (Claude Haiku 5.5 et Sonnet 5.5), qui est une fonction de l'application.
+
 ## Limites
 
 Projet académique à usage de démonstration : base et hébergement gratuits (veille et démarrage à froid), IA plafonnée à 0,65 $, pas de paiement, pas de test d'intrusion externe, Docker non testé. Détail : [COUTS-ET-LIMITES.md](docs/cloture/COUTS-ET-LIMITES.md).
