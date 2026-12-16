@@ -106,8 +106,8 @@ export function inventions(after: string, rawSource: string): string[] {
 /* Mots-outils dont l'oubli ou la répétition est une faute courante. */
 const SPELL_FILLER = new Set(['le', 'la', 'les', 'l', 'un', 'une', 'des', 'du', 'de', 'd', 'au', 'aux', 'a', 'en', 'et', 'se', 's', 'ne', 'n', 'ce', 'c', 'j', 'je', 'me', 'm', 'te', 't']);
 const CLAIM_WORD = /^(master|licence|doctorat|mba|bts|dut|but|diplom|ingenieur|certifi|bilingue|expert|responsable|directeur|directrice|manager|chef|senior|junior|stagiaire|alternan)/;
-/* Les mots, sans accent ni casse ; l'apostrophe disparaît (« aujourd'hui » = « aujourdhui »). */
-const wordsOf = (text: string) => fold(text).replace(/[’'`]/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+/* Les mots, sans accent ni casse. Une élision (« d'expérience », « j'ai ») est un mot-outil et un mot : « d'expérience » ajouté devant « experience » n'est donc qu'un mot-outil de plus. « aujourd'hui » reste un seul mot. */
+const wordsOf = (text: string) => fold(text).replace(/aujourd['’`]hui/g, 'aujourdhui').replace(/(^|[^\p{L}])([ldjmtsnc])['’`]/gu, '$1$2 ').replace(/[’'`]/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 const hasDigit = (word: string) => /\d/.test(word);
 
 /* Nombre de modifications d'une lettre (ajout, retrait, remplacement) ou de deux lettres voisines permutées. */

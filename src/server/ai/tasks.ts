@@ -77,17 +77,34 @@ const FOREIGN = /https?:\/\/|\bwww\.|<\/?[a-z!][^>]*>|\]\(|\b(?:javascript|data|
 export const foreignMarkup = (after: string, before: string) => FOREIGN.test(after) && !FOREIGN.test(before);
 
 /* Le texte d'origine est relu dans le CV, jamais repris de la réponse. */
+/* Mots d'une ligne, sans accent ni casse, pour comparer une proposition à l'original. */
+const stems = (text: string) => new Set(text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 4));
+const overlap = (after: string, before: string) => { const a = stems(after), b = stems(before); return a.size ? [...a].filter((w) => b.has(w)).length / a.size : 0; };
+
+/* Le modèle se trompe parfois d'un cran dans le numéro de ligne (constaté en production : « ligne 2 » pour la ligne 1). Une proposition
+   est rattachée à la ligne de la même expérience qui lui ressemble nettement plus que celle annoncée ; sinon le numéro annoncé est conservé.
+   Les contrôles (orthographe, ajouts, rôle grandi) s'appliquent ensuite à la ligne retenue, sans rien assouplir. */
+function realigned(profile: Profile, s: Raw): number | null {
+  const lines = profile.experiences[s.experience ?? -1]?.bullets;
+  if (!lines || s.line === null) return s.line;
+  const given = overlap(s.after, lines[s.line] ?? '');
+  if (given >= 0.5) return s.line;
+  const ranked = lines.map((text, index) => ({ index, score: overlap(s.after, text) })).sort((x, y) => y.score - x.score);
+  const best = ranked[0]!;
+  return best.score >= 0.6 && best.score >= given + 0.3 && (ranked[1]?.score ?? 0) < best.score - 0.2 ? best.index : s.line;
+}
+
 export function reviewSuggestions(raw: unknown, profile: Profile, spellingOnly: boolean): { kept: Suggestion[]; dropped: Dropped[] } {
   const source = factsOf(profile);
   const dropped: Dropped[] = [];
   const seen = new Set<string>();
   const kept: Suggestion[] = [];
   for (const s of rawSuggestions.parse(raw).suggestions.slice(0, 40)) {
-    const before = beforeOf(profile, s);
+    const before = beforeOf(profile, s.target === 'bullet' ? { ...s, line: realigned(profile, s) } : s);
     const after = s.after.trim().slice(0, MAX_LENGTH[s.target] ?? 400);
     const indexed = INDEXED.includes(s.target);
     const experience = indexed ? s.experience : null;
-    const line = s.target === 'bullet' ? s.line : null;
+    const line = s.target === 'bullet' ? realigned(profile, s) : null;
     const id = `${s.target}:${experience ?? ''}:${line ?? ''}`;
     /* Rien à corriger, ou déjà proposé : ce n'est pas un rejet. */
     if (before === undefined || !after || after === before.trim() || seen.has(id) || (spellingOnly && !before.trim())) continue;
